@@ -3,8 +3,9 @@ import {
   CONTROLS_HELP,
   GBA_HEIGHT,
   GBA_WIDTH,
-  captureFrame,
+  captureFrameAsPng,
   getEmulator,
+  listRomNames,
   romPath,
   uploadRom,
   type Emulator,
@@ -31,7 +32,7 @@ export default function App() {
     getEmulator(canvasRef.current!)
       .then((e) => {
         setEmu(e)
-        setRoms(e.listRoms().filter((n: string) => n !== '.' && n !== '..'))
+        setRoms(listRomNames(e))
       })
       .catch((e: unknown) => setError(`No se pudo iniciar mGBA: ${String(e)}`))
   }, [])
@@ -51,7 +52,7 @@ export default function App() {
     if (!emu || !file) return
     await uploadRom(emu, file)
     await emu.FSSync()
-    setRoms(emu.listRoms().filter((n: string) => n !== '.' && n !== '..'))
+    setRoms(listRomNames(emu))
     start(file.name)
   }
 
@@ -74,7 +75,7 @@ export default function App() {
 
   function testCapture() {
     if (!emu || !currentRom) return
-    const blob = captureFrame(emu)
+    const blob = captureFrameAsPng(emu)
     if (!blob) return setStatus('No se pudo capturar la pantalla')
     if (capture) URL.revokeObjectURL(capture)
     setCapture(URL.createObjectURL(blob))

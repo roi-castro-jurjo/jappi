@@ -1,12 +1,10 @@
 node_modules
 dist
 
-# Secrets (API key for the analysis backend)
 .env
 .env.*
 !.env.example
 
-# Never commit ROMs, saves or save states
 *.gba
 *.gb
 *.gbc
