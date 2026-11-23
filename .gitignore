@@ -1,0 +1,17 @@
+node_modules
+dist
+
+# Secrets (API key for the analysis backend)
+.env
+.env.*
+!.env.example
+
+# Never commit ROMs, saves or save states
+*.gba
+*.gb
+*.gbc
+*.sav
+*.ss[0-9]
+*.srm
+
+.DS_Store
