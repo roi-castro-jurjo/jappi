@@ -32,8 +32,29 @@ const CAPTURE_FILE_NAME = 'jappi-capture.png'
 let emulatorSingleton: Promise<Emulator> | null = null
 
 export function getEmulator(canvas: HTMLCanvasElement): Promise<Emulator> {
-  emulatorSingleton ??= createEmulator(canvas)
+  if (!emulatorSingleton) {
+    keepBrowserShortcutsAwayFromEmulator()
+    emulatorSingleton = createEmulator(canvas)
+  }
   return emulatorSingleton
+}
+
+function isBrowserShortcut(event: KeyboardEvent): boolean {
+  const isFunctionKey = /^F\d{1,2}$/.test(event.key)
+  if (event.type === 'keyup') return isFunctionKey
+  const hasModifier = event.ctrlKey || event.altKey || event.metaKey
+  const target = event.target
+  const isTypingInForm =
+    target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement
+  return isFunctionKey || hasModifier || isTypingInForm
+}
+
+function keepBrowserShortcutsAwayFromEmulator() {
+  const stopBeforeEmulator = (event: KeyboardEvent) => {
+    if (isBrowserShortcut(event)) event.stopImmediatePropagation()
+  }
+  window.addEventListener('keydown', stopBeforeEmulator, { capture: true })
+  window.addEventListener('keyup', stopBeforeEmulator, { capture: true })
 }
 
 async function createEmulator(canvas: HTMLCanvasElement): Promise<Emulator> {

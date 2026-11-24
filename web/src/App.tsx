@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
+import { requestScreenAnalysis } from './analysis/api'
 import {
   CONTROLS_HELP,
   GBA_HEIGHT,
@@ -14,6 +16,17 @@ import './App.css'
 
 const SCALE = 3
 const STATE_SLOT = 1
+const ANALYZE_KEY = 't'
+
+function isAnalyzeShortcut(event: KeyboardEvent): boolean {
+  const typingInForm = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement
+  const hasModifier = event.ctrlKey || event.altKey || event.metaKey
+  return event.key.toLowerCase() === ANALYZE_KEY && !event.repeat && !hasModifier && !typingInForm
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -25,7 +38,7 @@ export default function App() {
   const [currentRom, setCurrentRom] = useState<string | null>(null)
   const [paused, setPaused] = useState(false)
   const [status, setStatus] = useState('')
-  const [capture, setCapture] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
 
   useEffect(() => {
     if (!crossOriginIsolated) return
@@ -34,7 +47,19 @@ export default function App() {
         setEmu(e)
         setRoms(listRomNames(e))
       })
-      .catch((e: unknown) => setError(`No se pudo iniciar mGBA: ${String(e)}`))
+      .catch((e: unknown) => setError(`No se pudo iniciar mGBA: ${errorMessage(e)}`))
+  }, [])
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!isAnalyzeShortcut(event)) return
+    event.preventDefault()
+    if (paused) resume()
+    else void analyzeScreen()
+  })
+
+  useEffect(() => {
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   function start(name: string) {
@@ -56,11 +81,27 @@ export default function App() {
     start(file.name)
   }
 
-  function togglePause() {
-    if (!emu || !currentRom) return
-    if (paused) emu.resumeGame()
-    else emu.pauseGame()
-    setPaused(!paused)
+  function pause() {
+    emu?.pauseGame()
+    setPaused(true)
+  }
+
+  function resume() {
+    emu?.resumeGame()
+    setPaused(false)
+  }
+
+  async function analyzeScreen() {
+    if (!emu || !currentRom || analysis.kind === 'loading') return
+    pause()
+    const frame = captureFrameAsPng(emu)
+    if (!frame) return setAnalysis({ kind: 'error', message: 'No se pudo capturar la pantalla' })
+    setAnalysis({ kind: 'loading' })
+    try {
+      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame) })
+    } catch (e) {
+      setAnalysis({ kind: 'error', message: errorMessage(e) })
+    }
   }
 
   async function saveState() {
@@ -73,14 +114,6 @@ export default function App() {
     setStatus(emu?.loadState(STATE_SLOT) ? 'Estado cargado' : 'No hay estado guardado')
   }
 
-  function testCapture() {
-    if (!emu || !currentRom) return
-    const blob = captureFrameAsPng(emu)
-    if (!blob) return setStatus('No se pudo capturar la pantalla')
-    if (capture) URL.revokeObjectURL(capture)
-    setCapture(URL.createObjectURL(blob))
-  }
-
   return (
     <main className="app">
       <header>
@@ -88,17 +121,22 @@ export default function App() {
         <span className="status">{error ?? status}</span>
       </header>
 
-      <section className="emulator">
-        <canvas
-          ref={canvasRef}
-          id="canvas"
-          width={GBA_WIDTH}
-          height={GBA_HEIGHT}
-          style={{ width: GBA_WIDTH * SCALE, height: GBA_HEIGHT * SCALE }}
-          onContextMenu={(e) => e.preventDefault()}
-        />
-        {!currentRom && <div className="placeholder">Carga una ROM para empezar</div>}
-      </section>
+      <div className="workspace">
+        <section className="emulator">
+          <canvas
+            ref={canvasRef}
+            id="canvas"
+            width={GBA_WIDTH}
+            height={GBA_HEIGHT}
+            style={{ width: GBA_WIDTH * SCALE, height: GBA_HEIGHT * SCALE }}
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          {!currentRom && <div className="overlay">Carga una ROM para empezar</div>}
+          {currentRom && paused && <div className="overlay paused-badge">Pausa</div>}
+        </section>
+
+        <AnalysisPanel state={analysis} />
+      </div>
 
       <section className="toolbar">
         <label className="button">
@@ -123,7 +161,10 @@ export default function App() {
             ))}
           </select>
         )}
-        <button onClick={togglePause} disabled={!currentRom}>
+        <button onClick={() => void analyzeScreen()} disabled={!currentRom || analysis.kind === 'loading'}>
+          Analizar (T)
+        </button>
+        <button onClick={paused ? resume : pause} disabled={!currentRom}>
           {paused ? 'Reanudar' : 'Pausa'}
         </button>
         <button onClick={() => void saveState()} disabled={!currentRom}>
@@ -131,9 +172,6 @@ export default function App() {
         </button>
         <button onClick={loadState} disabled={!currentRom}>
           Cargar estado
-        </button>
-        <button onClick={testCapture} disabled={!currentRom}>
-          Probar captura
         </button>
       </section>
 
@@ -143,14 +181,10 @@ export default function App() {
             <kbd>{key}</kbd> {action}
           </span>
         ))}
+        <span>
+          <kbd>T</kbd> Analizar / seguir
+        </span>
       </section>
-
-      {capture && (
-        <section className="capture">
-          <h2>Última captura (240×160)</h2>
-          <img src={capture} alt="Captura del juego" />
-        </section>
-      )}
     </main>
   )
 }

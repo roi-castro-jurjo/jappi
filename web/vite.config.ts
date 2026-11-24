@@ -6,10 +6,12 @@ const crossOriginIsolationHeaders = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
+const apiProxy = { '/api': 'http://localhost:8787' }
+
 export default defineConfig({
   plugins: [react()],
-  server: { headers: crossOriginIsolationHeaders },
-  preview: { headers: crossOriginIsolationHeaders },
+  server: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
+  preview: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
   optimizeDeps: { exclude: ['@thenick775/mgba-wasm'] },
   worker: { format: 'es' },
 })

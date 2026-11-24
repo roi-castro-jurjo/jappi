@@ -1,0 +1,87 @@
+.analysis-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  max-height: calc(160px * 3);
+  overflow-y: auto;
+}
+
+.analysis-panel p {
+  margin: 0;
+}
+
+.analysis-panel .muted,
+.analysis-panel footer {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.analysis-panel .error {
+  color: var(--danger);
+}
+
+.context {
+  font-style: italic;
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.japanese {
+  font-size: 1.35rem;
+}
+
+.translation {
+  font-weight: 600;
+}
+
+.words,
+.grammar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.word-surface {
+  font-size: 1.05rem;
+}
+
+.word-kanji {
+  color: var(--accent);
+}
+
+.word-romaji,
+.word-pos {
+  color: var(--muted);
+}
+
+.word-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.grammar li {
+  padding-left: 8px;
+  border-left: 3px solid var(--accent);
+}
