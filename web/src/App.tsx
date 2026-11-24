@@ -15,6 +15,7 @@ import {
 import './App.css'
 
 const SCALE = 3
+const ANALYSIS_UPSCALE = 4
 const STATE_SLOT = 1
 const ANALYZE_KEY = 't'
 
@@ -98,7 +99,7 @@ export default function App() {
     if (!frame) return setAnalysis({ kind: 'error', message: 'No se pudo capturar la pantalla' })
     setAnalysis({ kind: 'loading' })
     try {
-      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame) })
+      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame, ANALYSIS_UPSCALE) })
     } catch (e) {
       setAnalysis({ kind: 'error', message: errorMessage(e) })
     }
