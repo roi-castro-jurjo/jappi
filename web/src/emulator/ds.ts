@@ -1,0 +1,99 @@
+export type DsCore = 'melonds' | 'desmume'
+
+export const DS_CORES: DsCore[] = ['melonds', 'desmume']
+
+export const DS_SCREEN_WIDTH = 256
+export const DS_SCREEN_HEIGHT = 192
+
+interface EmulatorJsGameManager {
+  screenshot(): Promise<Uint8Array>
+  getFrameNum(): number
+  setVariable(option: string, value: string): void
+}
+
+export interface DsEmulator {
+  gameManager: EmulatorJsGameManager
+  paused: boolean
+  enableMouseLock: boolean
+  pause(): void
+  play(): void
+  on(event: 'start', callback: () => void): void
+}
+
+declare global {
+  interface Window {
+    EJS_player?: string
+    EJS_core?: DsCore
+    EJS_gameUrl?: File
+    EJS_pathtodata?: string
+    EJS_threads?: boolean
+    EJS_startOnLoaded?: boolean
+    EJS_language?: string
+    EJS_DEBUG_XX?: boolean
+    EJS_defaultOptions?: Record<string, string>
+    EJS_onGameStart?: () => void
+    EJS_emulator?: DsEmulator
+  }
+}
+
+const EMULATORJS_PATH = '/emulatorjs/'
+const SCREENSHOT_TIMEOUT_MS = 3000
+
+const ABSOLUTE_TOUCH_OPTION: Record<DsCore, [option: string, value: string]> = {
+  melonds: ['melonds_touch_mode', 'Touch'],
+  desmume: ['desmume_pointer_type', 'touch'],
+}
+
+export function startDsEmulator(playerSelector: string, rom: File, core: DsCore): Promise<DsEmulator> {
+  return new Promise((resolve, reject) => {
+    window.EJS_player = playerSelector
+    window.EJS_core = core
+    window.EJS_gameUrl = rom
+    window.EJS_pathtodata = EMULATORJS_PATH
+    window.EJS_threads = crossOriginIsolated
+    window.EJS_startOnLoaded = true
+    window.EJS_language = 'es-ES'
+    window.EJS_DEBUG_XX = true
+    const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
+    window.EJS_defaultOptions = { lockMouse: 'disabled', [touchOption]: touchValue }
+    window.EJS_onGameStart = () => {
+      const emulator = window.EJS_emulator!
+      useAbsoluteTouchWithFreeCursor(emulator, core)
+      resolve(emulator)
+    }
+
+    const loader = document.createElement('script')
+    loader.src = `${EMULATORJS_PATH}loader.js`
+    loader.onerror = () => reject(new Error('No se pudo cargar EmulatorJS. ¿Se ejecutó sync-emulatorjs?'))
+    document.body.appendChild(loader)
+  })
+}
+
+function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {
+  const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
+  emulator.enableMouseLock = false
+  emulator.gameManager.setVariable(touchOption, touchValue)
+}
+
+function rejectAfter(ms: number, message: string): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms))
+}
+
+export async function captureFrameAsPng(emulator: DsEmulator): Promise<Blob> {
+  if (emulator.paused) throw new Error('La captura debe hacerse con el juego en marcha')
+  const bytes = await Promise.race([
+    emulator.gameManager.screenshot(),
+    rejectAfter(SCREENSHOT_TIMEOUT_MS, 'El emulador no devolvió la captura'),
+  ])
+  return new Blob([new Uint8Array(bytes)], { type: 'image/png' })
+}
+
+export function measureFramesPerSecond(emulator: DsEmulator, onMeasure: (fps: number) => void): () => void {
+  let lastFrame = emulator.gameManager.getFrameNum()
+  const interval = setInterval(() => {
+    const frame = emulator.gameManager.getFrameNum()
+    onMeasure(frame - lastFrame)
+    lastFrame = frame
+  }, 1000)
+  return () => clearInterval(interval)
+}
