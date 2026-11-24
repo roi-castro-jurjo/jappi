@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "sync-emulatorjs": "node scripts/sync-emulatorjs.mjs",
+    "predev": "npm run sync-emulatorjs",
     "dev": "vite",
+    "prebuild": "npm run sync-emulatorjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
