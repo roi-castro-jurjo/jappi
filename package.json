@@ -1,0 +1,17 @@
+{
+  "name": "jappi",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently --names web,server --prefix-colors cyan,magenta \"npm:dev -w web\" \"npm:dev -w server\"",
+    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w server && npm run build -w web",
+    "lint": "npm run lint -w web"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

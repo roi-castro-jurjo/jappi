@@ -1,5 +1,5 @@
 .app {
-  max-width: 960px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 16px;
   display: flex;
@@ -23,9 +23,22 @@ header h1 {
   font-size: 0.9rem;
 }
 
+.workspace {
+  display: grid;
+  grid-template-columns: auto minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
 .emulator {
   position: relative;
-  align-self: center;
+  justify-self: center;
   line-height: 0;
 }
 
@@ -37,7 +50,7 @@ header h1 {
   image-rendering: pixelated;
 }
 
-.placeholder {
+.overlay {
   position: absolute;
   inset: 0;
   display: grid;
@@ -45,6 +58,15 @@ header h1 {
   color: #aaa;
   line-height: normal;
   pointer-events: none;
+}
+
+.paused-badge {
+  inset: 8px 8px auto auto;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.8rem;
 }
 
 .toolbar {
@@ -86,10 +108,4 @@ kbd {
   border-radius: 4px;
   background: var(--surface);
   color: var(--text);
-}
-
-.capture img {
-  width: 480px;
-  max-width: 100%;
-  image-rendering: pixelated;
 }

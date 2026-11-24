@@ -4,6 +4,8 @@
   --text: #1c1c22;
   --muted: #6b6b76;
   --border: #d6d6de;
+  --accent: #c2410c;
+  --danger: #b91c1c;
   font-family: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
   color-scheme: light dark;
 }
@@ -15,6 +17,8 @@
     --text: #ececf1;
     --muted: #9a9aa6;
     --border: #34343e;
+    --accent: #fb923c;
+    --danger: #f87171;
   }
 }
 
