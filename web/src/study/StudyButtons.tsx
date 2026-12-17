@@ -7,10 +7,19 @@ export interface StudyActions {
   saveCard: (card: StudyCard) => void
 }
 
+const MISSING_VOICE_HINT =
+  'No hay voz japonesa instalada. En Windows: Configuración › Hora e idioma › Voz › Agregar voces › Japonés, y recarga la página. En Edge ya viene incluida.'
+
 export function SpeakButton({ text, canSpeak }: { text: string; canSpeak: boolean }) {
-  if (!canSpeak) return null
+  const label = canSpeak ? 'Escuchar' : MISSING_VOICE_HINT
   return (
-    <button className="icon-button" title="Escuchar" aria-label="Escuchar" onClick={() => speakJapanese(text)}>
+    <button
+      className="icon-button"
+      disabled={!canSpeak}
+      title={label}
+      aria-label={label}
+      onClick={() => speakJapanese(text)}
+    >
       🔊
     </button>
   )

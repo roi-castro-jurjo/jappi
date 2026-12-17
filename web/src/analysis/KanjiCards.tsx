@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cardFromKanji, kanjiCardId } from '../study/cards'
-import { SaveCardButton, type StudyActions } from '../study/StudyButtons'
+import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { Kanji } from './types'
 
 function Readings({ label, readings }: { label: string; readings: string[] }) {
@@ -37,6 +37,7 @@ function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'
         <ul className="kanji-usages">
           {kanji.usages.map((usage) => (
             <li key={usage.word} lang="ja">
+              <SpeakButton text={usage.reading} canSpeak={study.canSpeak} />
               {usage.word}
               {showDetails && <span className="kanji-usage-reading">{usage.reading}</span>}
             </li>

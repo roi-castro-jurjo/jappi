@@ -91,3 +91,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.review-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

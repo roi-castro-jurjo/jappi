@@ -7,6 +7,11 @@ function segmentsMatchText(segments: FuriganaSegment[], text: string): boolean {
   return segments.map((segment) => segment.text).join('') === text
 }
 
+function spokenText(line: Line): string {
+  if (!segmentsMatchText(line.furigana, line.text)) return line.text
+  return line.furigana.map((segment) => segment.reading ?? segment.text).join('')
+}
+
 function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: boolean }) {
   if (!segmentsMatchText(line.furigana, line.text)) return <>{line.text}</>
   return (
@@ -29,6 +34,7 @@ function WordItem({ word, line, study }: { word: Word; line: Line; study: StudyA
   const showDictionaryForm = word.dictionaryForm !== word.surface
   return (
     <li>
+      <SpeakButton text={word.reading} canSpeak={study.canSpeak} />
       <SaveCardButton
         saved={study.savedIds.has(wordCardId(word))}
         onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
@@ -97,7 +103,7 @@ export function LineCard({ line, practiceMode, study }: LineCardProps) {
         <p className="japanese" lang="ja">
           <TextWithFurigana line={line} showReadings={showAnswers} />
         </p>
-        <SpeakButton text={line.text} canSpeak={study.canSpeak} />
+        <SpeakButton text={spokenText(line)} canSpeak={study.canSpeak} />
       </div>
       {showAnswers ? (
         <LineAnswers line={line} study={study} />

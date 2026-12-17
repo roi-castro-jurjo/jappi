@@ -71,18 +71,21 @@ function ReviewCard({ card, canSpeak, onGrade }: ReviewCardProps) {
   return (
     <article className="review-card">
       <span className="review-kind">{KIND_LABEL[card.kind]}</span>
-      <p className="review-front" lang="ja">
-        {card.front}
-      </p>
+      <div className="review-heading">
+        <p className="review-front" lang="ja">
+          {card.front}
+        </p>
+        {card.kind === 'word' && <SpeakButton text={card.reading} canSpeak={canSpeak} />}
+      </div>
       {answerShown ? (
         <>
           <div className="review-reading">
             <span lang="ja">{card.reading}</span>
-            {card.kind === 'word' && <SpeakButton text={card.reading} canSpeak={canSpeak} />}
           </div>
           <p className="review-meaning">{card.meaning}</p>
           {card.example && (
             <p className="review-example">
+              <SpeakButton text={card.example.text} canSpeak={canSpeak} />{' '}
               <span lang="ja">{card.example.text}</span>
               <br />
               <span className="muted">{card.example.translation}</span>
