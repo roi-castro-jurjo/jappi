@@ -693,7 +693,7 @@ export default function App() {
           <footer className="panel-footer">
             <button
               data-tutorial="history"
-              className={shownTab === 'history' ? 'active' : undefined}
+              className={shownTab === 'history' ? 'button active' : 'button'}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >
               <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}
