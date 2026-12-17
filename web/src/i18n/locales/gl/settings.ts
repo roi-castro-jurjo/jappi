@@ -9,6 +9,16 @@ export const settings: Messages['settings'] = {
     label: 'Idioma da interface',
     hint: 'Tamén é o idioma no que Claude explica as pantallas. As análises anteriores quedan no idioma en que se fixeron.',
   },
+  apiKeyNotice: {
+    title: 'Falta a API key de Claude',
+    intro:
+      'Jappi usa Claude para ler a pantalla do xogo e explicarche os kanji, e para iso precisa unha API key de Anthropic.',
+    consequence:
+      'Sen ela podes xogar, repasar as túas tarxetas e consultar o teu historial, pero o botón Analizar (e a tecla T) non funcionará.',
+    howTo: 'Créaa en console.anthropic.com › API Keys, pégaa en Axustes › Análise con Claude e preme Gardar.',
+    later: 'Máis tarde',
+    openSettings: 'Ir a Axustes',
+  },
   claude: {
     title: 'Análise con Claude',
     apiKey: 'API key de Anthropic',

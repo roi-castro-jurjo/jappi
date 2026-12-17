@@ -47,13 +47,21 @@ function modelName(id: string): string {
 
 interface SettingsDialogProps {
   core: DsCore
+  focusApiKey?: boolean
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
 
-export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProgress, onClose }: SettingsDialogProps) {
+export function SettingsDialog({
+  core,
+  focusApiKey = false,
+  voiceAvailable,
+  onCoreChange,
+  onResetProgress,
+  onClose,
+}: SettingsDialogProps) {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
   const [settings, setSettings] = useState<ServerSettings | null>(null)
@@ -83,7 +91,7 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProg
         {loadFailed && <p className="error">{t.settings.loadError}</p>}
         {settings && (
           <>
-            <ClaudeSettings settings={settings} onSave={save} />
+            <ClaudeSettings settings={settings} autoFocus={focusApiKey} onSave={save} />
             <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
           </>
         )}
@@ -142,7 +150,7 @@ interface SectionProps {
   onSave: (changes: ServerSettingsChanges) => Promise<void>
 }
 
-function ClaudeSettings({ settings, onSave }: SectionProps) {
+function ClaudeSettings({ settings, autoFocus, onSave }: SectionProps & { autoFocus: boolean }) {
   const { t } = useI18n()
   const { claude } = t.settings
   const [apiKey, setApiKey] = useState('')
@@ -175,6 +183,7 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
           <input
             type="password"
             autoComplete="off"
+            autoFocus={autoFocus}
             placeholder={settings.apiKey ?? 'sk-ant-…'}
             value={apiKey}
             onChange={(e) => {

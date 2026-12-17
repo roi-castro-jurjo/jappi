@@ -9,6 +9,16 @@ export const settings: Messages['settings'] = {
     label: 'Llengua de la interfície',
     hint: 'També és la llengua en què Claude explica les pantalles. Les anàlisis anteriors es mantenen en la llengua en què es van fer.',
   },
+  apiKeyNotice: {
+    title: 'Falta la clau de l’API de Claude',
+    intro:
+      'Jappi fa servir Claude per llegir la pantalla del joc i explicar-te els kanji, i per això necessita una clau de l’API d’Anthropic.',
+    consequence:
+      'Sense ella pots jugar, repassar les teves targetes i consultar l’historial, però el botó Analitza (i la tecla T) no funcionarà.',
+    howTo: 'Crea-la a console.anthropic.com › API Keys, enganxa-la a Configuració › Anàlisi amb Claude i prem Desa.',
+    later: 'Més tard',
+    openSettings: 'Vés a Configuració',
+  },
   claude: {
     title: 'Anàlisi amb Claude',
     apiKey: 'Clau de l’API d’Anthropic',
