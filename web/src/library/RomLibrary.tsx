@@ -4,7 +4,7 @@ import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
-import { ROM_EXTENSION, romTitle } from './romNames'
+import { ROM_EXTENSION, romDisplayName, romTitle } from './romNames'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
@@ -19,8 +19,14 @@ function formatOf(rom: RomFile): string {
   return rom.name.match(ROM_EXTENSION)?.[1].toUpperCase() ?? ''
 }
 
-function sortRoms(roms: RomFile[], order: SortOrder, playedAt: Record<string, number>): RomFile[] {
-  const byName = (a: RomFile, b: RomFile) => a.name.localeCompare(b.name)
+function sortRoms(
+  roms: RomFile[],
+  order: SortOrder,
+  playedAt: Record<string, number>,
+  nicknames: Record<string, string>,
+): RomFile[] {
+  const byName = (a: RomFile, b: RomFile) =>
+    romDisplayName(a.name, nicknames).localeCompare(romDisplayName(b.name, nicknames))
   const comparators: Record<SortOrder, (a: RomFile, b: RomFile) => number> = {
     recent: (a, b) => (playedAt[b.name] ?? 0) - (playedAt[a.name] ?? 0) || byName(a, b),
     name: byName,
@@ -37,7 +43,7 @@ export interface RomLibraryProps {
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { t } = useI18n()
-  const { folder, error, playedAt, slotCounts } = library
+  const { folder, error, playedAt, nicknames, slotCounts } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
   const [folderError, setFolderError] = useState<string | null>(null)
@@ -51,8 +57,9 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
     return () => window.removeEventListener('focus', onFocus)
   }, [])
 
-  const roms = sortRoms(folder?.roms ?? [], order, playedAt).filter((rom) =>
-    rom.name.toLowerCase().includes(query.trim().toLowerCase()),
+  const search = query.trim().toLowerCase()
+  const roms = sortRoms(folder?.roms ?? [], order, playedAt, nicknames).filter(
+    (rom) => rom.name.toLowerCase().includes(search) || nicknames[rom.name]?.toLowerCase().includes(search),
   )
 
   function openFolder() {
@@ -116,10 +123,12 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
           <RomRow
             key={rom.name}
             rom={rom}
+            nickname={nicknames[rom.name] ?? null}
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
             slotCount={slotCounts.get(rom.name) ?? 0}
             onPlay={(slot) => onPlay(rom.name, slot)}
+            onRename={(nickname) => library.rename(rom.name, nickname)}
           />
         ))}
       </ul>
@@ -129,16 +138,25 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
 
 interface RomRowProps {
   rom: RomFile
+  nickname: string | null
   playing: boolean
   lastPlayed: number | null
   slotCount: number
   onPlay: (slot?: number) => void
+  onRename: (nickname: string) => void
 }
 
-function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
+function RomRow({ rom, nickname, playing, lastPlayed, slotCount, onPlay, onRename }: RomRowProps) {
   const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
+  const [draftName, setDraftName] = useState<string | null>(null)
   const expanded = slots !== null
+  const title = romTitle(rom.name)
+
+  function commitName() {
+    if (draftName !== null) onRename(draftName)
+    setDraftName(null)
+  }
 
   async function toggleSlots() {
     if (expanded) return setSlots(null)
@@ -150,10 +168,38 @@ function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
     <li className={playing ? 'rom-row current' : 'rom-row'}>
       <div className="rom-row-main">
         <div className="rom-row-info">
-          <strong>
-            {romTitle(rom.name)}
-            {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
-          </strong>
+          {draftName !== null ? (
+            <input
+              className="rom-nickname-input"
+              autoFocus
+              value={draftName}
+              maxLength={80}
+              placeholder={title}
+              aria-label={t.library.nickname}
+              onChange={(e) => setDraftName(e.target.value)}
+              onBlur={commitName}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitName()
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  setDraftName(null)
+                }
+              }}
+            />
+          ) : (
+            <strong>
+              {nickname ?? title}
+              <button
+                className="icon-button rename"
+                title={t.library.nickname}
+                onClick={() => setDraftName(nickname ?? title)}
+              >
+                ✎
+              </button>
+              {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
+            </strong>
+          )}
+          {nickname && <span className="rom-original-name">{title}</span>}
           <code className="rom-path" title={rom.path}>
             {rom.path}
           </code>

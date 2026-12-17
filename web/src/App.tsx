@@ -32,7 +32,7 @@ import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
 import { RomLibrary } from './library/RomLibrary'
 import { SaveStatesDialog } from './library/SaveStatesDialog'
-import { romTitle } from './library/romNames'
+import { romDisplayName } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
@@ -441,7 +441,7 @@ export default function App() {
           </span>
         </h1>
         <div className="now-playing">
-          <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
+          <strong>{currentRom ? romDisplayName(currentRom, library.nicknames) : t.app.noGameRunning}</strong>
           <span className="status">{status}</span>
         </div>
         {emulator && fpsDisplay.show && <FpsCounter fps={fps} />}

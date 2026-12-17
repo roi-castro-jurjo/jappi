@@ -27,6 +27,7 @@ export const library: Messages['library'] = {
   states: (count) => `Estados (${count})`,
   savedEarlier: 'Gardado antes',
   load: 'Cargar',
+  nickname: 'Cambiar o nome que se amosa',
   saveStates: {
     title: 'Estados gardados',
     intro: 'O xogo está en pausa. Garda a situación actual nunha rañura ou volve a unha anterior.',

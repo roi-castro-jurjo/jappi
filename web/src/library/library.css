@@ -287,3 +287,22 @@
   justify-content: flex-end;
   gap: 6px;
 }
+
+.rom-original-name {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rom-nickname-input {
+  font: inherit;
+  font-weight: 700;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+

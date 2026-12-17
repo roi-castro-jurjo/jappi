@@ -27,6 +27,7 @@ export const library: Messages['library'] = {
   states: (count) => `Egoerak (${count})`,
   savedEarlier: 'Lehenago gordea',
   load: 'Kargatu',
+  nickname: 'Aldatu erakusten den izena',
   saveStates: {
     title: 'Gordetako egoerak',
     intro: 'Jokoa pausatuta dago. Gorde uneko egoera zirrikitu batean edo itzuli aurreko batera.',

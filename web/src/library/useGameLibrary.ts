@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { errorText } from '../i18n/errors'
 import { messages } from '../i18n/store'
-import { loadRomPlayedAt, recordRomPlayed } from '../settings/localSettings'
+import { loadRomNicknames, loadRomPlayedAt, recordRomPlayed, storeRomNickname } from '../settings/localSettings'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { countSaveSlotsByRom } from '../storage/saveStates'
+import { romTitle } from './romNames'
 
 const SERVER_RETRY_MS = 2_000
 
@@ -11,10 +12,12 @@ export interface GameLibrary {
   folder: RomFolder | null
   error: string | null
   playedAt: Record<string, number>
+  nicknames: Record<string, string>
   slotCounts: Map<string, number>
   load: () => Promise<RomFolder>
   refresh: () => Promise<void>
   markPlayed: (name: string) => void
+  rename: (name: string, nickname: string) => void
   refreshSlotCounts: () => Promise<void>
 }
 
@@ -26,6 +29,7 @@ export function useGameLibrary(): GameLibrary {
   const [folder, setFolder] = useState<RomFolder | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [playedAt, setPlayedAt] = useState(loadRomPlayedAt)
+  const [nicknames, setNicknames] = useState(loadRomNicknames)
   const [slotCounts, setSlotCounts] = useState(new Map<string, number>())
 
   async function refreshSlotCounts() {
@@ -60,5 +64,11 @@ export function useGameLibrary(): GameLibrary {
     setPlayedAt(loadRomPlayedAt())
   }
 
-  return { folder, error, playedAt, slotCounts, load, refresh, markPlayed, refreshSlotCounts }
+  function rename(name: string, nickname: string) {
+    const trimmed = nickname.trim()
+    storeRomNickname(name, trimmed && trimmed !== romTitle(name) ? trimmed : null)
+    setNicknames(loadRomNicknames())
+  }
+
+  return { folder, error, playedAt, nicknames, slotCounts, load, refresh, markPlayed, rename, refreshSlotCounts }
 }

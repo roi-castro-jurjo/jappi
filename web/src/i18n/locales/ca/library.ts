@@ -27,6 +27,7 @@ export const library: Messages['library'] = {
   states: (count) => `Estats (${count})`,
   savedEarlier: 'Desat abans',
   load: 'Carrega',
+  nickname: 'Canvia el nom que es mostra',
   saveStates: {
     title: 'Estats desats',
     intro: 'El joc està en pausa. Desa la situació actual en una ranura o torna a una situació anterior.',

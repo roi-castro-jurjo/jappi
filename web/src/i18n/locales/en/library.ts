@@ -27,6 +27,7 @@ export const library: Messages['library'] = {
   states: (count) => `States (${count})`,
   savedEarlier: 'Saved earlier',
   load: 'Load',
+  nickname: 'Change the display name',
   saveStates: {
     title: 'Save states',
     intro: 'The game is paused. Save the current moment to a slot or go back to an earlier one.',
