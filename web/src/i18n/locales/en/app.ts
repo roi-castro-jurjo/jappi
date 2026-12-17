@@ -50,6 +50,10 @@ export const app: Messages['app'] = {
     volume: 'Volume',
     volumeLevel: (percent: number) => `Volume: ${percent}%`,
     fullscreen: 'Full screen',
+    speedTitle: 'Speed',
+    fastForward: 'Fast-forward',
+    stopFastForward: 'Stop fast-forward',
+    fastForwardSpeed: (ratio: string) => `Fast-forward speed: ${ratio}`,
   },
   controls: {
     title: 'Controls',
@@ -72,6 +76,7 @@ export const app: Messages['app'] = {
         slowMotion: 'Slow motion',
       },
       hotkeysHint: 'Speeds are set in Settings › Emulator. Rewind has to be turned on there first.',
+      hotkeysDisabled: 'Turn on speed control in Settings › Emulator to assign keys to them.',
       reserved: (key: string) => `${key} is reserved for Analyze.`,
       unsupported: 'That key can\'t be used in the emulator.',
       buttons: {

@@ -48,6 +48,10 @@ export const app = {
     volume: 'Volumen',
     volumeLevel: (percent: number) => `Volumen: ${percent}%`,
     fullscreen: 'Pantalla completa',
+    speedTitle: 'Velocidad',
+    fastForward: 'Avance rápido',
+    stopFastForward: 'Parar el avance rápido',
+    fastForwardSpeed: (ratio: string) => `Velocidad del avance rápido: ${ratio}`,
   },
   controls: {
     title: 'Controles',
@@ -70,6 +74,7 @@ export const app = {
         slowMotion: 'Cámara lenta',
       },
       hotkeysHint: 'Las velocidades se cambian en Ajustes › Emulador. El rebobinado hay que activarlo allí primero.',
+      hotkeysDisabled: 'Activa el control de velocidad en Ajustes › Emulador para asignarles teclas.',
       reserved: (key: string) => `La ${key} está reservada para Analizar.`,
       unsupported: 'Esa tecla no se puede usar en el emulador.',
       buttons: {

@@ -66,16 +66,22 @@ export const settings: Messages['settings'] = {
     noShader: 'None',
     shaderHint:
       'Changes how the screens look, for example imitating an old CRT monitor or smoothing the pixels.',
+    speedTitle: 'Speed control',
+    speedControls: 'Enable speed controls',
+    speedDiscouraged:
+      'Not recommended: speeding up the game tempts you to skip text. Reading it all is what helps you learn the most and keeps you immersed in the story.',
     fastForward: 'Fast-forward speed',
+    fastForwardKey: 'Fast-forward key',
+    fastForwardKeyHint: 'Hold it to speed up.',
     slowMotion: 'Slow-motion speed',
-    unlimited: 'Unlimited',
+    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Unlimited' : `×${Number(ratio)}`),
     rewind: 'Rewind',
     rewindHint:
       'Lets you go back a few seconds. Applies when the game restarts and uses a bit more memory.',
     enabled: 'On',
     disabled: 'Off',
     speedKeysHint:
-      'Fast-forward, slow motion and rewind work while you hold their key. Assign them in Controls.',
+      'Slow motion and rewind are also triggered with keys; assign them in Controls.',
     advancedWarning:
       '⚠ Advanced options give access to the full EmulatorJS menu. Some of them can break the stylus, analysis with T or saving. Change them at your own risk.',
     advanced: 'Advanced emulator options',

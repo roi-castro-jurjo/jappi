@@ -10,12 +10,14 @@ import {
   DS_SCREEN_HEIGHT,
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
+  disableSpeedControls,
   measureFramesPerSecond,
   startDsEmulator,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
 import { EmulatorToolbar } from './emulator/EmulatorToolbar'
+import { SpeedToolbar } from './emulator/SpeedToolbar'
 import { ANALYZE_KEY, isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
@@ -35,9 +37,11 @@ import {
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
+  loadSpeedControls,
   loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
+  storeSpeedControls,
   storeTutorialSeen,
 } from './settings/localSettings'
 import { ApiKeyNotice } from './settings/ApiKeyNotice'
@@ -121,6 +125,7 @@ export default function App() {
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
+  const [speedControls, setSpeedControls] = useState(loadSpeedControls)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -200,6 +205,7 @@ export default function App() {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
       const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
+      if (!speedControls) disableSpeedControls(started)
       setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
@@ -271,6 +277,12 @@ export default function App() {
   function changePracticeMode(enabled: boolean) {
     storePracticeMode(enabled)
     setPracticeMode(enabled)
+  }
+
+  function changeSpeedControls(enabled: boolean) {
+    storeSpeedControls(enabled)
+    setSpeedControls(enabled)
+    if (!enabled && emulator) disableSpeedControls(emulator)
   }
 
   function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
@@ -430,7 +442,12 @@ export default function App() {
         </ModalDialog>
       )}
       {controlsOpen && (
-        <ControlsDialog emulator={emulator} onStartTutorial={startTutorial} onClose={() => setControlsOpen(false)} />
+        <ControlsDialog
+          emulator={emulator}
+          speedControls={speedControls}
+          onStartTutorial={startTutorial}
+          onClose={() => setControlsOpen(false)}
+        />
       )}
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
@@ -450,6 +467,8 @@ export default function App() {
           core={core}
           emulator={emulator}
           focusApiKey={focusApiKey}
+          speedControls={speedControls}
+          onSpeedControlsChange={changeSpeedControls}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
           onResetProgress={resetProgress}
@@ -527,6 +546,7 @@ export default function App() {
         <section className="stage">
           <div className="console-frame">
             <EmulatorToolbar emulator={emulator} />
+            {speedControls && <SpeedToolbar emulator={emulator} />}
             <div className="ds-console">
               <div className="emulator">
                 <div id={PLAYER_ID} />

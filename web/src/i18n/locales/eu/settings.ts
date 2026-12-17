@@ -66,16 +66,22 @@ export const settings: Messages['settings'] = {
     noShader: 'Bat ere ez',
     shaderHint:
       'Pantailen itxura aldatzen du, adibidez monitore zahar bat (CRT) imitatuz edo pixelak leunduz.',
+    speedTitle: 'Abiadura-kontrola',
+    speedControls: 'Gaitu abiadura-kontrolak',
+    speedDiscouraged:
+      'Ez da gomendagarria: jokoa azkartzeak testuak saltatzera bultzatzen du. Osorik irakurtzea da ikasten eta istorioan murgiltzen gehien laguntzen dizuna.',
     fastForward: 'Aurrera azkarraren abiadura',
+    fastForwardKey: 'Aurrera azkarraren tekla',
+    fastForwardKeyHint: 'Eutsi sakatuta azkartzeko.',
     slowMotion: 'Kamera geldoaren abiadura',
-    unlimited: 'Mugarik gabe',
+    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Mugarik gabe' : `×${Number(ratio)}`),
     rewind: 'Atzera egitea',
     rewindHint:
       'Segundo batzuk atzera egiteko aukera ematen du. Jokoa berrabiaraztean aplikatzen da eta memoria pixka bat gehiago erabiltzen du.',
     enabled: 'Aktibatuta',
     disabled: 'Desaktibatuta',
     speedKeysHint:
-      'Aurrera azkarrak, kamera geldoak eta atzera egiteak tekla sakatuta duzun bitartean funtzionatzen dute. Esleitu itzazu Kontroletan.',
+      'Kamera geldoa eta atzera egitea ere teklekin aktibatzen dira; esleitu itzazu Kontroletan.',
     advancedWarning:
       '⚠ Aukera aurreratuek EmulatorJS-ren menu osorako sarbidea ematen dute. Batzuek arkatz ukimena, T bidezko azterketa edo gordetzea hautsi ditzakete. Zure ardurapean aldatu.',
     advanced: 'Emuladorearen aukera aurreratuak',

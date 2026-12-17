@@ -13,6 +13,16 @@
   padding: 10px 6px;
 }
 
+.speed-toolbar {
+  top: auto;
+  bottom: 0;
+}
+
+.emulator-toolbar .speed-ratio {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+}
+
 .emulator-toolbar button {
   display: grid;
   place-items: center;

@@ -103,8 +103,30 @@
   color: var(--text);
   font-family: var(--font-display);
   backdrop-filter: none;
-  padding: 6px;
+  padding: 38px 6px 6px;
   overflow: hidden;
+}
+
+.emulator .jappi-settings-menu .jappi-settings-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.emulator .jappi-settings-menu .jappi-settings-close:hover {
+  border-color: var(--select);
+  color: var(--text);
 }
 
 .emulator .jappi-settings-menu::before,

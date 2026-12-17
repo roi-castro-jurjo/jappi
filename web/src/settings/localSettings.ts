@@ -4,6 +4,7 @@ const CORE_KEY = 'jappi.core'
 const PRACTICE_MODE_KEY = 'jappi.practiceMode'
 const VOLUME_KEY = 'jappi.volume'
 const MUTED_KEY = 'jappi.muted'
+const SPEED_CONTROLS_KEY = 'jappi.speedControls'
 const DEFAULT_VOLUME = 0.5
 const DEFAULT_CORE: DsCore = 'melonds'
 
@@ -54,6 +55,14 @@ export function storeEmulatorVolume(volume: number) {
 
 export function storeEmulatorMuted(muted: boolean) {
   writeSetting(MUTED_KEY, String(muted))
+}
+
+export function loadSpeedControls(): boolean {
+  return readSetting(SPEED_CONTROLS_KEY) === 'true'
+}
+
+export function storeSpeedControls(enabled: boolean) {
+  writeSetting(SPEED_CONTROLS_KEY, String(enabled))
 }
 
 const TUTORIAL_SEEN_KEY = 'jappi.tutorialSeen'

@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import { KeyChip } from '../controls/KeyChip'
+import { useKeyCapture } from '../controls/useKeyCapture'
 import {
   DS_CORES,
+  FAST_FORWARD_HOTKEY,
   FAST_FORWARD_RATIOS,
   SLOW_MOTION_RATIOS,
   availableShaders,
@@ -15,16 +18,24 @@ import { useI18n } from '../i18n/useI18n'
 
 const ENABLED = 'enabled'
 const DISABLED = 'disabled'
-const UNLIMITED = 'unlimited'
 
 interface EmulatorSettingsProps {
   core: DsCore
   emulator: DsEmulator | null
+  speedControls: boolean
   onCoreChange: (core: DsCore) => void
+  onSpeedControlsChange: (enabled: boolean) => void
   onOpenAdvanced: (emulator: DsEmulator) => void
 }
 
-export function EmulatorSettings({ core, emulator, onCoreChange, onOpenAdvanced }: EmulatorSettingsProps) {
+export function EmulatorSettings({
+  core,
+  emulator,
+  speedControls,
+  onCoreChange,
+  onSpeedControlsChange,
+  onOpenAdvanced,
+}: EmulatorSettingsProps) {
   const { t } = useI18n()
   const labels = t.settings.emulator
 
@@ -42,11 +53,20 @@ export function EmulatorSettings({ core, emulator, onCoreChange, onOpenAdvanced 
         </select>
         <small className="muted">{labels.coreHint}</small>
       </label>
-      {emulator ? (
-        <EmulatorOptions emulator={emulator} />
-      ) : (
-        <p className="muted">{labels.needsGame}</p>
-      )}
+      {emulator ? <ShaderOption emulator={emulator} /> : <p className="muted">{labels.needsGame}</p>}
+      <fieldset className="settings-field speed-settings">
+        <legend>{labels.speedTitle}</legend>
+        <label className="settings-check">
+          <input
+            type="checkbox"
+            checked={speedControls}
+            onChange={(e) => onSpeedControlsChange(e.target.checked)}
+          />
+          {labels.speedControls}
+        </label>
+        <small className="muted">{labels.speedDiscouraged}</small>
+        {speedControls && emulator && <SpeedOptions emulator={emulator} />}
+      </fieldset>
       <div className="advanced-emulator-options">
         <p>{labels.advancedWarning}</p>
         <button className="button" disabled={!emulator} onClick={() => emulator && onOpenAdvanced(emulator)}>
@@ -57,65 +77,84 @@ export function EmulatorSettings({ core, emulator, onCoreChange, onOpenAdvanced 
   )
 }
 
-function EmulatorOptions({ emulator }: { emulator: DsEmulator }) {
+function useEmulatorOption(emulator: DsEmulator, option: EmulatorOption): [string, (value: string) => void] {
+  const [value, setValue] = useState(() => emulatorOption(emulator, option))
+  return [
+    value,
+    (next) => {
+      setEmulatorOption(emulator, option, next)
+      setValue(next)
+    },
+  ]
+}
+
+function ShaderOption({ emulator }: { emulator: DsEmulator }) {
   const { t } = useI18n()
   const labels = t.settings.emulator
-  const [, setRevision] = useState(0)
-
-  function change(option: EmulatorOption, value: string) {
-    setEmulatorOption(emulator, option, value)
-    setRevision((revision) => revision + 1)
-  }
-
-  function ratioLabel(ratio: string): string {
-    return ratio === UNLIMITED ? labels.unlimited : `×${Number(ratio)}`
-  }
+  const [shader, setShader] = useEmulatorOption(emulator, 'shader')
 
   return (
-    <>
-      <label className="settings-field">
-        <span>{labels.shader}</span>
-        <select value={emulatorOption(emulator, 'shader')} onChange={(e) => change('shader', e.target.value)}>
-          {availableShaders(emulator).map((shader) => (
-            <option key={shader} value={shader}>
-              {shader === DISABLED ? labels.noShader : shaderName(shader)}
-            </option>
-          ))}
-        </select>
-        <small className="muted">{labels.shaderHint}</small>
-      </label>
+    <label className="settings-field">
+      <span>{labels.shader}</span>
+      <select value={shader} onChange={(e) => setShader(e.target.value)}>
+        {availableShaders(emulator).map((value) => (
+          <option key={value} value={value}>
+            {value === DISABLED ? labels.noShader : shaderName(value)}
+          </option>
+        ))}
+      </select>
+      <small className="muted">{labels.shaderHint}</small>
+    </label>
+  )
+}
+
+function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
+  const { t } = useI18n()
+  const labels = t.settings.emulator
+  const capture = useKeyCapture(emulator)
+  const [fastForwardRatio, setFastForwardRatio] = useEmulatorOption(emulator, 'ff-ratio')
+  const [slowMotionRatio, setSlowMotionRatio] = useEmulatorOption(emulator, 'sm-ratio')
+  const [rewind, setRewind] = useEmulatorOption(emulator, 'rewindEnabled')
+
+  return (
+    <div className="speed-options">
       <label className="settings-field">
         <span>{labels.fastForward}</span>
-        <select value={emulatorOption(emulator, 'ff-ratio')} onChange={(e) => change('ff-ratio', e.target.value)}>
+        <select value={fastForwardRatio} onChange={(e) => setFastForwardRatio(e.target.value)}>
           {FAST_FORWARD_RATIOS.map((ratio) => (
             <option key={ratio} value={ratio}>
-              {ratioLabel(ratio)}
+              {labels.ratio(ratio)}
             </option>
           ))}
         </select>
       </label>
+      <div className="settings-field">
+        <span>{labels.fastForwardKey}</span>
+        <div className="speed-key">
+          <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
+          <small className="muted">{labels.fastForwardKeyHint}</small>
+        </div>
+        {capture.warning && <p className="error">{capture.warning}</p>}
+      </div>
       <label className="settings-field">
         <span>{labels.slowMotion}</span>
-        <select value={emulatorOption(emulator, 'sm-ratio')} onChange={(e) => change('sm-ratio', e.target.value)}>
+        <select value={slowMotionRatio} onChange={(e) => setSlowMotionRatio(e.target.value)}>
           {SLOW_MOTION_RATIOS.map((ratio) => (
             <option key={ratio} value={ratio}>
-              {ratioLabel(ratio)}
+              {labels.ratio(ratio)}
             </option>
           ))}
         </select>
       </label>
       <label className="settings-field">
         <span>{labels.rewind}</span>
-        <select
-          value={emulatorOption(emulator, 'rewindEnabled')}
-          onChange={(e) => change('rewindEnabled', e.target.value)}
-        >
+        <select value={rewind} onChange={(e) => setRewind(e.target.value)}>
           <option value={ENABLED}>{labels.enabled}</option>
           <option value={DISABLED}>{labels.disabled}</option>
         </select>
         <small className="muted">{labels.rewindHint}</small>
       </label>
       <small className="muted">{labels.speedKeysHint}</small>
-    </>
+    </div>
   )
 }

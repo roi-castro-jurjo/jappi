@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { openEmulatorSettings, type DsCore, type DsEmulator } from '../emulator/ds'
+import { openEmulatorSettings, setSettingsCloseLabel, type DsCore, type DsEmulator } from '../emulator/ds'
 import { errorText } from '../i18n/errors'
 import { LanguageFlag } from '../i18n/LanguageFlag'
 import { LANGUAGES } from '../i18n/languages'
@@ -50,8 +50,10 @@ interface SettingsDialogProps {
   core: DsCore
   emulator: DsEmulator | null
   focusApiKey?: boolean
+  speedControls: boolean
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
+  onSpeedControlsChange: (enabled: boolean) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
@@ -60,8 +62,10 @@ export function SettingsDialog({
   core,
   emulator,
   focusApiKey = false,
+  speedControls,
   voiceAvailable,
   onCoreChange,
+  onSpeedControlsChange,
   onResetProgress,
   onClose,
 }: SettingsDialogProps) {
@@ -102,9 +106,12 @@ export function SettingsDialog({
         <EmulatorSettings
           core={core}
           emulator={emulator}
+          speedControls={speedControls}
           onCoreChange={onCoreChange}
+          onSpeedControlsChange={onSpeedControlsChange}
           onOpenAdvanced={(running) => {
             dialog.current?.close()
+            setSettingsCloseLabel(running, t.app.dialog.close)
             openEmulatorSettings(running)
           }}
         />

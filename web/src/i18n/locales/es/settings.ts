@@ -64,16 +64,22 @@ export const settings = {
     noShader: 'Ninguno',
     shaderHint:
       'Cambia cómo se ven las pantallas, por ejemplo imitando un monitor antiguo (CRT) o suavizando los píxeles.',
+    speedTitle: 'Control de velocidad',
+    speedControls: 'Habilitar controles de velocidad',
+    speedDiscouraged:
+      'No recomendado: acelerar el juego invita a saltarse textos. Leerlos enteros es lo que más te ayuda a aprender y a meterte en la historia.',
     fastForward: 'Velocidad del avance rápido',
+    fastForwardKey: 'Tecla de avance rápido',
+    fastForwardKeyHint: 'Mantenla pulsada para acelerar.',
     slowMotion: 'Velocidad de la cámara lenta',
-    unlimited: 'Sin límite',
+    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Sin límite' : `×${Number(ratio)}`),
     rewind: 'Rebobinado',
     rewindHint:
       'Permite volver unos segundos atrás. Se aplica al reiniciar el juego y consume algo más de memoria.',
     enabled: 'Activado',
     disabled: 'Desactivado',
     speedKeysHint:
-      'El avance rápido, la cámara lenta y el rebobinado funcionan mientras mantienes pulsada su tecla. Asígnalas en Controles.',
+      'La cámara lenta y el rebobinado también se activan con teclas; asígnalas en Controles.',
     advancedWarning:
       '⚠ Las opciones avanzadas dan acceso a todo el menú de EmulatorJS. Algunas pueden romper el lápiz táctil, el análisis con T o el guardado. Tócalas bajo tu propia responsabilidad.',
     advanced: 'Opciones avanzadas del emulador',

@@ -50,6 +50,10 @@ export const app: Messages['app'] = {
     volume: 'Bolumena',
     volumeLevel: (percent: number) => `Bolumena: %${percent}`,
     fullscreen: 'Pantaila osoa',
+    speedTitle: 'Abiadura',
+    fastForward: 'Aurrera azkar',
+    stopFastForward: 'Gelditu aurrera azkarra',
+    fastForwardSpeed: (ratio: string) => `Aurrera azkarraren abiadura: ${ratio}`,
   },
   controls: {
     title: 'Kontrolak',
@@ -72,6 +76,7 @@ export const app: Messages['app'] = {
         slowMotion: 'Kamera geldoa',
       },
       hotkeysHint: 'Abiadurak Ezarpenak › Emuladorea atalean aldatzen dira. Atzera egitea han aktibatu behar da lehenik.',
+      hotkeysDisabled: 'Aktibatu abiadura-kontrola Ezarpenak › Emuladorea atalean teklak esleitzeko.',
       reserved: (key: string) => `${key} tekla Aztertu ekintzarako gordeta dago.`,
       unsupported: 'Tekla hori ezin da emuladorean erabili.',
       buttons: {

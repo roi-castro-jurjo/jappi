@@ -50,6 +50,10 @@ export const app: Messages['app'] = {
     volume: 'Volum',
     volumeLevel: (percent: number) => `Volum: ${percent}%`,
     fullscreen: 'Pantalla completa',
+    speedTitle: 'Velocitat',
+    fastForward: 'Avançament ràpid',
+    stopFastForward: 'Atura l’avançament ràpid',
+    fastForwardSpeed: (ratio: string) => `Velocitat de l’avançament ràpid: ${ratio}`,
   },
   controls: {
     title: 'Controls',
@@ -72,6 +76,7 @@ export const app: Messages['app'] = {
         slowMotion: 'Càmera lenta',
       },
       hotkeysHint: 'Les velocitats es canvien a Configuració › Emulador. El rebobinat s’hi ha d’activar primer.',
+      hotkeysDisabled: 'Activa el control de velocitat a Configuració › Emulador per assignar-los tecles.',
       reserved: (key: string) => `La ${key} està reservada per a Analitza.`,
       unsupported: 'Aquesta tecla no es pot fer servir a l’emulador.',
       buttons: {

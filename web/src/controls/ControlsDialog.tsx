@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
 import {
   DS_BUTTONS,
   EMULATOR_HOTKEYS,
-  bindKey,
-  boundKey,
-  isKnownKey,
-  keyName,
+  disableSpeedControls,
   openGamepadSettings,
   resetKeyBindings,
   type DsEmulator,
@@ -13,15 +9,18 @@ import {
 import { ANALYZE_KEY } from '../emulator/keyboard'
 import { useI18n } from '../i18n/useI18n'
 import { ModalDialog } from '../ui/ModalDialog'
+import { KeyChip } from './KeyChip'
+import { useKeyCapture } from './useKeyCapture'
 import './ControlsDialog.css'
 
 interface ControlsDialogProps {
   emulator: DsEmulator | null
+  speedControls: boolean
   onStartTutorial: () => void
   onClose: () => void
 }
 
-export function ControlsDialog({ emulator, onStartTutorial, onClose }: ControlsDialogProps) {
+export function ControlsDialog({ emulator, speedControls, onStartTutorial, onClose }: ControlsDialogProps) {
   const { t } = useI18n()
   const controls = t.app.controls
 
@@ -47,7 +46,7 @@ export function ControlsDialog({ emulator, onStartTutorial, onClose }: ControlsD
 
       <section className="controls-section">
         <h3>{controls.keyboard.title}</h3>
-        {emulator ? <KeyBindings emulator={emulator} /> : <p className="muted">{controls.needsGame}</p>}
+        {emulator ? <KeyBindings emulator={emulator} speedControls={speedControls} /> : <p className="muted">{controls.needsGame}</p>}
       </section>
 
       <section className="controls-section">
@@ -68,68 +67,15 @@ export function ControlsDialog({ emulator, onStartTutorial, onClose }: ControlsD
   )
 }
 
-function KeyBindings({ emulator }: { emulator: DsEmulator }) {
+function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedControls: boolean }) {
   const { t } = useI18n()
   const keyboard = t.app.controls.keyboard
-  const [listening, setListening] = useState<number | null>(null)
-  const [warning, setWarning] = useState<string | null>(null)
-  const [, setRevision] = useState(0)
-
-  useEffect(() => {
-    if (listening === null) return
-    const buttonId = listening
-
-    function captureKey(event: KeyboardEvent) {
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      if (event.repeat) return
-      if (event.key === 'Escape') {
-        setListening(null)
-        setWarning(null)
-        return
-      }
-      if (event.key.toLowerCase() === ANALYZE_KEY) {
-        setWarning(keyboard.reserved(ANALYZE_KEY.toUpperCase()))
-        return
-      }
-      if (!isKnownKey(emulator, event.keyCode)) {
-        setWarning(keyboard.unsupported)
-        return
-      }
-      bindKey(emulator, buttonId, event.keyCode)
-      setListening(null)
-      setWarning(null)
-      setRevision((revision) => revision + 1)
-    }
-
-    window.addEventListener('keydown', captureKey, { capture: true })
-    return () => window.removeEventListener('keydown', captureKey, { capture: true })
-  }, [emulator, listening, keyboard])
-
-  function toggleListening(buttonId: number) {
-    setWarning(null)
-    setListening(listening === buttonId ? null : buttonId)
-  }
+  const capture = useKeyCapture(emulator)
 
   function reset() {
     resetKeyBindings(emulator)
-    setListening(null)
-    setWarning(null)
-    setRevision((revision) => revision + 1)
-  }
-
-  function keyChip(buttonId: number) {
-    const key = boundKey(emulator, buttonId)
-    const active = listening === buttonId
-    return (
-      <button
-        className={active ? 'key-chip listening' : 'key-chip'}
-        aria-pressed={active}
-        onClick={() => toggleListening(buttonId)}
-      >
-        {active ? keyboard.pressKey : key ? keyName(emulator, key) : keyboard.unbound}
-      </button>
-    )
+    if (!speedControls) disableSpeedControls(emulator)
+    capture.refresh()
   }
 
   return (
@@ -139,21 +85,27 @@ function KeyBindings({ emulator }: { emulator: DsEmulator }) {
         {DS_BUTTONS.map(({ button, id }) => (
           <div key={id} className="key-binding">
             <span className={`ds-button ds-button-${button}`}>{keyboard.buttons[button]}</span>
-            {keyChip(id)}
+            <KeyChip capture={capture} buttonId={id} />
           </div>
         ))}
       </div>
       <h4 className="key-bindings-title">{keyboard.hotkeysTitle}</h4>
-      <div className="key-bindings">
-        {EMULATOR_HOTKEYS.map(({ hotkey, id }) => (
-          <div key={id} className="key-binding">
-            <span className="hotkey-name">{keyboard.hotkeys[hotkey]}</span>
-            {keyChip(id)}
+      {speedControls ? (
+        <>
+          <div className="key-bindings">
+            {EMULATOR_HOTKEYS.map(({ hotkey, id }) => (
+              <div key={id} className="key-binding">
+                <span className="hotkey-name">{keyboard.hotkeys[hotkey]}</span>
+                <KeyChip capture={capture} buttonId={id} />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <small className="muted">{keyboard.hotkeysHint}</small>
-      {warning && <p className="error">{warning}</p>}
+          <small className="muted">{keyboard.hotkeysHint}</small>
+        </>
+      ) : (
+        <small className="muted">{keyboard.hotkeysDisabled}</small>
+      )}
+      {capture.warning && <p className="error">{capture.warning}</p>}
       <button className="button" onClick={reset}>
         {keyboard.reset}
       </button>

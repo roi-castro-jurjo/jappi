@@ -19,6 +19,8 @@ export const DS_SCREEN_WIDTH = 256
 export const DS_SCREEN_HEIGHT = 192
 
 interface EmulatorJsGameManager {
+  toggleFastForward(active: number): void
+  toggleSlowMotion(active: number): void
   screenshot(): Promise<Uint8Array>
   getFrameNum(): number
   setVariable(option: string, value: string): void
@@ -75,6 +77,8 @@ export const EMULATOR_OPTION_DEFAULTS: Record<EmulatorOption, string> = {
 }
 
 export const FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0', '8.0', 'unlimited']
+export const QUICK_FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0']
+export const FAST_FORWARD_HOTKEY = 27
 export const SLOW_MOTION_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0']
 
 const SHADER_NAMES: Record<string, string> = {
@@ -109,6 +113,8 @@ export interface DsEmulator {
   enableMouseLock: boolean
   volume: number
   muted: boolean
+  isFastForward: boolean
+  isSlowMotion: boolean
   settingsMenuOpen: boolean
   settingsMenu: HTMLElement
   controlMenu: HTMLElement
@@ -235,8 +241,18 @@ function startWithSound(sound: EmulatorSound) {
 }
 
 function detachSettingsMenu(emulator: DsEmulator) {
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'jappi-settings-close'
+  close.textContent = '✕'
+  close.addEventListener('click', () => emulator.closeSettingsMenu())
   emulator.settingsMenu.classList.add('jappi-settings-menu')
+  emulator.settingsMenu.prepend(close)
   emulator.elements.parent.appendChild(emulator.settingsMenu)
+}
+
+export function setSettingsCloseLabel(emulator: DsEmulator, label: string) {
+  emulator.settingsMenu.querySelector('.jappi-settings-close')?.setAttribute('aria-label', label)
 }
 
 export function openEmulatorSettings(emulator: DsEmulator) {
@@ -311,6 +327,23 @@ export function resetKeyBindings(emulator: DsEmulator) {
 function applyBindings(emulator: DsEmulator) {
   emulator.checkGamepadInputs()
   emulator.saveSettings()
+}
+
+export function setFastForward(emulator: DsEmulator, active: boolean) {
+  emulator.isFastForward = active
+  emulator.gameManager.toggleFastForward(active ? 1 : 0)
+}
+
+export function disableSpeedControls(emulator: DsEmulator) {
+  setFastForward(emulator, false)
+  emulator.isSlowMotion = false
+  emulator.gameManager.toggleSlowMotion(0)
+  const bindings = emulator.controls[KEYBOARD_PLAYER] ?? {}
+  for (const { id } of EMULATOR_HOTKEYS) {
+    const binding = bindings[id]
+    if (binding) binding.value = UNBOUND_KEY
+  }
+  applyBindings(emulator)
 }
 
 export function emulatorOption(emulator: DsEmulator, option: EmulatorOption): string {
