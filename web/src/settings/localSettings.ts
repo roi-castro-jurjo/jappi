@@ -57,6 +57,14 @@ export function storeWanikaniSyncedAt(syncedAt: number) {
   writeSetting(WANIKANI_SYNCED_AT_KEY, String(syncedAt))
 }
 
+export function forgetWanikaniSyncedAt() {
+  try {
+    localStorage.removeItem(WANIKANI_SYNCED_AT_KEY)
+  } catch {
+    return
+  }
+}
+
 const LAST_ROM_KEY = 'jappi.lastRom'
 const PLAYED_AT_KEY = 'jappi.romPlayedAt'
 

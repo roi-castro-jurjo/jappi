@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Kanji } from '../analysis/types'
 import {
+  clearKanjiProgress,
   loadKanjiProgress,
   newKanjiProgress,
   storeKanjiProgress,
@@ -21,6 +22,7 @@ export interface KanjiProgressTracker {
   recordScreens: (screens: SeenScreen[]) => Promise<number>
   setKnown: (character: string, known: boolean) => Promise<void>
   applyWanikani: (entries: Map<string, WanikaniProgress>) => Promise<void>
+  reset: () => Promise<void>
 }
 
 function detailsFrom(kanji: Kanji | undefined): KanjiDetails | null {
@@ -96,5 +98,11 @@ export function useKanjiProgress(): KanjiProgressTracker {
     await save(updated)
   }
 
-  return { progress, knownKanji, recordScreens, setKnown, applyWanikani }
+  async function reset() {
+    await clearKanjiProgress()
+    latest.current = new Map()
+    setProgress(latest.current)
+  }
+
+  return { progress, knownKanji, recordScreens, setKnown, applyWanikani, reset }
 }

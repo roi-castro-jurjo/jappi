@@ -57,3 +57,7 @@ export function getAllRecords<T>(store: StoreName): Promise<T[]> {
 export async function deleteRecord(store: StoreName, key: string): Promise<void> {
   await runRequest(store, 'readwrite', (objectStore) => objectStore.delete(key))
 }
+
+export async function clearStore(store: StoreName): Promise<void> {
+  await runRequest(store, 'readwrite', (objectStore) => objectStore.clear())
+}

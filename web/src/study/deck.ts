@@ -1,4 +1,4 @@
-import { deleteRecord, getAllRecords, putRecord } from '../storage/database'
+import { clearStore, deleteRecord, getAllRecords, putRecord } from '../storage/database'
 import type { StudyCard } from './types'
 
 export async function loadDeck(): Promise<StudyCard[]> {
@@ -12,4 +12,8 @@ export function storeCard(card: StudyCard): Promise<void> {
 
 export function removeCard(id: string): Promise<void> {
   return deleteRecord('deck', id)
+}
+
+export function clearDeck(): Promise<void> {
+  return clearStore('deck')
 }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { AnalyzeResponse } from '../analysis/types'
-import { loadHistory, removeHistoryRecord, storeHistoryRecord } from './historyStore'
+import { clearHistory, loadHistory, removeHistoryRecord, storeHistoryRecord } from './historyStore'
 import type { HistoryEntry, HistoryRecord } from './types'
 
 export interface AnalysisHistory {
   entries: HistoryEntry[]
   addEntry: (frame: Blob, response: AnalyzeResponse, rom: string | null) => Promise<HistoryEntry>
   deleteEntry: (id: string) => Promise<void>
+  clear: () => Promise<void>
 }
 
 function toEntry(record: HistoryRecord): HistoryEntry {
@@ -38,5 +39,13 @@ export function useHistory(): AnalysisHistory {
     })
   }
 
-  return { entries, addEntry, deleteEntry }
+  async function clear() {
+    await clearHistory()
+    setEntries((current) => {
+      current.forEach((entry) => URL.revokeObjectURL(entry.frameUrl))
+      return []
+    })
+  }
+
+  return { entries, addEntry, deleteEntry, clear }
 }

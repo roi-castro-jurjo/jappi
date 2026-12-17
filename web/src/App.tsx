@@ -28,6 +28,7 @@ import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
 import {
+  forgetWanikaniSyncedAt,
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
@@ -35,6 +36,7 @@ import {
   storePreferredCore,
 } from './settings/localSettings'
 import { fetchServerSettings } from './settings/serverSettings'
+import type { ProgressReset } from './settings/DangerZone'
 import { SettingsDialog } from './settings/SettingsDialog'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
@@ -202,6 +204,19 @@ export default function App() {
     }
     if (emulator) setPendingRestart({ kind: 'rom', name, slot })
     else void start(name, slot)
+  }
+
+  async function resetProgress({ kanji, deck: cards, history }: ProgressReset) {
+    if (kanji) {
+      await kanjiProgress.reset()
+      forgetWanikaniSyncedAt()
+    }
+    if (cards) await deck.clear()
+    if (history) {
+      await analysisHistory.clear()
+      lastAnalyzedScreen.current = null
+      setAnalysis({ kind: 'idle' })
+    }
   }
 
   function changeCore(newCore: DsCore) {
@@ -409,6 +424,7 @@ export default function App() {
           core={core}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
+          onResetProgress={resetProgress}
           onClose={() => setSettingsOpen(false)}
         />
       )}
