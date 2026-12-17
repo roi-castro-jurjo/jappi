@@ -1,9 +1,9 @@
 const DATABASE_NAME = 'jappi'
-const DATABASE_VERSION = 2
+const DATABASE_VERSION = 3
 
-export type StoreName = 'roms' | 'saveStates' | 'deck'
+export type StoreName = 'roms' | 'saveStates' | 'deck' | 'history'
 
-const STORES: StoreName[] = ['roms', 'saveStates', 'deck']
+const STORES: StoreName[] = ['roms', 'saveStates', 'deck', 'history']
 
 let connection: Promise<IDBDatabase> | null = null
 

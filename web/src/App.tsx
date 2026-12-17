@@ -14,6 +14,9 @@ import {
   type DsEmulator,
 } from './emulator/ds'
 import { isPlainKeyPress } from './emulator/keyboard'
+import { HistoryPanel } from './history/HistoryPanel'
+import type { HistoryEntry } from './history/types'
+import { useHistory } from './history/useHistory'
 import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings'
 import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
@@ -39,10 +42,10 @@ function urlForRom(name: string): string {
   return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
 }
 
-type SidePanelTab = 'analysis' | 'review'
+type SidePanelTab = 'analysis' | 'history' | 'review'
 
 interface AnalyzedScreen {
-  id: number
+  id: string
   pixels: ImageData
   response: AnalyzeResponse
 }
@@ -65,6 +68,7 @@ export default function App() {
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const deck = useDeck()
+  const analysisHistory = useHistory()
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {
@@ -138,7 +142,19 @@ export default function App() {
   }
 
   function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
-    setAnalysis({ kind: 'done', id, response })
+    setAnalysis({ kind: 'done', id, response, origin: null })
+  }
+
+  function openHistoryEntry(entry: HistoryEntry) {
+    setAnalysis({ kind: 'done', id: entry.id, response: entry.response, origin: entry })
+    setSidePanelTab('analysis')
+  }
+
+  async function saveToHistory(frame: Blob, response: AnalyzeResponse): Promise<string> {
+    const fallbackId = `live-${Date.now()}`
+    if (response.cached) return fallbackId
+    const entry = await analysisHistory.addEntry(frame, response, currentRom).catch(() => null)
+    return entry?.id ?? fallbackId
   }
 
   async function analyzeScreen() {
@@ -154,7 +170,7 @@ export default function App() {
         return showAnalyzedScreen({ ...previous, response: { ...previous.response, cached: true } })
       }
       const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
-      lastAnalyzedScreen.current = { id: (previous?.id ?? 0) + 1, pixels, response }
+      lastAnalyzedScreen.current = { id: await saveToHistory(frame, response), pixels, response }
       showAnalyzedScreen(lastAnalyzedScreen.current)
     } catch (e) {
       setAnalysis({ kind: 'error', message: errorMessage(e) })
@@ -216,22 +232,28 @@ export default function App() {
               Análisis
             </button>
             <button
+              className={sidePanelTab === 'history' ? 'active' : undefined}
+              onClick={() => setSidePanelTab('history')}
+            >
+              Historial ({analysisHistory.entries.length})
+            </button>
+            <button
               className={sidePanelTab === 'review' ? 'active' : undefined}
               onClick={() => setSidePanelTab('review')}
             >
               Repaso ({deck.cards.length})
             </button>
           </nav>
-          {sidePanelTab === 'analysis' ? (
+          {sidePanelTab === 'analysis' && (
             <AnalysisPanel
               state={analysis}
               practiceMode={practiceMode}
               onPracticeModeChange={changePracticeMode}
               study={study}
             />
-          ) : (
-            <ReviewPanel deck={deck} canSpeak={canSpeak} />
           )}
+          {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
+          {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
         </aside>
       </div>
 
