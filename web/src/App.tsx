@@ -46,14 +46,15 @@ import {
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
-  loadFullscreenFps,
+  loadFpsDisplay,
   loadSpeedControls,
   loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
-  storeFullscreenFps,
+  storeFpsDisplay,
   storeSpeedControls,
   storeTutorialSeen,
+  type FpsDisplay,
 } from './settings/localSettings'
 import { ApiKeyNotice } from './settings/ApiKeyNotice'
 import { fetchServerSettings } from './settings/serverSettings'
@@ -140,7 +141,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
   const [speedControls, setSpeedControls] = useState(loadSpeedControls)
-  const [fullscreenFps, setFullscreenFps] = useState(loadFullscreenFps)
+  const [fpsDisplay, setFpsDisplay] = useState(loadFpsDisplay)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -308,9 +309,9 @@ export default function App() {
     setPracticeMode(enabled)
   }
 
-  function changeFullscreenFps(enabled: boolean) {
-    storeFullscreenFps(enabled)
-    setFullscreenFps(enabled)
+  function changeFpsDisplay(display: FpsDisplay) {
+    storeFpsDisplay(display)
+    setFpsDisplay(display)
   }
 
   function changeSpeedControls(enabled: boolean) {
@@ -433,9 +434,7 @@ export default function App() {
           <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
           <span className="status">{status}</span>
         </div>
-        {emulator && (
-          <FpsCounter fps={fps} />
-        )}
+        {emulator && fpsDisplay.show && <FpsCounter fps={fps} />}
         <button
           className="button mode-toggle"
           title={appearance.appearance.mode === 'dark' ? t.app.switchToLight : t.app.switchToDark}
@@ -524,8 +523,8 @@ export default function App() {
           focusApiKey={focusApiKey}
           speedControls={speedControls}
           onSpeedControlsChange={changeSpeedControls}
-          fullscreenFps={fullscreenFps}
-          onFullscreenFpsChange={changeFullscreenFps}
+          fpsDisplay={fpsDisplay}
+          onFpsDisplayChange={changeFpsDisplay}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
           onResetProgress={resetProgress}
@@ -624,7 +623,9 @@ export default function App() {
                       <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
                     </div>
                   ))}
-                {emulator && fullscreen.active && fullscreenFps && <FpsCounter fps={fps} className="fullscreen-fps" />}
+                {emulator && fullscreen.active && fpsDisplay.show && !fpsDisplay.hideInFullscreen && (
+                  <FpsCounter fps={fps} className="fullscreen-fps" />
+                )}
                 {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
                 {emulator && fullscreen.active && (
                   <FullscreenHints

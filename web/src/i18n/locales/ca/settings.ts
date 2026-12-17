@@ -66,8 +66,9 @@ export const settings: Messages['settings'] = {
     noShader: 'Cap',
     shaderHint:
       'Canvia com es veuen les pantalles, per exemple imitant un monitor antic (CRT) o suavitzant els píxels.',
-    fullscreenTitle: 'Pantalla completa',
-    fullscreenFps: 'Mostra els FPS a pantalla completa',
+    fpsTitle: 'Comptador de FPS',
+    showFps: 'Mostra els FPS',
+    hideFpsInFullscreen: 'Amaga els FPS a pantalla completa',
     speedTitle: 'Avançament ràpid',
     speedControls: 'Permet l’avançament ràpid (×2)',
     speedDiscouraged:

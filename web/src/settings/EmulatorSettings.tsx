@@ -15,7 +15,7 @@ import {
   type FastForwardMode,
 } from '../emulator/ds'
 import { useI18n } from '../i18n/useI18n'
-import { loadFastForwardMode, storeFastForwardMode } from './localSettings'
+import { loadFastForwardMode, storeFastForwardMode, type FpsDisplay } from './localSettings'
 
 interface EmulatorSettingsProps {
   core: DsCore
@@ -23,8 +23,8 @@ interface EmulatorSettingsProps {
   speedControls: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
-  fullscreenFps: boolean
-  onFullscreenFpsChange: (enabled: boolean) => void
+  fpsDisplay: FpsDisplay
+  onFpsDisplayChange: (display: FpsDisplay) => void
   onOpenAdvanced: (emulator: DsEmulator) => void
 }
 
@@ -34,8 +34,8 @@ export function EmulatorSettings({
   speedControls,
   onCoreChange,
   onSpeedControlsChange,
-  fullscreenFps,
-  onFullscreenFpsChange,
+  fpsDisplay,
+  onFpsDisplayChange,
   onOpenAdvanced,
 }: EmulatorSettingsProps) {
   const { t } = useI18n()
@@ -57,14 +57,23 @@ export function EmulatorSettings({
       </label>
       {emulator ? <ShaderOption emulator={emulator} /> : <p className="muted">{labels.needsGame}</p>}
       <fieldset className="settings-field">
-        <legend>{labels.fullscreenTitle}</legend>
+        <legend>{labels.fpsTitle}</legend>
         <label className="settings-check">
           <input
             type="checkbox"
-            checked={fullscreenFps}
-            onChange={(e) => onFullscreenFpsChange(e.target.checked)}
+            checked={fpsDisplay.show}
+            onChange={(e) => onFpsDisplayChange({ ...fpsDisplay, show: e.target.checked })}
           />
-          {labels.fullscreenFps}
+          {labels.showFps}
+        </label>
+        <label className={fpsDisplay.show ? 'settings-check' : 'settings-check disabled'}>
+          <input
+            type="checkbox"
+            checked={fpsDisplay.hideInFullscreen}
+            disabled={!fpsDisplay.show}
+            onChange={(e) => onFpsDisplayChange({ ...fpsDisplay, hideInFullscreen: e.target.checked })}
+          />
+          {labels.hideFpsInFullscreen}
         </label>
       </fieldset>
       <fieldset className="settings-field speed-settings">

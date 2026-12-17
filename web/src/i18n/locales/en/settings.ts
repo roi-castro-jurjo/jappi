@@ -66,8 +66,9 @@ export const settings: Messages['settings'] = {
     noShader: 'None',
     shaderHint:
       'Changes how the screens look, for example imitating an old CRT monitor or smoothing the pixels.',
-    fullscreenTitle: 'Full screen',
-    fullscreenFps: 'Show FPS in full screen',
+    fpsTitle: 'FPS counter',
+    showFps: 'Show FPS',
+    hideFpsInFullscreen: 'Hide FPS in full screen',
     speedTitle: 'Fast-forward',
     speedControls: 'Allow fast-forward (×2)',
     speedDiscouraged:

@@ -64,8 +64,9 @@ export const settings = {
     noShader: 'Ninguno',
     shaderHint:
       'Cambia cómo se ven las pantallas, por ejemplo imitando un monitor antiguo (CRT) o suavizando los píxeles.',
-    fullscreenTitle: 'Pantalla completa',
-    fullscreenFps: 'Mostrar los FPS en pantalla completa',
+    fpsTitle: 'Contador de FPS',
+    showFps: 'Mostrar los FPS',
+    hideFpsInFullscreen: 'Ocultar los FPS en pantalla completa',
     speedTitle: 'Avance rápido',
     speedControls: 'Permitir avance rápido (×2)',
     speedDiscouraged:
