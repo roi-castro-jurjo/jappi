@@ -2,14 +2,13 @@
   width: min(620px, 94vw);
   max-height: 90vh;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 3px solid var(--frame);
+  border-radius: var(--radius);
   background: var(--surface);
+  box-shadow:
+    inset 0 0 0 3px var(--frame-inner),
+    0 4px 0 rgb(0 0 0 / 0.18);
   color: var(--text);
-}
-
-.settings-dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
 }
 
 .settings-dialog > header {
@@ -19,8 +18,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  border-bottom: 3px solid var(--frame);
+  background: var(--surface-sunken);
 }
 
 .settings-dialog h2,

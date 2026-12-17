@@ -1,7 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/dotgothic16'
 import './index.css'
 import App from './App.tsx'
+import { loadTheme } from './settings/localSettings'
+import { applyTheme } from './settings/theme'
+
+applyTheme(loadTheme())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
