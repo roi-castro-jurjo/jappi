@@ -1,3 +1,5 @@
+import { keepBrowserShortcutsAwayFromEmulator } from './keyboard'
+
 export type DsCore = 'melonds' | 'desmume'
 
 export const DS_CORES: DsCore[] = ['melonds', 'desmume']
@@ -9,6 +11,9 @@ interface EmulatorJsGameManager {
   screenshot(): Promise<Uint8Array>
   getFrameNum(): number
   setVariable(option: string, value: string): void
+  getState(): Uint8Array
+  loadState(state: Uint8Array): void
+  saveSaveFiles(): void
 }
 
 export interface DsEmulator {
@@ -17,7 +22,6 @@ export interface DsEmulator {
   enableMouseLock: boolean
   pause(): void
   play(): void
-  on(event: 'start', callback: () => void): void
 }
 
 declare global {
@@ -25,12 +29,14 @@ declare global {
     EJS_player?: string
     EJS_core?: DsCore
     EJS_gameUrl?: File
+    EJS_gameName?: string
     EJS_pathtodata?: string
     EJS_threads?: boolean
     EJS_startOnLoaded?: boolean
     EJS_language?: string
     EJS_DEBUG_XX?: boolean
     EJS_defaultOptions?: Record<string, string>
+    EJS_Buttons?: Record<string, boolean>
     EJS_onGameStart?: () => void
     EJS_emulator?: DsEmulator
   }
@@ -38,30 +44,64 @@ declare global {
 
 const EMULATORJS_PATH = '/emulatorjs/'
 const SCREENSHOT_TIMEOUT_MS = 3000
+const SAVE_INTERVAL_SECONDS = '30'
 
 const ABSOLUTE_TOUCH_OPTION: Record<DsCore, [option: string, value: string]> = {
   melonds: ['melonds_touch_mode', 'Touch'],
   desmume: ['desmume_pointer_type', 'touch'],
 }
 
+const BUTTONS_REPLACED_BY_JAPPI = [
+  'playPause',
+  'restart',
+  'saveState',
+  'loadState',
+  'screenRecord',
+  'cheat',
+  'saveSavFiles',
+  'loadSavFiles',
+  'quickSave',
+  'quickLoad',
+  'screenshot',
+  'cacheManager',
+  'exitEmulation',
+  'netplay',
+  'diskButton',
+]
+
+let runningSession: Promise<DsEmulator> | null = null
+
 export function startDsEmulator(playerSelector: string, rom: File, core: DsCore): Promise<DsEmulator> {
+  runningSession ??= launchEmulatorJs(playerSelector, rom, core)
+  return runningSession
+}
+
+function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Promise<DsEmulator> {
   return new Promise((resolve, reject) => {
+    const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
     window.EJS_player = playerSelector
     window.EJS_core = core
     window.EJS_gameUrl = rom
+    window.EJS_gameName = rom.name
     window.EJS_pathtodata = EMULATORJS_PATH
     window.EJS_threads = crossOriginIsolated
     window.EJS_startOnLoaded = true
     window.EJS_language = 'es-ES'
     window.EJS_DEBUG_XX = true
-    const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
-    window.EJS_defaultOptions = { lockMouse: 'disabled', [touchOption]: touchValue }
+    window.EJS_Buttons = Object.fromEntries(BUTTONS_REPLACED_BY_JAPPI.map((button) => [button, false]))
+    window.EJS_defaultOptions = {
+      lockMouse: 'disabled',
+      'save-save-interval': SAVE_INTERVAL_SECONDS,
+      [touchOption]: touchValue,
+    }
     window.EJS_onGameStart = () => {
       const emulator = window.EJS_emulator!
       useAbsoluteTouchWithFreeCursor(emulator, core)
+      flushSavesWhenPageHides(emulator)
       resolve(emulator)
     }
 
+    keepBrowserShortcutsAwayFromEmulator()
     const loader = document.createElement('script')
     loader.src = `${EMULATORJS_PATH}loader.js`
     loader.onerror = () => reject(new Error('No se pudo cargar EmulatorJS. ¿Se ejecutó sync-emulatorjs?'))
@@ -73,6 +113,12 @@ function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {
   const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
   emulator.enableMouseLock = false
   emulator.gameManager.setVariable(touchOption, touchValue)
+}
+
+function flushSavesWhenPageHides(emulator: DsEmulator) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') emulator.gameManager.saveSaveFiles()
+  })
 }
 
 function rejectAfter(ms: number, message: string): Promise<never> {
