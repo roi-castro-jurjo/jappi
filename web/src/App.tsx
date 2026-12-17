@@ -32,6 +32,8 @@ import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
+import { useWanikaniAutoSync } from './kanji/useWanikaniAutoSync'
+import { WanikaniSyncToast } from './kanji/WanikaniSyncToast'
 import {
   forgetWanikaniSyncedAt,
   loadEmulatorSound,
@@ -146,6 +148,7 @@ export default function App() {
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
+  const wanikaniAutoSync = useWanikaniAutoSync(kanjiProgress)
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {
@@ -455,6 +458,9 @@ export default function App() {
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
+      {wanikaniAutoSync.result && (
+        <WanikaniSyncToast result={wanikaniAutoSync.result} onClose={wanikaniAutoSync.dismiss} />
+      )}
       {apiKeyNotice && tutorial === null && !settingsOpen && (
         <ApiKeyNotice
           onOpenSettings={() => {

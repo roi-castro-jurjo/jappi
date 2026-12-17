@@ -16,12 +16,28 @@ export interface SeenScreen {
   kanji: Kanji[]
 }
 
+export interface WanikaniSyncSummary {
+  total: number
+  added: number
+  updated: number
+}
+
+function wanikaniChanged(previous: WanikaniProgress, next: WanikaniProgress): boolean {
+  return (
+    previous.srsStage !== next.srsStage ||
+    previous.level !== next.level ||
+    previous.meaning !== next.meaning ||
+    previous.availableAt !== next.availableAt
+  )
+}
+
 export interface KanjiProgressTracker {
   progress: Map<string, KanjiProgress>
+  ready: boolean
   knownKanji: Set<string>
   recordScreens: (screens: SeenScreen[]) => Promise<number>
   setKnown: (character: string, known: boolean) => Promise<void>
-  applyWanikani: (entries: Map<string, WanikaniProgress>) => Promise<void>
+  applyWanikani: (entries: Map<string, WanikaniProgress>) => Promise<WanikaniSyncSummary>
   reset: () => Promise<void>
 }
 
@@ -44,12 +60,14 @@ function recordScreen(entry: KanjiProgress, screen: SeenScreen, now: number): Ka
 
 export function useKanjiProgress(): KanjiProgressTracker {
   const [progress, setProgress] = useState(new Map<string, KanjiProgress>())
+  const [ready, setReady] = useState(false)
   const latest = useRef(progress)
 
   useEffect(() => {
     void loadKanjiProgress().then((records) => {
       latest.current = new Map(records.map((record) => [record.character, record]))
       setProgress(latest.current)
+      setReady(true)
     })
   }, [])
 
@@ -89,13 +107,18 @@ export function useKanjiProgress(): KanjiProgressTracker {
     await save(updated)
   }
 
-  async function applyWanikani(entries: Map<string, WanikaniProgress>) {
+  async function applyWanikani(entries: Map<string, WanikaniProgress>): Promise<WanikaniSyncSummary> {
     const now = Date.now()
     const updated = new Map<string, KanjiProgress>()
+    const summary = { total: entries.size, added: 0, updated: 0 }
     for (const [character, wanikani] of entries) {
-      updated.set(character, { ...current(character, updated, now), wanikani })
+      const entry = current(character, updated, now)
+      if (!entry.wanikani) summary.added++
+      else if (wanikaniChanged(entry.wanikani, wanikani)) summary.updated++
+      updated.set(character, { ...entry, wanikani })
     }
     await save(updated)
+    return summary
   }
 
   async function reset() {
@@ -104,5 +127,5 @@ export function useKanjiProgress(): KanjiProgressTracker {
     setProgress(latest.current)
   }
 
-  return { progress, knownKanji, recordScreens, setKnown, applyWanikani, reset }
+  return { progress, ready, knownKanji, recordScreens, setKnown, applyWanikani, reset }
 }

@@ -2,11 +2,15 @@ import { useState } from 'react'
 import { errorText } from '../i18n/errors'
 import { formatDateTime } from '../i18n/format'
 import { useI18n } from '../i18n/useI18n'
-import { loadWanikaniSyncedAt, loadWanikaniToken, storeWanikaniSyncedAt } from '../settings/localSettings'
-import type { KanjiProgressTracker } from './useKanjiProgress'
-import { fetchWanikaniProgress } from './wanikani'
+import { loadWanikaniSyncedAt, loadWanikaniToken } from '../settings/localSettings'
+import type { KanjiProgressTracker, WanikaniSyncSummary } from './useKanjiProgress'
+import { syncWanikaniProgress } from './wanikani'
 
-type SyncState = { kind: 'idle' } | { kind: 'syncing' } | { kind: 'done'; count: number } | { kind: 'error'; message: string }
+type SyncState =
+  | { kind: 'idle' }
+  | { kind: 'syncing' }
+  | { kind: 'done'; summary: WanikaniSyncSummary }
+  | { kind: 'error'; message: string }
 
 interface WanikaniSyncProps {
   tracker: KanjiProgressTracker
@@ -23,12 +27,9 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
   async function sync() {
     setState({ kind: 'syncing' })
     try {
-      const progress = await fetchWanikaniProgress(token)
-      await tracker.applyWanikani(progress)
-      const now = Date.now()
-      storeWanikaniSyncedAt(now)
-      setSyncedAt(now)
-      setState({ kind: 'done', count: progress.size })
+      const summary = await syncWanikaniProgress(token, tracker)
+      setSyncedAt(loadWanikaniSyncedAt())
+      setState({ kind: 'done', summary })
     } catch (error) {
       setState({ kind: 'error', message: errorText(error) })
     }
@@ -39,7 +40,7 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
       <h2>WaniKani</h2>
       {token ? (
         <div>
-          <button className="button" disabled={state.kind === 'syncing'} onClick={() => void sync()}>
+          <button className="button" disabled={!tracker.ready || state.kind === 'syncing'} onClick={() => void sync()}>
             {state.kind === 'syncing' ? text.syncing : text.sync}
           </button>
         </div>
@@ -52,7 +53,7 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
           .
         </p>
       )}
-      {state.kind === 'done' && <p>{text.synced(state.count)}</p>}
+      {state.kind === 'done' && <p>{text.synced(state.summary)}</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
       {syncedAt && state.kind !== 'syncing' && <p className="muted">{text.lastSync(formatDateTime(syncedAt))}</p>}
     </section>
