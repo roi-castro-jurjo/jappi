@@ -20,7 +20,7 @@
     "appId": "io.github.roicastrojurjo.jappi",
     "productName": "Jappi",
     "directories": {
-      "output": "release",
+      "output": "../release",
       "buildResources": "build"
     },
     "files": [

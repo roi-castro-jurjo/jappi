@@ -62,7 +62,7 @@ npm run dist:mac     # macOS disk image
 npm run dist:linux   # Linux AppImage
 ```
 
-The installers are written to `desktop/release/`. Each one has to be built on its own operating system: the macOS image needs a Mac, and the AppImage needs Linux (WSL works).
+The installers are written to the `release/` folder at the root of the project. Each one has to be built on its own operating system: the macOS image needs a Mac, and the AppImage needs Linux (WSL works).
 
 ## Configuration
 
