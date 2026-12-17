@@ -501,7 +501,10 @@ export default function App() {
                 onClick={paused ? resume : pause}
                 disabled={!emulator}
               >
-                {paused ? t.app.menu.resume : t.app.menu.pause}
+                <span className="stable-label">
+                  <span aria-hidden={paused}>{t.app.menu.pause}</span>
+                  <span aria-hidden={!paused}>{t.app.menu.resume}</span>
+                </span>
               </button>
               <button
                 className="battle-button"
