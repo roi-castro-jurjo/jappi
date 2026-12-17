@@ -56,3 +56,23 @@ export function loadWanikaniSyncedAt(): number | null {
 export function storeWanikaniSyncedAt(syncedAt: number) {
   writeSetting(WANIKANI_SYNCED_AT_KEY, String(syncedAt))
 }
+
+const LAST_ROM_KEY = 'jappi.lastRom'
+const PLAYED_AT_KEY = 'jappi.romPlayedAt'
+
+export function loadLastRom(): string | null {
+  return readSetting(LAST_ROM_KEY)
+}
+
+export function loadRomPlayedAt(): Record<string, number> {
+  try {
+    return JSON.parse(readSetting(PLAYED_AT_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+export function recordRomPlayed(name: string) {
+  writeSetting(LAST_ROM_KEY, name)
+  writeSetting(PLAYED_AT_KEY, JSON.stringify({ ...loadRomPlayedAt(), [name]: Date.now() }))
+}

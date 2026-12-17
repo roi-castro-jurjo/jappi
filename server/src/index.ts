@@ -6,6 +6,7 @@ import { LruCache, hashImage } from './analysis/cache.ts'
 import { describeAnalysisFailure } from './analysis/errors.ts'
 import { saveCapture } from './captures.ts'
 import { getConfig } from './config.ts'
+import { romRoutes, ROMS_DIR } from './romRoutes.ts'
 import { settingsRoutes } from './settingsRoutes.ts'
 import { ensureVoicevox, synthesizeSpeech } from './speech/voicevox.ts'
 
@@ -31,6 +32,7 @@ const app = new Hono()
 const MISSING_API_KEY_MESSAGE = 'Falta la API key de Claude: añádela en Ajustes (⚙)'
 
 app.route('/api/settings', settingsRoutes)
+app.route('/api/roms', romRoutes)
 
 app.post('/api/analyze', async (c) => {
   const { anthropicApiKey: apiKey, model, effort } = getConfig()
@@ -85,4 +87,5 @@ if (!getConfig().anthropicApiKey) console.warn(MISSING_API_KEY_MESSAGE)
 serve({ fetch: app.fetch, port, hostname: LOCAL_HOST }, () => {
   const { model, effort } = getConfig()
   console.log(`Jappi server en http://${LOCAL_HOST}:${port} (modelo ${model}, esfuerzo ${effort})`)
+  console.log(`Carpeta de ROMs: ${ROMS_DIR}`)
 })

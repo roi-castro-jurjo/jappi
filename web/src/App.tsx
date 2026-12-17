@@ -14,16 +14,27 @@ import {
 } from './emulator/ds'
 import { isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
+import { ConfirmDialog } from './library/ConfirmDialog'
+import { LibraryDialog } from './library/LibraryDialog'
+import { RomLibrary } from './library/RomLibrary'
+import { SaveStatesDialog } from './library/SaveStatesDialog'
+import { useGameLibrary } from './library/useGameLibrary'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
-import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings/localSettings'
+import {
+  loadLastRom,
+  loadPracticeMode,
+  loadPreferredCore,
+  storePracticeMode,
+  storePreferredCore,
+} from './settings/localSettings'
 import { fetchServerSettings } from './settings/serverSettings'
 import { SettingsDialog } from './settings/SettingsDialog'
-import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
-import { loadSaveState, storeSaveState } from './storage/saveStates'
+import { loadRom } from './storage/romLibrary'
+import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
@@ -35,19 +46,37 @@ const PLAYER_ID = 'ds-player'
 const DISPLAY_SCALE = 2
 const ANALYSIS_UPSCALE = 3
 const ANALYZE_KEY = 't'
-const STATE_SLOT = 1
 const ROM_PARAM = 'rom'
+const SLOT_PARAM = 'slot'
 const SERVER_RETRY_MS = 2_000
 
 function romFromUrl(): string | null {
   return new URLSearchParams(location.search).get(ROM_PARAM)
 }
 
-function urlForRom(name: string): string {
-  return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
+function slotFromUrl(): number | undefined {
+  const slot = Number(new URLSearchParams(location.search).get(SLOT_PARAM))
+  return slot > 0 ? slot : undefined
+}
+
+function urlForRom(name: string, slot?: number): string {
+  const params = new URLSearchParams({ [ROM_PARAM]: name })
+  if (slot) params.set(SLOT_PARAM, String(slot))
+  return `?${params}`
 }
 
 type SidePanelTab = 'analysis' | 'history' | 'review' | 'stats'
+
+type PendingRestart = { kind: 'rom'; name: string; slot?: number } | { kind: 'core'; core: DsCore }
+
+interface SaveStatesSession {
+  thumbnail: Blob | null
+  wasRunning: boolean
+}
+
+function isDialogOpen(): boolean {
+  return document.querySelector('dialog[open]') !== null
+}
 
 interface AnalyzedScreen {
   id: string
@@ -61,7 +90,6 @@ function errorMessage(error: unknown): string {
 
 export default function App() {
   const [core, setCore] = useState<DsCore>(loadPreferredCore)
-  const [roms, setRoms] = useState<string[]>([])
   const [emulator, setEmulator] = useState<DsEmulator | null>(null)
   const [currentRom, setCurrentRom] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
@@ -73,6 +101,10 @@ export default function App() {
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [libraryOpen, setLibraryOpen] = useState(false)
+  const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
+  const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
+  const library = useGameLibrary()
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
@@ -86,14 +118,17 @@ export default function App() {
     setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
   }
 
-  const startFromUrl = useEffectEvent(() => {
-    const rom = romFromUrl()
-    if (rom) void start(rom)
+  const loadLibrary = useEffectEvent(() => library.load())
+
+  const startInitialRom = useEffectEvent((available: string[]) => {
+    const requested = romFromUrl()
+    const rom = requested ?? loadLastRom()
+    if (rom && available.includes(rom)) void start(rom, requested ? slotFromUrl() : undefined)
+    else if (requested) setStatus(`${requested} ya no está en la carpeta de ROMs`)
   })
 
   useEffect(() => {
-    void listRomNames().then(setRoms)
-    startFromUrl()
+    void loadLibrary().then((folder) => startInitialRom(folder.roms.map((rom) => rom.name)))
   }, [])
 
   useEffect(() => {
@@ -116,15 +151,24 @@ export default function App() {
     return measureFramesPerSecond(emulator, setFps)
   }, [emulator])
 
-  async function start(name: string) {
+  async function loadSlot(started: DsEmulator, name: string, slot: number) {
+    const saved = (await loadSaveSlots(name))[slot - 1]
+    if (!saved) return setStatus(`La ranura ${slot} de ${name} está vacía`)
+    loadState(started, saved.state, saved.name)
+  }
+
+  async function start(name: string, slot?: number) {
     setStarting(true)
     try {
       const rom = await loadRom(name)
-      if (!rom) return setStatus(`No se encontró ${name} en la biblioteca`)
-      setEmulator(await startDsEmulator(`#${PLAYER_ID}`, rom, core))
+      if (!rom) return setStatus(`No se encontró ${name} en la carpeta de ROMs`)
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
+      setEmulator(started)
       setCurrentRom(name)
+      library.markPlayed(name)
       setStatus(`Jugando: ${name}`)
       history.replaceState(null, '', urlForRom(name))
+      if (slot) await loadSlot(started, name, slot)
     } catch (e) {
       setStatus(`No se pudo arrancar el emulador: ${errorMessage(e)}`)
     } finally {
@@ -132,22 +176,36 @@ export default function App() {
     }
   }
 
-  function selectRom(name: string) {
-    if (emulator) location.search = urlForRom(name)
-    else void start(name)
-  }
-
-  async function onRomUploaded(rom: File | undefined) {
-    if (!rom) return
-    await storeRom(rom)
-    setRoms(await listRomNames())
-    selectRom(rom.name)
+  function selectRom(name: string, slot?: number) {
+    setLibraryOpen(false)
+    if (emulator && name === currentRom) {
+      if (slot) void loadSlot(emulator, name, slot)
+      return
+    }
+    if (emulator) setPendingRestart({ kind: 'rom', name, slot })
+    else void start(name, slot)
   }
 
   function changeCore(newCore: DsCore) {
-    storePreferredCore(newCore)
-    if (emulator) location.reload()
-    else setCore(newCore)
+    if (newCore === core) return
+    if (emulator) {
+      setSettingsOpen(false)
+      setPendingRestart({ kind: 'core', core: newCore })
+    } else {
+      storePreferredCore(newCore)
+      setCore(newCore)
+    }
+  }
+
+  function restart(pending: PendingRestart) {
+    emulator?.gameManager.saveSaveFiles()
+    if (pending.kind === 'core') {
+      storePreferredCore(pending.core)
+      location.reload()
+    } else {
+      library.markPlayed(pending.name)
+      location.search = urlForRom(pending.name, pending.slot)
+    }
   }
 
   function pause() {
@@ -203,22 +261,29 @@ export default function App() {
     }
   }
 
-  async function saveState() {
-    if (!emulator || !currentRom) return
-    await storeSaveState(currentRom, STATE_SLOT, emulator.gameManager.getState())
-    setStatus('Estado guardado')
+  async function openSaveStates() {
+    if (!emulator) return
+    const wasRunning = !paused
+    if (!wasRunning) emulator.play()
+    const thumbnail = await captureFrameAsPng(emulator).catch(() => null)
+    pause()
+    setSaveStates({ thumbnail, wasRunning })
   }
 
-  async function loadState() {
-    if (!emulator || !currentRom) return
-    const state = await loadSaveState(currentRom, STATE_SLOT)
-    if (!state) return setStatus('No hay estado guardado')
-    emulator.gameManager.loadState(state)
-    setStatus('Estado cargado')
+  function closeSaveStates() {
+    if (saveStates?.wasRunning) resume()
+    setSaveStates(null)
+  }
+
+  function loadState(target: DsEmulator, state: Uint8Array, name: string) {
+    target.gameManager.loadState(state)
+    target.play()
+    setPaused(false)
+    setStatus(`Cargado: ${name}`)
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isPlainKeyPress(event, ANALYZE_KEY)) return
+    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen()) return
     if (paused) resume()
     else void analyzeScreen()
   })
@@ -239,6 +304,42 @@ export default function App() {
           ⚙ Ajustes
         </button>
       </header>
+      {libraryOpen && (
+        <LibraryDialog
+          library={library}
+          currentRom={currentRom}
+          onPlay={selectRom}
+          onClose={() => setLibraryOpen(false)}
+        />
+      )}
+      {pendingRestart && (
+        <ConfirmDialog
+          title={pendingRestart.kind === 'rom' ? '¿Cambiar de juego?' : '¿Cambiar de núcleo?'}
+          confirmLabel={pendingRestart.kind === 'rom' ? 'Cambiar de juego' : 'Cambiar y reiniciar'}
+          onConfirm={() => restart(pendingRestart)}
+          onCancel={() => setPendingRestart(null)}
+        >
+          <p>
+            {pendingRestart.kind === 'rom'
+              ? `Vas a salir de ${currentRom} para abrir ${pendingRestart.name}.`
+              : `El emulador se reiniciará con ${pendingRestart.core}.`}
+          </p>
+          <p>
+            Lo que hayas avanzado desde tu último guardado se perderá. Las partidas guardadas dentro del juego se
+            conservan; si quieres poder volver a este momento exacto, cancela y crea antes un estado.
+          </p>
+        </ConfirmDialog>
+      )}
+      {saveStates && currentRom && emulator && (
+        <SaveStatesDialog
+          rom={currentRom}
+          thumbnail={saveStates.thumbnail}
+          captureState={() => emulator.gameManager.getState()}
+          onLoadState={(state, name) => loadState(emulator, state, name)}
+          onSlotsChanged={() => void library.refreshSlotCounts()}
+          onClose={closeSaveStates}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           core={core}
@@ -254,9 +355,14 @@ export default function App() {
           style={{ width: DS_SCREEN_WIDTH * DISPLAY_SCALE, height: DS_SCREEN_HEIGHT * 2 * DISPLAY_SCALE }}
         >
           <div id={PLAYER_ID} />
-          {!emulator && (
-            <div className="overlay">{starting ? 'Arrancando…' : 'Elige o carga una ROM para empezar'}</div>
-          )}
+          {!emulator &&
+            (starting ? (
+              <div className="overlay">Arrancando…</div>
+            ) : (
+              <div className="overlay library-overlay">
+                <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+              </div>
+            ))}
           {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
         </section>
 
@@ -310,33 +416,17 @@ export default function App() {
       </div>
 
       <section className="toolbar">
-        <label className="button">
-          Cargar ROM
-          <input type="file" accept=".nds" hidden onChange={(e) => void onRomUploaded(e.target.files?.[0])} />
-        </label>
-        {roms.length > 0 && (
-          <select value={currentRom ?? ''} onChange={(e) => selectRom(e.target.value)} disabled={starting}>
-            <option value="" disabled>
-              ROMs guardadas…
-            </option>
-            {roms.map((rom) => (
-              <option key={rom} value={rom}>
-                {rom}
-              </option>
-            ))}
-          </select>
-        )}
+        <button onClick={() => setLibraryOpen(true)} disabled={starting}>
+          Biblioteca
+        </button>
         <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
           Analizar (T)
         </button>
         <button onClick={paused ? resume : pause} disabled={!emulator}>
           {paused ? 'Reanudar' : 'Pausa'}
         </button>
-        <button onClick={() => void saveState()} disabled={!emulator}>
-          Guardar estado
-        </button>
-        <button onClick={() => void loadState()} disabled={!emulator}>
-          Cargar estado
+        <button onClick={() => void openSaveStates()} disabled={!emulator}>
+          Estados guardados
         </button>
       </section>
 
