@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import { ModalDialog } from '../ui/ModalDialog'
 import { colorsOf, CUSTOM_PALETTE_ID, PATTERNS } from './appearance'
 import { COLOR_ROLES, paletteById, PALETTES, type ColorRole, type PaletteColors } from './palettes'
@@ -6,7 +7,7 @@ import type { AppearanceControls } from './useAppearance'
 import './AppearanceDialog.css'
 
 function previewStyle(colors: PaletteColors): CSSProperties {
-  return Object.fromEntries(COLOR_ROLES.map(({ key }) => [`--p-${key}`, colors[key]])) as CSSProperties
+  return Object.fromEntries(COLOR_ROLES.map((key) => [`--p-${key}`, colors[key]])) as CSSProperties
 }
 
 function PalettePreview({ name, colors, selected, onSelect }: {
@@ -31,6 +32,7 @@ function PalettePreview({ name, colors, selected, onSelect }: {
 }
 
 export function AppearanceDialog({ controls, onClose }: { controls: AppearanceControls; onClose: () => void }) {
+  const { t } = useI18n()
   const { appearance, update } = controls
   const { mode, paletteId, pattern } = appearance
   const current = colorsOf(appearance)
@@ -42,33 +44,33 @@ export function AppearanceDialog({ controls, onClose }: { controls: AppearanceCo
   }
 
   return (
-    <ModalDialog title="Personalizar" className="appearance-dialog" onClose={onClose}>
+    <ModalDialog title={t.appearance.title} className="appearance-dialog" onClose={onClose}>
       <section className="appearance-section">
-        <h3>Modo</h3>
+        <h3>{t.appearance.mode}</h3>
         <div className="segmented">
           <button className={mode === 'light' ? 'active' : undefined} onClick={() => update({ mode: 'light' })}>
-            ☀ Claro
+            {t.appearance.light}
           </button>
           <button className={mode === 'dark' ? 'active' : undefined} onClick={() => update({ mode: 'dark' })}>
-            ☾ Oscuro
+            {t.appearance.dark}
           </button>
         </div>
       </section>
 
       <section className="appearance-section">
-        <h3>Paleta</h3>
+        <h3>{t.appearance.palette}</h3>
         <div className="palette-grid">
           {PALETTES.map((palette) => (
             <PalettePreview
               key={palette.id}
-              name={palette.name}
+              name={t.appearance.palettes[palette.id]}
               colors={palette.colors[mode]}
               selected={palette.id === paletteId}
               onSelect={() => update({ paletteId: palette.id })}
             />
           ))}
           <PalettePreview
-            name="Personalizada"
+            name={t.appearance.palettes.custom}
             colors={appearance.custom[mode]}
             selected={paletteId === CUSTOM_PALETTE_ID}
             onSelect={() => update({ paletteId: CUSTOM_PALETTE_ID })}
@@ -77,27 +79,24 @@ export function AppearanceDialog({ controls, onClose }: { controls: AppearanceCo
       </section>
 
       <section className="appearance-section">
-        <h3>Fondo</h3>
+        <h3>{t.appearance.background}</h3>
         <div className="segmented">
-          {PATTERNS.map(({ id, label }) => (
+          {PATTERNS.map((id) => (
             <button key={id} className={pattern === id ? 'active' : undefined} onClick={() => update({ pattern: id })}>
-              {label}
+              {t.appearance.patterns[id]}
             </button>
           ))}
         </div>
       </section>
 
       <section className="appearance-section">
-        <h3>Colores</h3>
-        <p className="muted">
-          Cambia cualquier color para crear tu paleta personalizada a partir de la actual. Se guarda por separado
-          para el modo claro y el oscuro.
-        </p>
+        <h3>{t.appearance.colors}</h3>
+        <p className="muted">{t.appearance.colorsHint}</p>
         <div className="color-grid">
-          {COLOR_ROLES.map(({ key, label }) => (
+          {COLOR_ROLES.map((key) => (
             <label key={key} className="color-field">
               <input type="color" value={current[key]} onChange={(e) => changeColor(key, e.target.value)} />
-              <span>{label}</span>
+              <span>{t.appearance.colorRoles[key]}</span>
             </label>
           ))}
         </div>

@@ -3,13 +3,14 @@ import type { Effort } from '../config.ts'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { AnalysisError } from './errors.ts'
 import { estimateCostUsd } from './pricing.ts'
-import { SYSTEM_PROMPT } from './prompt.ts'
+import { systemPromptFor, type OutputLanguage } from './prompt.ts'
 import { ScreenAnalysisSchema, type ScreenAnalysis } from './schema.ts'
 
 export interface AnalysisOptions {
   apiKey: string
   model: string
   effort: Effort
+  language: OutputLanguage
 }
 
 export interface AnalysisResult {
@@ -37,7 +38,7 @@ export async function analyzeScreen(pngBase64: string, options: AnalysisOptions)
   const response = await clientFor(options.apiKey).messages.parse({
     model: options.model,
     max_tokens: 16000,
-    system: SYSTEM_PROMPT,
+    system: systemPromptFor(options.language),
     output_config: {
       effort: options.effort,
       format: zodOutputFormat(ScreenAnalysisSchema),
@@ -47,15 +48,15 @@ export async function analyzeScreen(pngBase64: string, options: AnalysisOptions)
         role: 'user',
         content: [
           { type: 'image', source: { type: 'base64', media_type: 'image/png', data: pngBase64 } },
-          { type: 'text', text: 'Analiza esta pantalla.' },
+          { type: 'text', text: 'Analyze this screen.' },
         ],
       },
     ],
   })
 
-  if (response.stop_reason === 'refusal') throw new AnalysisError('El modelo rechazó analizar la imagen')
-  if (response.stop_reason === 'max_tokens') throw new AnalysisError('La respuesta se cortó por longitud')
-  if (!response.parsed_output) throw new AnalysisError('La respuesta no tiene el formato esperado')
+  if (response.stop_reason === 'refusal') throw new AnalysisError('refused')
+  if (response.stop_reason === 'max_tokens') throw new AnalysisError('truncated')
+  if (!response.parsed_output) throw new AnalysisError('invalid-format')
 
   const { input_tokens, output_tokens } = response.usage
   return {

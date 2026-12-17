@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import { downloadAnkiDeck } from './ankiExport'
 import { isDue } from './scheduler'
 import { SpeakButton } from './StudyButtons'
@@ -6,14 +7,7 @@ import type { Grade, StudyCard } from './types'
 import type { Deck } from './useDeck'
 import './ReviewPanel.css'
 
-const GRADES: { grade: Grade; label: string }[] = [
-  { grade: 'again', label: 'Otra vez' },
-  { grade: 'hard', label: 'Difícil' },
-  { grade: 'good', label: 'Bien' },
-  { grade: 'easy', label: 'Fácil' },
-]
-
-const KIND_LABEL = { word: 'Palabra', kanji: 'Kanji' } as const
+const GRADES: Grade[] = ['again', 'hard', 'good', 'easy']
 
 interface ReviewPanelProps {
   deck: Deck
@@ -21,6 +15,7 @@ interface ReviewPanelProps {
 }
 
 export function ReviewPanel({ deck, canSpeak }: ReviewPanelProps) {
+  const { t } = useI18n()
   const [now, setNow] = useState(Date.now)
   const dueCards = deck.cards.filter((card) => isDue(card.review, now))
 
@@ -32,7 +27,7 @@ export function ReviewPanel({ deck, canSpeak }: ReviewPanelProps) {
   if (deck.cards.length === 0) {
     return (
       <p className="muted">
-        El mazo está vacío. Pulsa <strong>+</strong> junto a una palabra o un kanji del análisis para añadirlo.
+        {t.study.emptyDeck.beforeAddIcon} <strong>+</strong> {t.study.emptyDeck.afterAddIcon}
       </p>
     )
   }
@@ -40,20 +35,18 @@ export function ReviewPanel({ deck, canSpeak }: ReviewPanelProps) {
   return (
     <>
       <div className="review-summary">
-        <span>
-          {dueCards.length} pendientes · {deck.cards.length} en el mazo
-        </span>
+        <span>{t.study.summary(dueCards.length, deck.cards.length)}</span>
         <button className="button" onClick={() => setNow(Date.now())}>
-          Actualizar
+          {t.study.refresh}
         </button>
         <button className="button" onClick={() => downloadAnkiDeck(deck.cards)}>
-          Exportar a Anki
+          {t.study.exportToAnki}
         </button>
       </div>
       {dueCards.length > 0 ? (
         <ReviewCard key={dueCards[0].id} card={dueCards[0]} canSpeak={canSpeak} onGrade={grade} />
       ) : (
-        <p className="muted">No hay tarjetas pendientes. ¡Buen trabajo!</p>
+        <p className="muted">{t.study.nothingDue}</p>
       )}
       <CardList cards={deck.cards} onDelete={(id) => void deck.deleteCard(id)} />
     </>
@@ -67,10 +60,11 @@ interface ReviewCardProps {
 }
 
 function ReviewCard({ card, canSpeak, onGrade }: ReviewCardProps) {
+  const { t } = useI18n()
   const [answerShown, setAnswerShown] = useState(false)
   return (
     <article className="review-card">
-      <span className="review-kind">{KIND_LABEL[card.kind]}</span>
+      <span className="review-kind">{t.study.cardKinds[card.kind]}</span>
       <div className="review-heading">
         <p className="review-front" lang="ja">
           {card.front}
@@ -92,16 +86,16 @@ function ReviewCard({ card, canSpeak, onGrade }: ReviewCardProps) {
             </p>
           )}
           <div className="review-grades">
-            {GRADES.map(({ grade, label }) => (
+            {GRADES.map((grade) => (
               <button key={grade} className={`button grade-${grade}`} onClick={() => void onGrade(card, grade)}>
-                {label}
+                {t.study.grades[grade]}
               </button>
             ))}
           </div>
         </>
       ) : (
         <button className="button" onClick={() => setAnswerShown(true)}>
-          Mostrar respuesta
+          {t.study.showAnswer}
         </button>
       )}
     </article>
@@ -109,15 +103,21 @@ function ReviewCard({ card, canSpeak, onGrade }: ReviewCardProps) {
 }
 
 function CardList({ cards, onDelete }: { cards: StudyCard[]; onDelete: (id: string) => void }) {
+  const { t } = useI18n()
   return (
     <details className="card-list">
-      <summary>Ver todas las tarjetas</summary>
+      <summary>{t.study.allCards}</summary>
       <ul>
         {cards.map((card) => (
           <li key={card.id}>
             <span lang="ja">{card.front}</span>
             <span className="muted">{card.meaning}</span>
-            <button className="icon-button" title="Eliminar" aria-label="Eliminar" onClick={() => onDelete(card.id)}>
+            <button
+              className="icon-button"
+              title={t.study.deleteCard}
+              aria-label={t.study.deleteCard}
+              onClick={() => onDelete(card.id)}
+            >
               ✕
             </button>
           </li>

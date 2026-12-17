@@ -6,15 +6,6 @@ export const STAGES = ['new', 'apprentice', 'guru', 'master', 'enlightened', 'bu
 
 export type Stage = (typeof STAGES)[number]
 
-export const STAGE_LABELS: Record<Stage, string> = {
-  new: 'Nuevo',
-  apprentice: 'Aprendiz',
-  guru: 'Gurú',
-  master: 'Maestro',
-  enlightened: 'Iluminado',
-  burned: 'Quemado',
-}
-
 const MIN_INTERVAL_DAYS: Record<Stage, number> = {
   new: 0,
   apprentice: 0,

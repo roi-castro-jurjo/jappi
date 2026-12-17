@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import './ModalDialog.css'
 
 interface ModalDialogProps {
@@ -9,6 +10,7 @@ interface ModalDialogProps {
 }
 
 export function ModalDialog({ title, className, children, onClose }: ModalDialogProps) {
+  const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function ModalDialog({ title, className, children, onClose }: ModalDialog
 
   return (
     <dialog ref={dialog} className={['app-dialog', className].filter(Boolean).join(' ')} onClose={onClose}>
-      <button className="icon-button dialog-close" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+      <button className="icon-button dialog-close" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
         ✕
       </button>
       {title && <h2>{title}</h2>}

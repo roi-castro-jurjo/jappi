@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { HistoryEntry } from '../history/types'
 import type { AnalysisHistory } from '../history/useHistory'
+import { useI18n } from '../i18n/useI18n'
 import type { Deck } from '../study/useDeck'
 import { JLPT_LEVELS, kanjiCountInLevel, type JlptLevel } from './jlpt'
 import { KanjiBrowser } from './KanjiBrowser'
@@ -62,11 +63,13 @@ export function StatsPanel({ tracker, deck, history, onOpenScreen, onOpenSetting
 }
 
 function Overview({ rows }: { rows: KanjiRow[] }) {
+  const { t } = useI18n()
+  const labels = t.kanji.overview
   const tiles = [
-    { label: 'Vistos en el juego', value: rows.filter((row) => row.progress.timesSeen > 0).length },
-    { label: 'En tu mazo', value: rows.filter((row) => row.card).length },
-    { label: 'Gurú o más', value: rows.filter(isLearned).length },
-    { label: 'Quemados', value: rows.filter((row) => row.mastery.stage === 'burned').length },
+    { label: labels.seenInGame, value: rows.filter((row) => row.progress.timesSeen > 0).length },
+    { label: labels.inDeck, value: rows.filter((row) => row.card).length },
+    { label: labels.guruOrAbove, value: rows.filter(isLearned).length },
+    { label: labels.burned, value: rows.filter((row) => row.mastery.stage === 'burned').length },
   ]
   return (
     <ul className="stat-tiles">
@@ -81,19 +84,21 @@ function Overview({ rows }: { rows: KanjiRow[] }) {
 }
 
 function JlptTable({ rows }: { rows: KanjiRow[] }) {
+  const { t } = useI18n()
+  const text = t.kanji.jlptTable
   const summaries = [
     ...JLPT_LEVELS.map((level: JlptLevel) => ({ label: level, rows: rows.filter((row) => row.jlpt === level), total: kanjiCountInLevel(level) })),
-    { label: 'Fuera del JLPT', rows: rows.filter((row) => row.jlpt === null), total: null },
+    { label: t.kanji.outsideJlpt, rows: rows.filter((row) => row.jlpt === null), total: null },
   ]
   return (
     <section className="stats-section">
-      <h2>Por nivel JLPT</h2>
+      <h2>{text.title}</h2>
       <table className="progress-table">
         <thead>
           <tr>
-            <th>Nivel</th>
-            <th>Vistos</th>
-            <th>Gurú o más</th>
+            <th>{text.level}</th>
+            <th>{text.seen}</th>
+            <th>{text.guruOrAbove}</th>
             <th />
           </tr>
         </thead>
@@ -114,7 +119,7 @@ function JlptTable({ rows }: { rows: KanjiRow[] }) {
                 </td>
                 <td className="progress-bar-cell">
                   {total !== null && (
-                    <span className="progress-bar" title={`${Math.round(percentage(learned, total))} % en Gurú o más`}>
+                    <span className="progress-bar" title={text.learnedShare(Math.round(percentage(learned, total)))}>
                       <span className="progress-seen" style={{ width: `${percentage(levelRows.length, total)}%` }} />
                       <span className="progress-known" style={{ width: `${percentage(learned, total)}%` }} />
                     </span>
@@ -130,6 +135,8 @@ function JlptTable({ rows }: { rows: KanjiRow[] }) {
 }
 
 function HistoryImport({ tracker, history }: { tracker: KanjiProgressTracker; history: AnalysisHistory }) {
+  const { t } = useI18n()
+  const text = t.kanji.historyImport
   const [result, setResult] = useState<number | null>(null)
   if (history.entries.length === 0) return null
 
@@ -139,15 +146,12 @@ function HistoryImport({ tracker, history }: { tracker: KanjiProgressTracker; hi
 
   return (
     <section className="stats-section">
-      <p className="muted">
-        ¿Analizaste pantallas antes de que existiera el seguimiento? Cuenta los kanji de tu historial (las pantallas ya
-        contadas no se repiten).
-      </p>
+      <p className="muted">{text.description}</p>
       <div>
         <button className="button" onClick={() => void importHistory()}>
-          Contar kanji del historial
+          {text.action}
         </button>{' '}
-        {result !== null && <span className="muted">{result} kanji actualizados</span>}
+        {result !== null && <span className="muted">{text.result(result)}</span>}
       </div>
     </section>
   )

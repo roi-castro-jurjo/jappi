@@ -1,4 +1,5 @@
 import type { ScreenAnalysis } from '../analysis/types'
+import { normalizeForSearch } from '../i18n/format'
 import type { HistoryEntry } from './types'
 
 function searchableTexts(analysis: ScreenAnalysis): string[] {
@@ -12,14 +13,10 @@ function searchableTexts(analysis: ScreenAnalysis): string[] {
   return [analysis.context, ...lineTexts, ...kanjiTexts]
 }
 
-function normalize(text: string): string {
-  return text.normalize('NFKC').toLocaleLowerCase('es')
-}
-
 export function filterHistory(entries: HistoryEntry[], query: string): HistoryEntry[] {
-  const needle = normalize(query.trim())
+  const needle = normalizeForSearch(query.trim())
   if (!needle) return entries
   return entries.filter((entry) =>
-    searchableTexts(entry.response.analysis).some((text) => normalize(text).includes(needle)),
+    searchableTexts(entry.response.analysis).some((text) => normalizeForSearch(text).includes(needle)),
   )
 }

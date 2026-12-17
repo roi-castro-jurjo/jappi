@@ -14,13 +14,13 @@ async function listCaptures(): Promise<string[]> {
 function formatResult(result: AnalysisResult): string {
   const lines = result.analysis.lines.map((line) => `- \`${line.text}\` → ${line.translation}`).join('\n')
   const cost = result.costUsd?.toFixed(4) ?? '?'
-  return `${lines || '- (sin texto)'}\n\n_${result.durationMs} ms · ${result.inputTokens}/${result.outputTokens} tokens · $${cost}_`
+  return `${lines || '- (no text)'}\n\n_${result.durationMs} ms · ${result.inputTokens}/${result.outputTokens} tokens · $${cost}_`
 }
 
 async function compare(models: string[]) {
   const captures = await listCaptures()
   if (captures.length === 0) {
-    console.log(`No hay capturas en ${CAPTURES_DIR}. Analiza algunas pantallas desde la app primero.`)
+    console.log(`No captures in ${CAPTURES_DIR}. Analyze some screens from the app first.`)
     return
   }
 
@@ -33,7 +33,7 @@ async function compare(models: string[]) {
     for (const model of models) {
       console.log(`${capture} · ${model}`)
       try {
-        const result = await analyzeScreen(image, { apiKey: getConfig().anthropicApiKey, model, effort: 'low' })
+        const result = await analyzeScreen(image, { apiKey: getConfig().anthropicApiKey, model, effort: 'low', language: 'es' })
         costByModel.set(model, costByModel.get(model)! + (result.costUsd ?? 0))
         section.push(`### ${model}\n\n${formatResult(result)}`)
       } catch (error) {
@@ -44,10 +44,10 @@ async function compare(models: string[]) {
   }
 
   const summary = [...costByModel].map(([model, cost]) => `| ${model} | $${cost.toFixed(4)} |`).join('\n')
-  const report = `# Comparación de modelos\n\n| Modelo | Coste total |\n|---|---|\n${summary}\n\n${sections.join('\n\n')}\n`
+  const report = `# Model comparison\n\n| Model | Total cost |\n|---|---|\n${summary}\n\n${sections.join('\n\n')}\n`
   const reportPath = path.join(CAPTURES_DIR, `report-${Date.now()}.md`)
   await writeFile(reportPath, report)
-  console.log(`Informe: ${reportPath}`)
+  console.log(`Report: ${reportPath}`)
 }
 
 const requestedModels = process.argv.slice(2)

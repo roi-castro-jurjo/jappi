@@ -1,4 +1,15 @@
+import type { Language } from '../i18n/languages'
+import { AppError } from '../i18n/errors'
+import { getLanguage } from '../i18n/store'
 import { keepBrowserShortcutsAwayFromEmulator } from './keyboard'
+
+const EMULATOR_LANGUAGES: Record<Language, string> = {
+  es: 'es-ES',
+  en: 'en-US',
+  gl: 'es-ES',
+  eu: 'es-ES',
+  ca: 'es-ES',
+}
 
 export type DsCore = 'melonds' | 'desmume'
 
@@ -86,7 +97,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Prom
     window.EJS_pathtodata = EMULATORJS_PATH
     window.EJS_threads = crossOriginIsolated
     window.EJS_startOnLoaded = true
-    window.EJS_language = 'es-ES'
+    window.EJS_language = EMULATOR_LANGUAGES[getLanguage()]
     window.EJS_DEBUG_XX = true
     window.EJS_Buttons = Object.fromEntries(BUTTONS_REPLACED_BY_JAPPI.map((button) => [button, false]))
     window.EJS_defaultOptions = {
@@ -104,7 +115,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Prom
     keepBrowserShortcutsAwayFromEmulator()
     const loader = document.createElement('script')
     loader.src = `${EMULATORJS_PATH}loader.js`
-    loader.onerror = () => reject(new Error('No se pudo cargar EmulatorJS. ¿Se ejecutó sync-emulatorjs?'))
+    loader.onerror = () => reject(new AppError('emulator-missing'))
     document.body.appendChild(loader)
   })
 }
@@ -121,15 +132,15 @@ function flushSavesWhenPageHides(emulator: DsEmulator) {
   })
 }
 
-function rejectAfter(ms: number, message: string): Promise<never> {
-  return new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms))
+function rejectAfter(ms: number, error: Error): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(error), ms))
 }
 
 export async function captureFrameAsPng(emulator: DsEmulator): Promise<Blob> {
-  if (emulator.paused) throw new Error('La captura debe hacerse con el juego en marcha')
+  if (emulator.paused) throw new AppError('capture-while-paused')
   const bytes = await Promise.race([
     emulator.gameManager.screenshot(),
-    rejectAfter(SCREENSHOT_TIMEOUT_MS, 'El emulador no devolvió la captura'),
+    rejectAfter(SCREENSHOT_TIMEOUT_MS, new AppError('capture-timeout')),
   ])
   return new Blob([new Uint8Array(bytes)], { type: 'image/png' })
 }

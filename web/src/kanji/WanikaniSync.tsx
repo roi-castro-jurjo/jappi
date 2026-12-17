@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { formatSavedAt } from '../history/format'
+import { errorText } from '../i18n/errors'
+import { formatDateTime } from '../i18n/format'
+import { useI18n } from '../i18n/useI18n'
 import { loadWanikaniSyncedAt, loadWanikaniToken, storeWanikaniSyncedAt } from '../settings/localSettings'
 import type { KanjiProgressTracker } from './useKanjiProgress'
 import { fetchWanikaniProgress } from './wanikani'
@@ -12,6 +14,8 @@ interface WanikaniSyncProps {
 }
 
 export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
+  const { t } = useI18n()
+  const text = t.kanji.wanikani
   const [syncedAt, setSyncedAt] = useState(loadWanikaniSyncedAt)
   const [state, setState] = useState<SyncState>({ kind: 'idle' })
   const token = loadWanikaniToken()
@@ -26,7 +30,7 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
       setSyncedAt(now)
       setState({ kind: 'done', count: progress.size })
     } catch (error) {
-      setState({ kind: 'error', message: error instanceof Error ? error.message : String(error) })
+      setState({ kind: 'error', message: errorText(error) })
     }
   }
 
@@ -36,21 +40,21 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
       {token ? (
         <div>
           <button className="button" disabled={state.kind === 'syncing'} onClick={() => void sync()}>
-            {state.kind === 'syncing' ? 'Sincronizando…' : 'Sincronizar con WaniKani'}
+            {state.kind === 'syncing' ? text.syncing : text.sync}
           </button>
         </div>
       ) : (
         <p className="muted">
-          Trae aquí tu progreso de WaniKani añadiendo tu token en{' '}
+          {text.connectBefore}{' '}
           <button className="link-button" onClick={onOpenSettings}>
-            Ajustes
+            {text.settings}
           </button>
           .
         </p>
       )}
-      {state.kind === 'done' && <p>{state.count} kanji sincronizados.</p>}
+      {state.kind === 'done' && <p>{text.synced(state.count)}</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
-      {syncedAt && state.kind !== 'syncing' && <p className="muted">Última sincronización: {formatSavedAt(syncedAt)}</p>}
+      {syncedAt && state.kind !== 'syncing' && <p className="muted">{text.lastSync(formatDateTime(syncedAt))}</p>}
     </section>
   )
 }

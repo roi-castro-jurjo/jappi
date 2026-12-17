@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { errorText } from '../i18n/errors'
+import { messages } from '../i18n/store'
 import { loadRomPlayedAt, recordRomPlayed } from '../settings/localSettings'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { countSaveSlotsByRom } from '../storage/saveStates'
@@ -43,14 +45,14 @@ export function useGameLibrary(): GameLibrary {
       try {
         return await readFolder()
       } catch {
-        setError('Esperando al servidor de Jappi…')
+        setError(messages().library.waitingForServer)
         await wait(SERVER_RETRY_MS)
       }
     }
   }
 
   async function refresh() {
-    await Promise.all([readFolder().catch((e: Error) => setError(e.message)), refreshSlotCounts()])
+    await Promise.all([readFolder().catch((e: unknown) => setError(errorText(e))), refreshSlotCounts()])
   }
 
   function markPlayed(name: string) {

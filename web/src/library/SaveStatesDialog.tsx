@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatSavedAt } from '../history/format'
+import { useI18n } from '../i18n/useI18n'
 import {
   defaultSlotName,
   deleteSaveSlot,
@@ -30,6 +31,7 @@ export function SaveStatesDialog({
   onSlotsChanged,
   onClose,
 }: SaveStatesDialogProps) {
+  const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
   const [slots, setSlots] = useState<(SaveSlot | null)[]>(Array(SAVE_SLOT_COUNT).fill(null))
   const [pending, setPending] = useState<PendingAction>(null)
@@ -73,12 +75,12 @@ export function SaveStatesDialog({
 
   return (
     <dialog ref={dialog} className="app-dialog save-states-dialog" onClose={onClose}>
-      <button className="icon-button dialog-close" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+      <button className="icon-button dialog-close" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
         ✕
       </button>
       <div className="dialog-body">
-        <h2>Estados guardados</h2>
-        <p className="muted">El juego está en pausa. Guarda la situación actual en una ranura o vuelve a una anterior.</p>
+        <h2>{t.library.saveStates.title}</h2>
+        <p className="muted">{t.library.saveStates.intro}</p>
         <ol className="save-slots">
           {slots.map((slot, index) => (
             <SlotRow
@@ -109,6 +111,7 @@ interface SlotRowProps {
 }
 
 function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: SlotRowProps) {
+  const { t } = useI18n()
   const thumbnailUrl = useObjectUrl(slot?.thumbnail ?? null)
   const [draftName, setDraftName] = useState<string | null>(null)
 
@@ -141,27 +144,27 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
           />
         ) : (
           <strong>
-            {slot ? slot.name : `Ranura ${number} vacía`}
+            {slot ? slot.name : t.library.saveStates.emptySlot(number)}
             {slot && (
-              <button className="icon-button rename" title="Renombrar" onClick={() => setDraftName(slot.name)}>
+              <button className="icon-button rename" title={t.library.saveStates.rename} onClick={() => setDraftName(slot.name)}>
                 ✎
               </button>
             )}
           </strong>
         )}
-        <span className="muted">{slot ? (slot.savedAt ? formatSavedAt(slot.savedAt) : 'Guardado antes') : '—'}</span>
+        <span className="muted">{slot ? (slot.savedAt ? formatSavedAt(slot.savedAt) : t.library.savedEarlier) : '—'}</span>
       </div>
       <div className="save-slot-actions">
         <button className={pending === 'overwrite' ? 'button danger' : 'button primary'} onClick={onSave}>
-          {pending === 'overwrite' ? '¿Sobrescribir?' : 'Guardar aquí'}
+          {pending === 'overwrite' ? t.library.saveStates.confirmOverwrite : t.library.saveStates.saveHere}
         </button>
         {slot && (
           <>
             <button className="button" onClick={onLoad}>
-              Cargar
+              {t.library.load}
             </button>
             <button className={pending === 'delete' ? 'button danger' : 'button'} onClick={onDelete}>
-              {pending === 'delete' ? '¿Borrar?' : 'Borrar'}
+              {pending === 'delete' ? t.library.saveStates.confirmDelete : t.library.saveStates.delete}
             </button>
           </>
         )}

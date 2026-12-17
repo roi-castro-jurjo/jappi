@@ -1,5 +1,7 @@
-import { STAGE_LABELS, type Stage } from './mastery'
+import { useI18n } from '../i18n/useI18n'
+import type { Stage } from './mastery'
 
 export function StageBadge({ stage }: { stage: Stage }) {
-  return <span className={`stage-badge stage-${stage}`}>{STAGE_LABELS[stage]}</span>
+  const { t } = useI18n()
+  return <span className={`stage-badge stage-${stage}`}>{t.kanji.stages[stage]}</span>
 }
