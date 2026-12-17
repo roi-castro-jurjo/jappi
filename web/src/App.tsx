@@ -3,6 +3,7 @@ import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
 import { AppearanceDialog } from './appearance/AppearanceDialog'
 import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
+import { ControlsDialog } from './controls/ControlsDialog'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
@@ -10,13 +11,12 @@ import {
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
   measureFramesPerSecond,
-  openGamepadSettings,
   startDsEmulator,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
 import { EmulatorToolbar } from './emulator/EmulatorToolbar'
-import { isPlainKeyPress } from './emulator/keyboard'
+import { ANALYZE_KEY, isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
@@ -31,7 +31,7 @@ import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
 import {
   forgetWanikaniSyncedAt,
-  loadEmulatorVolume,
+  loadEmulatorSound,
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
@@ -62,7 +62,6 @@ import './App.css'
 
 const PLAYER_ID = 'ds-player'
 const ANALYSIS_UPSCALE = 3
-const ANALYZE_KEY = 't'
 const ROM_PARAM = 'rom'
 const SLOT_PARAM = 'slot'
 const SERVER_RETRY_MS = 2_000
@@ -200,7 +199,7 @@ export default function App() {
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
-      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorVolume())
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
       setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
@@ -431,35 +430,7 @@ export default function App() {
         </ModalDialog>
       )}
       {controlsOpen && (
-        <ModalDialog title={t.app.controls.title} className="controls-dialog" onClose={() => setControlsOpen(false)}>
-          <dl className="controls-list">
-            <dt>
-              <kbd>T</kbd>
-            </dt>
-            <dd>{t.app.controls.analyzeKey}</dd>
-            <dt>{t.app.controls.mouse}</dt>
-            <dd>{t.app.controls.mouseDetail}</dd>
-            <dt>{t.app.controls.gamepad}</dt>
-            <dd>
-              {t.app.controls.gamepadDetail}
-              <button
-                className="button controls-gamepad"
-                disabled={!emulator}
-                onClick={() => {
-                  if (!emulator) return
-                  setControlsOpen(false)
-                  openGamepadSettings(emulator)
-                }}
-              >
-                {t.app.controls.configureGamepad}
-              </button>
-              {!emulator && <small className="muted">{t.app.controls.gamepadNeedsGame}</small>}
-            </dd>
-          </dl>
-          <button className="button" onClick={startTutorial}>
-            {t.tutorial.replay}
-          </button>
-        </ModalDialog>
+        <ControlsDialog emulator={emulator} onStartTutorial={startTutorial} onClose={() => setControlsOpen(false)} />
       )}
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}

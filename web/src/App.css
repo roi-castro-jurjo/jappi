@@ -397,11 +397,6 @@
   color: var(--text);
 }
 
-.controls-gamepad {
-  display: block;
-  margin-top: 8px;
-}
-
 @media (max-width: 1100px) {
   .app {
     height: auto;

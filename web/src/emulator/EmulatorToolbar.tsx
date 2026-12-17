@@ -7,8 +7,9 @@ import {
   toggleEmulatorSettings,
   type DsEmulator,
 } from './ds'
-import { loadEmulatorVolume, storeEmulatorVolume } from '../settings/localSettings'
+import { loadEmulatorSound, storeEmulatorMuted, storeEmulatorVolume } from '../settings/localSettings'
 import './EmulatorToolbar.css'
+import './emulatorJsTheme.css'
 
 interface EmulatorToolbarProps {
   emulator: DsEmulator | null
@@ -17,8 +18,8 @@ interface EmulatorToolbarProps {
 export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
   const { t } = useI18n()
   const labels = t.app.emulatorToolbar
-  const [muted, setMuted] = useState(false)
-  const [volume, setVolume] = useState(loadEmulatorVolume)
+  const [muted, setMuted] = useState(() => loadEmulatorSound().muted)
+  const [volume, setVolume] = useState(() => loadEmulatorSound().volume)
   const [syncedEmulator, setSyncedEmulator] = useState<DsEmulator | null>(null)
 
   if (emulator !== syncedEmulator) {
@@ -34,6 +35,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
     setEmulatorMuted(emulator, !muted)
     setMuted(!muted)
     setVolume(emulator.volume)
+    storeEmulatorMuted(!muted)
   }
 
   function changeVolume(value: number) {
@@ -41,6 +43,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
     setEmulatorVolume(emulator, value)
     setVolume(value)
     setMuted(value === 0)
+    storeEmulatorMuted(value === 0)
     if (value > 0) storeEmulatorVolume(value)
   }
 

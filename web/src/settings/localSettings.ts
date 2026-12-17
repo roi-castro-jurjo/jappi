@@ -1,8 +1,9 @@
-import { DS_CORES, type DsCore } from '../emulator/ds'
+import { DS_CORES, type DsCore, type EmulatorSound } from '../emulator/ds'
 
 const CORE_KEY = 'jappi.core'
 const PRACTICE_MODE_KEY = 'jappi.practiceMode'
 const VOLUME_KEY = 'jappi.volume'
+const MUTED_KEY = 'jappi.muted'
 const DEFAULT_VOLUME = 0.5
 const DEFAULT_CORE: DsCore = 'melonds'
 
@@ -39,13 +40,20 @@ export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
 }
 
-export function loadEmulatorVolume(): number {
-  const stored = Number(readSetting(VOLUME_KEY))
-  return stored > 0 && stored <= 1 ? stored : DEFAULT_VOLUME
+export function loadEmulatorSound(): EmulatorSound {
+  const volume = Number(readSetting(VOLUME_KEY))
+  return {
+    volume: volume > 0 && volume <= 1 ? volume : DEFAULT_VOLUME,
+    muted: readSetting(MUTED_KEY) === 'true',
+  }
 }
 
 export function storeEmulatorVolume(volume: number) {
   writeSetting(VOLUME_KEY, String(volume))
+}
+
+export function storeEmulatorMuted(muted: boolean) {
+  writeSetting(MUTED_KEY, String(muted))
 }
 
 const TUTORIAL_SEEN_KEY = 'jappi.tutorialSeen'

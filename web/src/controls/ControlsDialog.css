@@ -1,0 +1,129 @@
+.controls-dialog {
+  width: min(560px, 94vw);
+}
+
+.controls-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--border);
+}
+
+.controls-section h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.controls-section p {
+  margin: 0;
+}
+
+.controls-shortcuts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: baseline;
+}
+
+.controls-shortcuts dt {
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.controls-shortcuts dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.key-bindings {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+}
+
+.key-binding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 4px 0;
+}
+
+.ds-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+
+.ds-button-a,
+.ds-button-b,
+.ds-button-x,
+.ds-button-y {
+  width: 28px;
+  padding: 0;
+  color: #fff;
+}
+
+.ds-button-a {
+  background: var(--tone-red);
+}
+
+.ds-button-b {
+  background: var(--tone-yellow);
+}
+
+.ds-button-x {
+  background: var(--tone-blue);
+}
+
+.ds-button-y {
+  background: var(--tone-green);
+}
+
+.key-chip {
+  min-width: 96px;
+  padding: 3px 10px;
+  border: 2px solid var(--frame);
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.key-chip:hover {
+  border-color: var(--select);
+}
+
+.key-chip.listening {
+  border-color: var(--select);
+  background: var(--select-soft);
+  animation: key-chip-pulse 1s ease-in-out infinite;
+}
+
+@keyframes key-chip-pulse {
+  50% {
+    background: var(--surface);
+  }
+}
+
+.controls-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

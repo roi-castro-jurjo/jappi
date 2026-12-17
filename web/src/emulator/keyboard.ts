@@ -1,3 +1,5 @@
+export const ANALYZE_KEY = 't'
+
 function isTypingInForm(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement

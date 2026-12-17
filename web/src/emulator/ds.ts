@@ -27,6 +27,45 @@ interface EmulatorJsGameManager {
   saveSaveFiles(): void
 }
 
+interface EmulatorJsBinding {
+  value?: number | string
+  value2?: number | string
+}
+
+type EmulatorJsControls = Record<number, Record<number, EmulatorJsBinding | undefined>>
+
+export interface EmulatorSound {
+  volume: number
+  muted: boolean
+}
+
+export type DsButton = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right' | 'mic'
+
+export const DS_BUTTONS: { button: DsButton; id: number }[] = [
+  { button: 'a', id: 8 },
+  { button: 'b', id: 0 },
+  { button: 'x', id: 9 },
+  { button: 'y', id: 1 },
+  { button: 'l', id: 10 },
+  { button: 'r', id: 11 },
+  { button: 'start', id: 3 },
+  { button: 'select', id: 2 },
+  { button: 'up', id: 4 },
+  { button: 'down', id: 5 },
+  { button: 'left', id: 6 },
+  { button: 'right', id: 7 },
+  { button: 'mic', id: 14 },
+]
+
+const KEYBOARD_PLAYER = 0
+const UNBOUND_KEY = 0
+const ARROW_KEY_NAMES: Record<string, string> = {
+  'up arrow': '↑',
+  'down arrow': '↓',
+  'left arrow': '←',
+  'right arrow': '→',
+}
+
 export interface DsEmulator {
   gameManager: EmulatorJsGameManager
   paused: boolean
@@ -37,12 +76,18 @@ export interface DsEmulator {
   settingsMenu: HTMLElement
   controlMenu: HTMLElement
   elements: { parent: HTMLElement }
+  controls: EmulatorJsControls
+  defaultControllers: EmulatorJsControls
+  keyMap: Record<number, string>
   pause(): void
   play(): void
   setVolume(volume: number): void
   closeSettingsMenu(): void
   handleSettingsResize(): void
   toggleFullscreen(fullscreen: boolean): void
+  keyLookup(key: number | string | undefined): number | string
+  checkGamepadInputs(): void
+  saveSettings(): void
 }
 
 declare global {
@@ -94,14 +139,19 @@ const BUTTONS_REPLACED_BY_JAPPI = [
 
 let runningSession: Promise<DsEmulator> | null = null
 
-export function startDsEmulator(playerSelector: string, rom: File, core: DsCore, volume: number): Promise<DsEmulator> {
-  runningSession ??= launchEmulatorJs(playerSelector, rom, core, volume)
+export function startDsEmulator(
+  playerSelector: string,
+  rom: File,
+  core: DsCore,
+  sound: EmulatorSound,
+): Promise<DsEmulator> {
+  runningSession ??= launchEmulatorJs(playerSelector, rom, core, sound)
   return runningSession
 }
 
-function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, volume: number): Promise<DsEmulator> {
+function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, sound: EmulatorSound): Promise<DsEmulator> {
   return new Promise((resolve, reject) => {
-    startUnmutedAt(volume)
+    startWithSound(sound)
     const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
     window.EJS_player = playerSelector
     window.EJS_core = core
@@ -134,9 +184,9 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, volum
   })
 }
 
-function startUnmutedAt(volume: number) {
+function startWithSound(sound: EmulatorSound) {
   try {
-    localStorage.setItem(EMULATORJS_SETTINGS_KEY, JSON.stringify({ volume, muted: false }))
+    localStorage.setItem(EMULATORJS_SETTINGS_KEY, JSON.stringify(sound))
   } catch {
     return
   }
@@ -174,6 +224,44 @@ export function setEmulatorMuted(emulator: DsEmulator, muted: boolean) {
   }
   if (emulator.volume === 0) emulator.volume = DEFAULT_VOLUME
   emulator.setVolume(emulator.volume)
+}
+
+export function boundKey(emulator: DsEmulator, buttonId: number): number {
+  return Number(emulator.controls[KEYBOARD_PLAYER]?.[buttonId]?.value ?? UNBOUND_KEY)
+}
+
+export function keyName(emulator: DsEmulator, keyCode: number): string {
+  const name = emulator.keyMap[keyCode] ?? ''
+  if (name in ARROW_KEY_NAMES) return ARROW_KEY_NAMES[name]
+  return name.length === 1 ? name.toUpperCase() : name.replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
+export function isKnownKey(emulator: DsEmulator, keyCode: number): boolean {
+  return keyCode !== UNBOUND_KEY && keyCode in emulator.keyMap
+}
+
+export function bindKey(emulator: DsEmulator, buttonId: number, keyCode: number) {
+  const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
+  for (const binding of Object.values(bindings)) {
+    if (binding && Number(binding.value) === keyCode) binding.value = UNBOUND_KEY
+  }
+  bindings[buttonId] = { ...bindings[buttonId], value: keyCode }
+  applyBindings(emulator)
+}
+
+export function resetKeyBindings(emulator: DsEmulator) {
+  const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
+  const defaults = emulator.defaultControllers[KEYBOARD_PLAYER] ?? {}
+  for (const { id } of DS_BUTTONS) {
+    const defaultKey = Number(emulator.keyLookup(defaults[id]?.value))
+    bindings[id] = { ...bindings[id], value: defaultKey > 0 ? defaultKey : UNBOUND_KEY }
+  }
+  applyBindings(emulator)
+}
+
+function applyBindings(emulator: DsEmulator) {
+  emulator.checkGamepadInputs()
+  emulator.saveSettings()
 }
 
 export function enterEmulatorFullscreen(emulator: DsEmulator) {

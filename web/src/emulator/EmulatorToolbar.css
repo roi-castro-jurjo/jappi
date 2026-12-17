@@ -98,17 +98,6 @@
   background: var(--frame);
 }
 
-.emulator .ejs_menu_bar {
-  display: none !important;
-}
-
-.emulator .ejs_settings_parent.jappi-settings-menu {
-  inset: 50% auto auto 50%;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  animation: none;
-}
-
 @media (max-width: 1100px) {
   .console-frame {
     display: flex;
