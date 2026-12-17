@@ -11,6 +11,8 @@ import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { EmulatorSettings } from './EmulatorSettings'
 import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
+import { modelName } from './modelName'
+import { SpendingDialog } from '../spending/SpendingDialog'
 import {
   checkApiKey,
   fetchServerSettings,
@@ -37,13 +39,6 @@ function labelFor(labels: Record<string, string>, key: string): string | undefin
 function costPerAnalysis({ price }: ModelOption, claude: ClaudeMessages): string {
   const cost = (TYPICAL_INPUT_TOKENS * price.input + TYPICAL_OUTPUT_TOKENS * price.output) / 1_000_000
   return claude.costPerScreen(cost < 0.01 ? cost.toFixed(4) : cost.toFixed(3))
-}
-
-function modelName(id: string): string {
-  return id
-    .replace('claude-', 'Claude ')
-    .replace(/-(\d+)-(\d+)$/, ' $1.$2')
-    .replace(/ (\w)/, (match) => match.toUpperCase())
 }
 
 interface SettingsDialogProps {
@@ -161,6 +156,7 @@ function ClaudeSettings({ settings, autoFocus, onSave }: SectionProps & { autoFo
   const [apiKey, setApiKey] = useState('')
   const [check, setCheck] = useState<ApiKeyCheck | null>(null)
   const [checking, setChecking] = useState(false)
+  const [spendingOpen, setSpendingOpen] = useState(false)
 
   async function verify(candidate: string) {
     setChecking(true)
@@ -215,6 +211,12 @@ function ClaudeSettings({ settings, autoFocus, onSave }: SectionProps & { autoFo
           </p>
         )}
       </label>
+      <div className="settings-field">
+        <button className="button spending-open" onClick={() => setSpendingOpen(true)}>
+          {t.settings.spending.open}
+        </button>
+      </div>
+      {spendingOpen && <SpendingDialog onClose={() => setSpendingOpen(false)} />}
 
       <fieldset className="settings-field">
         <legend>{claude.model}</legend>

@@ -52,6 +52,7 @@ import { ApiKeyNotice } from './settings/ApiKeyNotice'
 import { fetchServerSettings } from './settings/serverSettings'
 import type { ProgressReset } from './settings/DangerZone'
 import { SettingsDialog } from './settings/SettingsDialog'
+import { recordSpending } from './spending/spendingStore'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
@@ -322,6 +323,7 @@ export default function App() {
       }
       const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
       const id = await saveToHistory(frame, response)
+      void recordSpending(id, response, currentRom)
       lastAnalyzedScreen.current = { id, pixels, response }
       void kanjiProgress.recordScreens([seenScreen(id, response)])
       showAnalyzedScreen(lastAnalyzedScreen.current)
