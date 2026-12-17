@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { cardFromKanji, kanjiCardId } from '../study/cards'
+import { SaveCardButton, type StudyActions } from '../study/StudyButtons'
 import type { Kanji } from './types'
 
 function Readings({ label, readings }: { label: string; readings: string[] }) {
@@ -11,14 +13,26 @@ function Readings({ label, readings }: { label: string; readings: string[] }) {
   )
 }
 
-function KanjiCard({ kanji, practiceMode }: { kanji: Kanji; practiceMode: boolean }) {
+interface KanjiCardsProps {
+  kanji: Kanji[]
+  practiceMode: boolean
+  study: StudyActions
+}
+
+function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'> & { kanji: Kanji }) {
   const [revealed, setRevealed] = useState(false)
   const showDetails = !practiceMode || revealed
   return (
     <li className="kanji-card">
-      <span className="kanji-character" lang="ja">
-        {kanji.character}
-      </span>
+      <div className="kanji-side">
+        <span className="kanji-character" lang="ja">
+          {kanji.character}
+        </span>
+        <SaveCardButton
+          saved={study.savedIds.has(kanjiCardId(kanji))}
+          onSave={() => study.saveCard(cardFromKanji(kanji, Date.now()))}
+        />
+      </div>
       <div className="kanji-details">
         <ul className="kanji-usages">
           {kanji.usages.map((usage) => (
@@ -44,14 +58,14 @@ function KanjiCard({ kanji, practiceMode }: { kanji: Kanji; practiceMode: boolea
   )
 }
 
-export function KanjiCards({ kanji, practiceMode }: { kanji: Kanji[]; practiceMode: boolean }) {
+export function KanjiCards({ kanji, practiceMode, study }: KanjiCardsProps) {
   if (kanji.length === 0) return null
   return (
     <section className="kanji-section">
       <h2>Kanji en pantalla</h2>
       <ul className="kanji-cards">
         {kanji.map((entry) => (
-          <KanjiCard key={entry.character} kanji={entry} practiceMode={practiceMode} />
+          <KanjiCard key={entry.character} kanji={entry} practiceMode={practiceMode} study={study} />
         ))}
       </ul>
     </section>

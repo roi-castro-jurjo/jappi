@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { cardFromWord, wordCardId } from '../study/cards'
+import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { FuriganaSegment, Line, Word } from './types'
 
 function segmentsMatchText(segments: FuriganaSegment[], text: string): boolean {
@@ -23,10 +25,14 @@ function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: bo
   )
 }
 
-function WordItem({ word }: { word: Word }) {
+function WordItem({ word, line, study }: { word: Word; line: Line; study: StudyActions }) {
   const showDictionaryForm = word.dictionaryForm !== word.surface
   return (
     <li>
+      <SaveCardButton
+        saved={study.savedIds.has(wordCardId(word))}
+        onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
+      />
       <span className="word-surface" lang="ja">
         {word.surface}
       </span>
@@ -54,13 +60,13 @@ function WordItem({ word }: { word: Word }) {
   )
 }
 
-function LineAnswers({ line }: { line: Line }) {
+function LineAnswers({ line, study }: { line: Line; study: StudyActions }) {
   return (
     <>
       <p className="translation">{line.translation}</p>
       <ul className="words">
         {line.words.map((word, index) => (
-          <WordItem key={index} word={word} />
+          <WordItem key={index} word={word} line={line} study={study} />
         ))}
       </ul>
       {line.grammar.length > 0 && (
@@ -76,16 +82,25 @@ function LineAnswers({ line }: { line: Line }) {
   )
 }
 
-export function LineCard({ line, practiceMode }: { line: Line; practiceMode: boolean }) {
+interface LineCardProps {
+  line: Line
+  practiceMode: boolean
+  study: StudyActions
+}
+
+export function LineCard({ line, practiceMode, study }: LineCardProps) {
   const [revealed, setRevealed] = useState(false)
   const showAnswers = !practiceMode || revealed
   return (
     <article className="line">
-      <p className="japanese" lang="ja">
-        <TextWithFurigana line={line} showReadings={showAnswers} />
-      </p>
+      <div className="line-heading">
+        <p className="japanese" lang="ja">
+          <TextWithFurigana line={line} showReadings={showAnswers} />
+        </p>
+        <SpeakButton text={line.text} canSpeak={study.canSpeak} />
+      </div>
       {showAnswers ? (
-        <LineAnswers line={line} />
+        <LineAnswers line={line} study={study} />
       ) : (
         <button className="reveal" onClick={() => setRevealed(true)}>
           Revelar lectura y traducción

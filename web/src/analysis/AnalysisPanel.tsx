@@ -1,3 +1,4 @@
+import type { StudyActions } from '../study/StudyButtons'
 import { KanjiCards } from './KanjiCards'
 import { LineCard } from './LineCard'
 import type { AnalyzeResponse } from './types'
@@ -13,11 +14,12 @@ interface AnalysisPanelProps {
   state: AnalysisState
   practiceMode: boolean
   onPracticeModeChange: (enabled: boolean) => void
+  study: StudyActions
 }
 
-export function AnalysisPanel({ state, practiceMode, onPracticeModeChange }: AnalysisPanelProps) {
+export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study }: AnalysisPanelProps) {
   return (
-    <aside className="analysis-panel" lang="es">
+    <>
       <label className="practice-toggle">
         <input type="checkbox" checked={practiceMode} onChange={(e) => onPracticeModeChange(e.target.checked)} />
         Modo práctica (ocultar lecturas y traducción)
@@ -25,8 +27,10 @@ export function AnalysisPanel({ state, practiceMode, onPracticeModeChange }: Ana
       {state.kind === 'idle' && <Hint />}
       {state.kind === 'loading' && <p className="muted">Analizando pantalla…</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
-      {state.kind === 'done' && <Result key={state.id} response={state.response} practiceMode={practiceMode} />}
-    </aside>
+      {state.kind === 'done' && (
+        <Result key={state.id} response={state.response} practiceMode={practiceMode} study={study} />
+      )}
+    </>
   )
 }
 
@@ -39,15 +43,21 @@ function Hint() {
   )
 }
 
-function Result({ response, practiceMode }: { response: AnalyzeResponse; practiceMode: boolean }) {
+interface ResultProps {
+  response: AnalyzeResponse
+  practiceMode: boolean
+  study: StudyActions
+}
+
+function Result({ response, practiceMode, study }: ResultProps) {
   const { analysis } = response
   return (
     <>
       <p className="context">{analysis.context}</p>
       {analysis.lines.map((line, index) => (
-        <LineCard key={index} line={line} practiceMode={practiceMode} />
+        <LineCard key={index} line={line} practiceMode={practiceMode} study={study} />
       ))}
-      <KanjiCards kanji={analysis.kanji} practiceMode={practiceMode} />
+      <KanjiCards kanji={analysis.kanji} practiceMode={practiceMode} study={study} />
       <UsageFooter response={response} />
     </>
   )
