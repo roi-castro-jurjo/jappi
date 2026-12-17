@@ -13,6 +13,34 @@ export const tutorial = {
   next: 'Siguiente',
   finish: 'Terminar',
   replay: 'Ver el tutorial',
+  sample: {
+    context: 'Un personaje te recibe en un laboratorio y te pregunta cómo te llamas.',
+    translations: {
+      welcome: '¡Bienvenido al laboratorio!',
+      name: 'Dime tu nombre, por favor.',
+    },
+    words: {
+      laboratory: { meaning: 'laboratorio, instituto de investigación', partOfSpeech: 'sustantivo' },
+      welcome: { meaning: 'bienvenido', partOfSpeech: 'expresión' },
+      you: { meaning: 'tú (informal)', partOfSpeech: 'pronombre' },
+      name: { meaning: 'nombre', partOfSpeech: 'sustantivo' },
+      tell: { meaning: 'enseñar, decir', partOfSpeech: 'verbo (forma て)' },
+      please: { meaning: 'por favor (petición)', partOfSpeech: 'expresión' },
+    },
+    grammar: {
+      welcome: '〜へようこそ significa «bienvenido a…»; へ marca el lugar al que llegas.',
+      request: '〜てください convierte un verbo en forma て en una petición educada: 教えてください es «dímelo, por favor».',
+    },
+    kanjiMeanings: {
+      polish: 'pulir, afilar',
+      research: 'investigar a fondo',
+      place: 'lugar',
+      you: 'señor; tú',
+      name: 'nombre',
+      front: 'delante, antes',
+      teach: 'enseñar',
+    },
+  },
   steps: {
     library: {
       title: 'Biblioteca',
@@ -45,10 +73,6 @@ export const tutorial = {
     saveStates: {
       title: 'Estados',
       body: 'Guarda la partida en cualquier momento en una de las 5 ranuras de cada juego y vuelve a ese punto exacto cuando quieras.',
-    },
-    appearance: {
-      title: 'Personalizar',
-      body: 'Cambia entre modo claro y oscuro, elige otra paleta de colores o crea la tuya.',
     },
     controls: {
       title: 'Controles',

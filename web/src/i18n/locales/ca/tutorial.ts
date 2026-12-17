@@ -15,6 +15,34 @@ export const tutorial: Messages['tutorial'] = {
   next: 'Següent',
   finish: 'Acaba',
   replay: 'Mira el tutorial',
+  sample: {
+    context: 'Un personatge et rep en un laboratori i et pregunta com et dius.',
+    translations: {
+      welcome: 'Benvingut al laboratori!',
+      name: 'Digues-me el teu nom, si us plau.',
+    },
+    words: {
+      laboratory: { meaning: 'laboratori, institut de recerca', partOfSpeech: 'substantiu' },
+      welcome: { meaning: 'benvingut', partOfSpeech: 'expressió' },
+      you: { meaning: 'tu (informal)', partOfSpeech: 'pronom' },
+      name: { meaning: 'nom', partOfSpeech: 'substantiu' },
+      tell: { meaning: 'ensenyar, dir', partOfSpeech: 'verb (forma て)' },
+      please: { meaning: 'si us plau (petició)', partOfSpeech: 'expressió' },
+    },
+    grammar: {
+      welcome: '〜へようこそ vol dir «benvingut a…»; へ marca el lloc on arribes.',
+      request: '〜てください converteix un verb en forma て en una petició educada: 教えてください és «digues-m’ho, si us plau».',
+    },
+    kanjiMeanings: {
+      polish: 'polir, esmolar',
+      research: 'investigar a fons',
+      place: 'lloc',
+      you: 'senyor; tu',
+      name: 'nom',
+      front: 'davant, abans',
+      teach: 'ensenyar',
+    },
+  },
   steps: {
     library: {
       title: 'Biblioteca',
@@ -47,10 +75,6 @@ export const tutorial: Messages['tutorial'] = {
     saveStates: {
       title: 'Estats',
       body: 'Desa la partida en qualsevol moment en una de les 5 ranures de cada joc i torna a aquest punt exacte quan vulguis.',
-    },
-    appearance: {
-      title: 'Personalitza',
-      body: 'Canvia entre el mode clar i el fosc, tria una altra paleta de colors o crea’n una de pròpia.',
     },
     controls: {
       title: 'Controls',

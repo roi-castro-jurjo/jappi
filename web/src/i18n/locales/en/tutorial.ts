@@ -15,6 +15,34 @@ export const tutorial: Messages['tutorial'] = {
   next: 'Next',
   finish: 'Finish',
   replay: 'Watch the tutorial',
+  sample: {
+    context: 'A character greets you in a laboratory and asks for your name.',
+    translations: {
+      welcome: 'Welcome to the laboratory!',
+      name: 'Tell me your name, please.',
+    },
+    words: {
+      laboratory: { meaning: 'laboratory, research institute', partOfSpeech: 'noun' },
+      welcome: { meaning: 'welcome', partOfSpeech: 'expression' },
+      you: { meaning: 'you (casual)', partOfSpeech: 'pronoun' },
+      name: { meaning: 'name', partOfSpeech: 'noun' },
+      tell: { meaning: 'to teach, to tell', partOfSpeech: 'verb (te-form)' },
+      please: { meaning: 'please (request)', partOfSpeech: 'expression' },
+    },
+    grammar: {
+      welcome: '〜へようこそ means “welcome to…”; へ marks the place you arrive at.',
+      request: '〜てください turns a verb in te-form into a polite request: 教えてください is “please tell me”.',
+    },
+    kanjiMeanings: {
+      polish: 'polish, sharpen',
+      research: 'research thoroughly',
+      place: 'place',
+      you: 'lord; you',
+      name: 'name',
+      front: 'front, before',
+      teach: 'teach',
+    },
+  },
   steps: {
     library: {
       title: 'Library',
@@ -47,10 +75,6 @@ export const tutorial: Messages['tutorial'] = {
     saveStates: {
       title: 'Save states',
       body: 'Save the game at any moment in one of each game’s 5 slots and come back to that exact point whenever you want.',
-    },
-    appearance: {
-      title: 'Customize',
-      body: 'Switch between light and dark mode, pick another color palette or create your own.',
     },
     controls: {
       title: 'Controls',

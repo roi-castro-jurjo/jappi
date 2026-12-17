@@ -15,6 +15,34 @@ export const tutorial: Messages['tutorial'] = {
   next: 'Seguinte',
   finish: 'Rematar',
   replay: 'Ver o titorial',
+  sample: {
+    context: 'Un personaxe recíbete nun laboratorio e pregúntache como te chamas.',
+    translations: {
+      welcome: 'Benvido ao laboratorio!',
+      name: 'Dime o teu nome, por favor.',
+    },
+    words: {
+      laboratory: { meaning: 'laboratorio, instituto de investigación', partOfSpeech: 'substantivo' },
+      welcome: { meaning: 'benvido', partOfSpeech: 'expresión' },
+      you: { meaning: 'ti (informal)', partOfSpeech: 'pronome' },
+      name: { meaning: 'nome', partOfSpeech: 'substantivo' },
+      tell: { meaning: 'ensinar, dicir', partOfSpeech: 'verbo (forma て)' },
+      please: { meaning: 'por favor (petición)', partOfSpeech: 'expresión' },
+    },
+    grammar: {
+      welcome: '〜へようこそ significa «benvido a…»; へ marca o lugar ao que chegas.',
+      request: '〜てください converte un verbo en forma て nunha petición educada: 教えてください é «dimo, por favor».',
+    },
+    kanjiMeanings: {
+      polish: 'puír, afiar',
+      research: 'investigar a fondo',
+      place: 'lugar',
+      you: 'señor; ti',
+      name: 'nome',
+      front: 'diante, antes',
+      teach: 'ensinar',
+    },
+  },
   steps: {
     library: {
       title: 'Biblioteca',
@@ -47,10 +75,6 @@ export const tutorial: Messages['tutorial'] = {
     saveStates: {
       title: 'Estados',
       body: 'Garda a partida en calquera momento nunha das 5 rañuras de cada xogo e volve a ese punto exacto cando queiras.',
-    },
-    appearance: {
-      title: 'Personalizar',
-      body: 'Cambia entre modo claro e escuro, escolle outra paleta de cores ou crea a túa.',
     },
     controls: {
       title: 'Controis',

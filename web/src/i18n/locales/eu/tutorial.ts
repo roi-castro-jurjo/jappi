@@ -15,6 +15,34 @@ export const tutorial: Messages['tutorial'] = {
   next: 'Hurrengoa',
   finish: 'Amaitu',
   replay: 'Ikusi tutoriala',
+  sample: {
+    context: 'Pertsonaia batek laborategi batean hartzen zaitu eta zure izena galdetzen dizu.',
+    translations: {
+      welcome: 'Ongi etorri laborategira!',
+      name: 'Esadazu zure izena, mesedez.',
+    },
+    words: {
+      laboratory: { meaning: 'laborategia, ikerketa-institutua', partOfSpeech: 'izena' },
+      welcome: { meaning: 'ongi etorri', partOfSpeech: 'esamoldea' },
+      you: { meaning: 'zu (informala)', partOfSpeech: 'izenordaina' },
+      name: { meaning: 'izena', partOfSpeech: 'izena' },
+      tell: { meaning: 'irakatsi, esan', partOfSpeech: 'aditza (て forma)' },
+      please: { meaning: 'mesedez (eskaera)', partOfSpeech: 'esamoldea' },
+    },
+    grammar: {
+      welcome: '〜へようこそ esapideak «ongi etorri …-ra» esan nahi du; へ partikulak iristen zaren lekua adierazten du.',
+      request: '〜てください egiturak て forman dagoen aditza eskaera adeitsu bihurtzen du: 教えてください «esadazu, mesedez» da.',
+    },
+    kanjiMeanings: {
+      polish: 'leundu, zorroztu',
+      research: 'sakon ikertu',
+      place: 'lekua',
+      you: 'jauna; zu',
+      name: 'izena',
+      front: 'aurrean, lehen',
+      teach: 'irakatsi',
+    },
+  },
   steps: {
     library: {
       title: 'Liburutegia',
@@ -47,10 +75,6 @@ export const tutorial: Messages['tutorial'] = {
     saveStates: {
       title: 'Egoerak',
       body: 'Gorde partida edozein unetan joko bakoitzeko 5 zirrikituetako batean, eta itzuli puntu zehatz horretara nahi duzunean.',
-    },
-    appearance: {
-      title: 'Pertsonalizatu',
-      body: 'Aldatu modu argiaren eta ilunaren artean, aukeratu beste kolore-paleta bat edo sortu zurea.',
     },
     controls: {
       title: 'Kontrolak',
