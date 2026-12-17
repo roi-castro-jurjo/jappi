@@ -128,3 +128,24 @@ kbd {
   color: var(--text);
   cursor: pointer;
 }
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.overlay.library-overlay {
+  display: block;
+  padding: 20px;
+  pointer-events: auto;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+}

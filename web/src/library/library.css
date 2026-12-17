@@ -1,0 +1,215 @@
+.app-dialog {
+  position: relative;
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.app-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.app-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.app-dialog p {
+  margin: 0;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.rom-library {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.rom-library h2 {
+  margin: 0;
+}
+
+.rom-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.rom-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rom-card:hover {
+  border-color: var(--accent);
+}
+
+.rom-card.current {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.rom-card .muted {
+  font-size: 0.8rem;
+}
+
+.rom-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.rom-library-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rom-library-footer small {
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.confirm-dialog {
+  width: min(440px, 94vw);
+}
+
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.save-states-dialog {
+  width: min(640px, 94vw);
+}
+
+.save-slots {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.save-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.save-slot.empty {
+  border-style: dashed;
+}
+
+.save-slot-thumbnail {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 96px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 1.4rem;
+  overflow: hidden;
+}
+
+.save-slot-thumbnail img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.save-slot-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.save-slot-info strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.save-slot-info input {
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.save-slot-info .muted {
+  font-size: 0.8rem;
+}
+
+.icon-button.rename {
+  min-width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+  border-color: transparent;
+}
+
+.save-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}

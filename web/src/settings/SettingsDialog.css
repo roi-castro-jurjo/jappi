@@ -87,17 +87,6 @@
   color: var(--text);
 }
 
-.button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .settings-dialog .success {
   color: #16a34a;
 }
