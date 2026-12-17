@@ -66,7 +66,7 @@ export function EmulatorSettings({
           />
           {labels.showFps}
         </label>
-        <label className={fpsDisplay.show ? 'settings-check' : 'settings-check disabled'}>
+        <label className={fpsDisplay.show ? 'settings-check nested' : 'settings-check nested disabled'}>
           <input
             type="checkbox"
             checked={fpsDisplay.hideInFullscreen}

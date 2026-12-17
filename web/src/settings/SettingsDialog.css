@@ -267,6 +267,10 @@
   cursor: pointer;
 }
 
+.settings-check.nested {
+  margin-left: 24px;
+}
+
 .settings-check.disabled {
   opacity: 0.5;
   cursor: default;
