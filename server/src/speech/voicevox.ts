@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
 import path from 'node:path'
 
 const VOICEVOX_URL = new URL(process.env.VOICEVOX_URL ?? 'http://127.0.0.1:50021')
@@ -7,23 +8,46 @@ const STARTUP_TIMEOUT_MS = 60_000
 const POLL_INTERVAL_MS = 1_000
 const HEALTH_CHECK_TIMEOUT_MS = 1_000
 
-const ENGINE_RELATIVE_PATH = path.join('VOICEVOX', 'vv-engine', 'run.exe')
+const ENGINE_EXECUTABLE = process.platform === 'win32' ? 'run.exe' : 'run'
 const WINGET_PACKAGE_PREFIX = 'HiroshibaKazuyuki.VOICEVOX'
 
-function wingetEnginePaths(localAppData: string): string[] {
+function engineIn(installDir: string): string {
+  return path.join(installDir, 'vv-engine', ENGINE_EXECUTABLE)
+}
+
+function wingetInstallDirs(localAppData: string): string[] {
   const packagesDir = path.join(localAppData, 'Microsoft', 'WinGet', 'Packages')
   if (!existsSync(packagesDir)) return []
   return readdirSync(packagesDir)
     .filter((name) => name.startsWith(WINGET_PACKAGE_PREFIX))
-    .map((name) => path.join(packagesDir, name, ENGINE_RELATIVE_PATH))
+    .map((name) => path.join(packagesDir, name, 'VOICEVOX'))
+}
+
+function windowsInstallDirs(): string[] {
+  const localAppData = process.env.LOCALAPPDATA
+  if (!localAppData) return []
+  return [path.join(localAppData, 'Programs', 'VOICEVOX'), ...wingetInstallDirs(localAppData)]
+}
+
+function macInstallDirs(): string[] {
+  const bundleResources = path.join('VOICEVOX.app', 'Contents', 'Resources')
+  return [path.join('/Applications', bundleResources), path.join(homedir(), 'Applications', bundleResources)]
+}
+
+function linuxInstallDirs(): string[] {
+  const home = homedir()
+  return ['/usr/lib/VOICEVOX', '/opt/VOICEVOX', path.join(home, 'VOICEVOX'), path.join(home, '.voicevox', 'VOICEVOX')]
+}
+
+const INSTALL_DIRS_BY_PLATFORM: Partial<Record<NodeJS.Platform, () => string[]>> = {
+  win32: windowsInstallDirs,
+  darwin: macInstallDirs,
+  linux: linuxInstallDirs,
 }
 
 function findEnginePath(): string | undefined {
-  const localAppData = process.env.LOCALAPPDATA
-  const candidates = [
-    process.env.VOICEVOX_ENGINE_PATH,
-    ...(localAppData ? [path.join(localAppData, 'Programs', ENGINE_RELATIVE_PATH), ...wingetEnginePaths(localAppData)] : []),
-  ]
+  const installDirs = INSTALL_DIRS_BY_PLATFORM[process.platform]?.() ?? []
+  const candidates = [process.env.VOICEVOX_ENGINE_PATH, ...installDirs.map(engineIn)]
   return candidates.find((candidate): candidate is string => candidate !== undefined && existsSync(candidate))
 }
 
