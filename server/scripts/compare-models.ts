@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { analyzeScreen, type AnalysisResult } from '../src/analysis/analyze.ts'
 import { getConfig } from '../src/config.ts'
-import { CAPTURES_DIR } from '../src/captures.ts'
+import { CAPTURES_DIR } from '../src/paths.ts'
 
 const DEFAULT_MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
 

@@ -3,10 +3,8 @@ import { createReadStream } from 'node:fs'
 import { mkdir, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { Readable } from 'node:stream'
-import { fileURLToPath } from 'node:url'
 import { Hono } from 'hono'
-
-export const ROMS_DIR = process.env.JAPPI_ROMS_DIR ?? fileURLToPath(new URL('../../roms', import.meta.url))
+import { ROMS_DIR } from './paths.ts'
 
 const ROM_NAME_PATTERN = /^[^\\/:*?"<>|]+\.(nds|zip|7z)$/i
 

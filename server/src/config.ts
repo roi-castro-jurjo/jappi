@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
+import { SETTINGS_FILE } from './paths.ts'
 
 export const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'] as const
 
@@ -18,8 +18,6 @@ export interface ServerConfig {
   effort: Effort
   voicevoxSpeaker: string
 }
-
-const ENV_PATH = fileURLToPath(new URL('../.env', import.meta.url))
 
 const ENV_KEYS: Record<keyof ServerConfig, string> = {
   anthropicApiKey: 'ANTHROPIC_API_KEY',
@@ -54,7 +52,7 @@ export function getConfig(): ServerConfig {
 
 async function readEnvLines(): Promise<string[]> {
   try {
-    return (await readFile(ENV_PATH, 'utf8')).split(/\r?\n/)
+    return (await readFile(SETTINGS_FILE, 'utf8')).split(/\r?\n/)
   } catch {
     return []
   }
@@ -74,7 +72,7 @@ export async function updateConfig(changes: Partial<ServerConfig>): Promise<Serv
     lines = setEnvLine(lines, key, value)
     process.env[key] = value
   }
-  await writeFile(ENV_PATH, `${lines.join('\n').trimEnd()}\n`)
+  await writeFile(SETTINGS_FILE, `${lines.join('\n').trimEnd()}\n`)
   config = { ...config, ...changes }
   return config
 }
