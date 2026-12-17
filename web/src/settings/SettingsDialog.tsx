@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DS_CORES, type DsCore } from '../emulator/ds'
 import { forgetSpokenAudio, speakJapanese } from '../study/speech'
+import { DangerZone, type ProgressReset } from './DangerZone'
 import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
 import {
   checkApiKey,
@@ -47,10 +48,11 @@ interface SettingsDialogProps {
   core: DsCore
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
+  onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
 
-export function SettingsDialog({ core, voiceAvailable, onCoreChange, onClose }: SettingsDialogProps) {
+export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProgress, onClose }: SettingsDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [settings, setSettings] = useState<ServerSettings | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -97,6 +99,7 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onClose }: 
             <small className="muted">Cambiarlo con una partida abierta recarga la página.</small>
           </label>
         </section>
+        <DangerZone onReset={onResetProgress} />
       </div>
     </dialog>
   )
