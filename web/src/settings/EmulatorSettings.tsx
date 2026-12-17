@@ -23,6 +23,8 @@ interface EmulatorSettingsProps {
   speedControls: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  fullscreenFps: boolean
+  onFullscreenFpsChange: (enabled: boolean) => void
   onOpenAdvanced: (emulator: DsEmulator) => void
 }
 
@@ -32,6 +34,8 @@ export function EmulatorSettings({
   speedControls,
   onCoreChange,
   onSpeedControlsChange,
+  fullscreenFps,
+  onFullscreenFpsChange,
   onOpenAdvanced,
 }: EmulatorSettingsProps) {
   const { t } = useI18n()
@@ -52,6 +56,17 @@ export function EmulatorSettings({
         <small className="muted">{labels.coreHint}</small>
       </label>
       {emulator ? <ShaderOption emulator={emulator} /> : <p className="muted">{labels.needsGame}</p>}
+      <fieldset className="settings-field">
+        <legend>{labels.fullscreenTitle}</legend>
+        <label className="settings-check">
+          <input
+            type="checkbox"
+            checked={fullscreenFps}
+            onChange={(e) => onFullscreenFpsChange(e.target.checked)}
+          />
+          {labels.fullscreenFps}
+        </label>
+      </fieldset>
       <fieldset className="settings-field speed-settings">
         <legend>{labels.speedTitle}</legend>
         <label className="settings-check">

@@ -51,9 +51,11 @@ interface SettingsDialogProps {
   emulator: DsEmulator | null
   focusApiKey?: boolean
   speedControls: boolean
+  fullscreenFps: boolean
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  onFullscreenFpsChange: (enabled: boolean) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
@@ -63,9 +65,11 @@ export function SettingsDialog({
   emulator,
   focusApiKey = false,
   speedControls,
+  fullscreenFps,
   voiceAvailable,
   onCoreChange,
   onSpeedControlsChange,
+  onFullscreenFpsChange,
   onResetProgress,
   onClose,
 }: SettingsDialogProps) {
@@ -107,8 +111,10 @@ export function SettingsDialog({
           core={core}
           emulator={emulator}
           speedControls={speedControls}
+          fullscreenFps={fullscreenFps}
           onCoreChange={onCoreChange}
           onSpeedControlsChange={onSpeedControlsChange}
+          onFullscreenFpsChange={onFullscreenFpsChange}
           onOpenAdvanced={(running) => {
             dialog.current?.close()
             setSettingsCloseLabel(running, t.app.dialog.close)

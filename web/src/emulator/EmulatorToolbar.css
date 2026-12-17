@@ -211,3 +211,17 @@
   text-align: center;
 }
 
+.fullscreen-fps {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.fullscreen-fps ~ .paused-badge {
+  top: 54px;
+  right: 12px;
+}
+

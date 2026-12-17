@@ -66,6 +66,8 @@ export const settings: Messages['settings'] = {
     noShader: 'Ningún',
     shaderHint:
       'Cambia como se ven as pantallas, por exemplo imitando un monitor antigo (CRT) ou suavizando os píxeles.',
+    fullscreenTitle: 'Pantalla completa',
+    fullscreenFps: 'Amosar os FPS en pantalla completa',
     speedTitle: 'Avance rápido',
     speedControls: 'Permitir avance rápido (×2)',
     speedDiscouraged:

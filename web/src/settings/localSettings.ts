@@ -66,6 +66,16 @@ export function storeSpeedControls(enabled: boolean) {
   writeSetting(SPEED_CONTROLS_KEY, String(enabled))
 }
 
+const FULLSCREEN_FPS_KEY = 'jappi.fullscreenFps'
+
+export function loadFullscreenFps(): boolean {
+  return readSetting(FULLSCREEN_FPS_KEY) !== 'false'
+}
+
+export function storeFullscreenFps(enabled: boolean) {
+  writeSetting(FULLSCREEN_FPS_KEY, String(enabled))
+}
+
 export function loadFastForwardMode(): FastForwardMode {
   return readSetting(FAST_FORWARD_MODE_KEY) === 'toggle' ? 'toggle' : 'hold'
 }
