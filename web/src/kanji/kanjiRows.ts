@@ -12,6 +12,10 @@ export interface KanjiRow {
   meaning: string | null
 }
 
+export function isLearned(row: KanjiRow): boolean {
+  return stageRank(row.mastery.stage) >= stageRank('guru')
+}
+
 export function isTracked(progress: KanjiProgress): boolean {
   return progress.timesSeen > 0 || progress.known || progress.wanikani !== null
 }

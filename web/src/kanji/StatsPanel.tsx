@@ -5,8 +5,10 @@ import type { Deck } from '../study/useDeck'
 import { JLPT_LEVELS, kanjiCountInLevel, type JlptLevel } from './jlpt'
 import { KanjiBrowser } from './KanjiBrowser'
 import { KanjiDetail } from './KanjiDetail'
-import { buildKanjiRows, type KanjiRow } from './kanjiRows'
-import { STAGE_LABELS, STAGES, stageRank } from './mastery'
+import { percentage } from './percentage'
+import { Coverage } from './Coverage'
+import { buildKanjiRows, isLearned, type KanjiRow } from './kanjiRows'
+import { StageDistribution } from './StageDistribution'
 import { screenFromHistory } from './screens'
 import type { KanjiProgressTracker } from './useKanjiProgress'
 import { WanikaniSync } from './WanikaniSync'
@@ -17,14 +19,6 @@ interface StatsPanelProps {
   deck: Deck
   history: AnalysisHistory
   onOpenScreen: (entry: HistoryEntry) => void
-}
-
-function isLearned(row: KanjiRow): boolean {
-  return stageRank(row.mastery.stage) >= stageRank('guru')
-}
-
-function percentage(part: number, whole: number): number {
-  return whole === 0 ? 0 : (part / whole) * 100
 }
 
 export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelProps) {
@@ -41,6 +35,7 @@ export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelP
   return (
     <>
       <Overview rows={rows} />
+      {rows.length > 0 && <Coverage rows={rows} />}
       {rows.length > 0 && <StageDistribution rows={rows} />}
       {rows.length > 0 && <JlptTable rows={rows} />}
       <HistoryImport tracker={tracker} history={history} />
@@ -80,35 +75,6 @@ function Overview({ rows }: { rows: KanjiRow[] }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-function StageDistribution({ rows }: { rows: KanjiRow[] }) {
-  const counts = STAGES.map((stage) => ({ stage, count: rows.filter((row) => row.mastery.stage === stage).length }))
-  return (
-    <section className="stats-section">
-      <h2>Etapas</h2>
-      <div className="stage-bar">
-        {counts
-          .filter(({ count }) => count > 0)
-          .map(({ stage, count }) => (
-            <span
-              key={stage}
-              className={`stage-${stage}`}
-              style={{ width: `${percentage(count, rows.length)}%` }}
-              title={`${STAGE_LABELS[stage]}: ${count}`}
-            />
-          ))}
-      </div>
-      <ul className="stage-legend">
-        {counts.map(({ stage, count }) => (
-          <li key={stage}>
-            <span className={`stage-dot stage-${stage}`} />
-            {STAGE_LABELS[stage]} <strong>{count}</strong>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
 
