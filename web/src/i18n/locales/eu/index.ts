@@ -8,5 +8,6 @@ import { kanji } from './kanji'
 import { library } from './library'
 import { settings } from './settings'
 import { study } from './study'
+import { tutorial } from './tutorial'
 
-export const eu: Messages = { app, analysis, appearance, errors, history, kanji, library, settings, study }
+export const eu: Messages = { app, analysis, appearance, errors, history, kanji, library, settings, study, tutorial }
