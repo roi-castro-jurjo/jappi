@@ -32,13 +32,23 @@
   image-rendering: pixelated;
 }
 
-.brand span {
-  margin-left: -4px;
-  align-self: flex-end;
-  margin-bottom: 4px;
-  font-size: 0.85rem;
-  color: var(--muted);
+.brand-kana {
+  background: linear-gradient(
+    #fff 0 12%,
+    #e0f0e1 12% 24%,
+    #c1e1c3 24% 41%,
+    #a2d2a5 41% 59%,
+    #84c387 59% 77%,
+    #64b468 77% 88%,
+    #45a64a 88% 100%
+  );
+  background-clip: text;
+  color: transparent;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
   text-shadow: none;
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
 }
 
 .now-playing {

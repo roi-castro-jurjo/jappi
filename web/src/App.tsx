@@ -433,8 +433,10 @@ export default function App() {
       {voice === 'unavailable' && <VoiceNotice />}
       <header className="topbar box">
         <h1 className="brand">
-          <img className="brand-logo" src={logo} alt="" />
-          Jappi <span lang="ja">ジャッピ</span>
+          <img className="brand-logo" src={logo} alt="Jappi" />
+          <span className="brand-kana" lang="ja">
+            ジャッピ
+          </span>
         </h1>
         <div className="now-playing">
           <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
