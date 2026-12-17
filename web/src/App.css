@@ -140,6 +140,7 @@
     radial-gradient(color-mix(in oklab, var(--frame-inner) 35%, transparent) 1.5px, transparent 2px) 0 0 / 10px
       10px,
     var(--surface);
+  background-clip: padding-box;
 }
 
 .stable-label {

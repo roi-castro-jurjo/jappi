@@ -12,6 +12,16 @@ export const appearance = {
     twilight: 'Crepúsculo',
     custom: 'Personalizada',
   },
+  frame: 'Marco de las ventanas',
+  frames: {
+    pixel: 'Píxel',
+    double: 'Doble',
+    rounded: 'Redondeado',
+    bevel: 'Relieve',
+    studs: 'Remaches',
+    shadow: 'Sombra',
+    soft: 'Suave',
+  },
   background: 'Fondo',
   patterns: {
     dots: 'Puntos',

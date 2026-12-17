@@ -4,6 +4,7 @@
   background:
     radial-gradient(color-mix(in oklab, var(--frame-inner) 30%, transparent) 2px, transparent 2.5px) 0 0 / 18px 18px,
     var(--surface-sunken);
+  background-clip: padding-box;
 }
 
 .stats-layout {

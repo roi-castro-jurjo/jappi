@@ -39,10 +39,14 @@
   --tone-green: #45a64a;
   --tone-yellow: #e2ad1f;
 
-  --box-shadow:
+  --soft-box-shadow:
     inset 0 0 0 3px var(--surface),
     inset 0 0 0 6px var(--frame-inner),
     0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent);
+  --box-shadow: var(--soft-box-shadow);
+  --box-radius: var(--radius);
+  --frame-width: 2px;
+  --frame-border-image: none;
   --outline-text:
     -1px -1px 0 var(--accent-shadow),
     1px -1px 0 var(--accent-shadow),
@@ -112,10 +116,12 @@ h3,
 }
 
 .box {
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
+  background-clip: padding-box;
 }
 
 button,
@@ -220,11 +226,13 @@ dialog::backdrop {
   width: min(560px, 94vw);
   max-height: 90vh;
   padding: 22px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   color: var(--text);
+  background-clip: padding-box;
 }
 
 .app-dialog[open],

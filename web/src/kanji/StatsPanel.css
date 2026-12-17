@@ -92,10 +92,12 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px 16px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
+  background-clip: padding-box;
 }
 
 .stats-section h2 {
@@ -231,11 +233,13 @@
   width: min(560px, 92vw);
   max-height: 90vh;
   padding: 22px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   color: var(--text);
+  background-clip: padding-box;
 }
 
 .kanji-detail::backdrop {

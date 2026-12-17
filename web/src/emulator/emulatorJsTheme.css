@@ -89,16 +89,20 @@
 }
 
 .emulator .ejs_popup_box {
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface) !important;
   box-shadow: var(--box-shadow);
+  background-clip: padding-box !important;
 }
 
 .emulator .ejs_settings_parent.jappi-settings-menu {
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
+  background-clip: padding-box;
   box-shadow: var(--box-shadow);
   color: var(--text);
   font-family: var(--font-display);

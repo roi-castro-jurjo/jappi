@@ -14,6 +14,16 @@ export const appearance: Messages['appearance'] = {
     twilight: 'Capvespre',
     custom: 'Personalitzada',
   },
+  frame: 'Marc de les finestres',
+  frames: {
+    pixel: 'Píxel',
+    double: 'Doble',
+    rounded: 'Arrodonit',
+    bevel: 'Relleu',
+    studs: 'Reblons',
+    shadow: 'Ombra',
+    soft: 'Suau',
+  },
   background: 'Fons',
   patterns: {
     dots: 'Punts',

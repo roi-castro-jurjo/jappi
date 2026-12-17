@@ -14,6 +14,16 @@ export const appearance: Messages['appearance'] = {
     twilight: 'Ilunabarra',
     custom: 'Pertsonalizatua',
   },
+  frame: 'Leihoen markoa',
+  frames: {
+    pixel: 'Pixela',
+    double: 'Bikoitza',
+    rounded: 'Biribildua',
+    bevel: 'Erliebea',
+    studs: 'Errematxeak',
+    shadow: 'Itzala',
+    soft: 'Leuna',
+  },
   background: 'Atzeko planoa',
   patterns: {
     dots: 'Puntuak',

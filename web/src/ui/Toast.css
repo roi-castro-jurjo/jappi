@@ -6,12 +6,14 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px 12px 12px 14px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   color: var(--text);
   animation: toast-in 0.2s ease-out;
+  background-clip: padding-box;
 }
 
 .toast-leaving[popover] {
