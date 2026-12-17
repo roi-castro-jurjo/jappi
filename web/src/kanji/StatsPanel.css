@@ -1,0 +1,330 @@
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.progress-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.progress-table td,
+.progress-table th {
+  padding: 4px 8px 4px 0;
+}
+
+.progress-bar-cell {
+  width: 40%;
+}
+
+.progress-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.progress-seen,
+.progress-known {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+}
+
+.progress-seen {
+  background: var(--border);
+}
+
+.progress-known {
+  background: var(--accent);
+}
+
+.stage-new {
+  --stage-color: #a1a1aa;
+}
+
+.stage-apprentice {
+  --stage-color: #e11d48;
+}
+
+.stage-guru {
+  --stage-color: #9333ea;
+}
+
+.stage-master {
+  --stage-color: #2563eb;
+}
+
+.stage-enlightened {
+  --stage-color: #0891b2;
+}
+
+.stage-burned {
+  --stage-color: #57534e;
+}
+
+.stage-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--stage-color);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.stats-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.stats-section h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.stat-tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.stat-tiles li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.stat-tiles strong {
+  font-size: 1.5rem;
+}
+
+.stat-tiles span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.stage-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.stage-bar span {
+  background: var(--stage-color);
+}
+
+.stage-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.85rem;
+}
+
+.stage-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--stage-color);
+}
+
+.kanji-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kanji-filters input,
+.kanji-filters select,
+.wanikani-form input {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.kanji-filters input {
+  flex: 1 1 180px;
+}
+
+.kanji-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.kanji-tile {
+  width: 100%;
+  aspect-ratio: 1;
+  font: inherit;
+  font-size: 1.4rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 4px solid var(--stage-color);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kanji-tile:hover {
+  border-color: var(--stage-color);
+}
+
+.wanikani-form {
+  display: flex;
+  gap: 6px;
+}
+
+.wanikani-form input {
+  flex: 1;
+}
+
+.kanji-detail {
+  width: min(560px, 92vw);
+  max-height: 90vh;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.kanji-detail::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.kanji-detail > * + * {
+  margin-top: 14px;
+}
+
+.kanji-detail p {
+  margin: 0;
+}
+
+.kanji-detail header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.kanji-detail-character {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.kanji-detail-summary {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kanji-detail-badges {
+  display: flex;
+  gap: 6px;
+}
+
+.stage-track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.stage-track li {
+  padding: 4px 0;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.stage-track li.reached {
+  background: var(--stage-color);
+  color: #fff;
+}
+
+.kanji-detail-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+}
+
+.kanji-detail-stats dt {
+  color: var(--muted);
+}
+
+.kanji-detail-stats dd {
+  margin: 0;
+}
+
+.kanji-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kanji-detail h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.kanji-detail-screens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kanji-detail-screens button {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.kanji-detail-screens img {
+  width: 48px;
+  height: 72px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+}
