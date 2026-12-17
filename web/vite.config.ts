@@ -6,7 +6,7 @@ const crossOriginIsolationHeaders = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
-const apiProxy = { '/api': 'http://localhost:8787' }
+const apiProxy = { '/api': 'http://127.0.0.1:8787' }
 
 export default defineConfig({
   plugins: [react()],

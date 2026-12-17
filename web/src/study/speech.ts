@@ -12,6 +12,11 @@ export async function checkVoiceAvailability(): Promise<boolean | null> {
   }
 }
 
+export function forgetSpokenAudio() {
+  for (const url of audioUrls.values()) URL.revokeObjectURL(url)
+  audioUrls.clear()
+}
+
 async function audioUrlFor(text: string): Promise<string> {
   const cached = audioUrls.get(text)
   if (cached) return cached

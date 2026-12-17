@@ -1,13 +1,13 @@
 import Anthropic from '@anthropic-ai/sdk'
+import type { Effort } from '../config.ts'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { AnalysisError } from './errors.ts'
 import { estimateCostUsd } from './pricing.ts'
 import { SYSTEM_PROMPT } from './prompt.ts'
 import { ScreenAnalysisSchema, type ScreenAnalysis } from './schema.ts'
 
-export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
-
 export interface AnalysisOptions {
+  apiKey: string
   model: string
   effort: Effort
 }
@@ -21,11 +21,20 @@ export interface AnalysisResult {
   durationMs: number
 }
 
-const client = new Anthropic()
+const clients = new Map<string, Anthropic>()
+
+export function clientFor(apiKey: string): Anthropic {
+  let client = clients.get(apiKey)
+  if (!client) {
+    client = new Anthropic({ apiKey })
+    clients.set(apiKey, client)
+  }
+  return client
+}
 
 export async function analyzeScreen(pngBase64: string, options: AnalysisOptions): Promise<AnalysisResult> {
   const startedAt = Date.now()
-  const response = await client.messages.parse({
+  const response = await clientFor(options.apiKey).messages.parse({
     model: options.model,
     max_tokens: 16000,
     system: SYSTEM_PROMPT,

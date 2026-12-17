@@ -3,7 +3,6 @@ import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 const VOICEVOX_URL = new URL(process.env.VOICEVOX_URL ?? 'http://127.0.0.1:50021')
-const SPEAKER = process.env.VOICEVOX_SPEAKER ?? '2'
 const STARTUP_TIMEOUT_MS = 60_000
 const POLL_INTERVAL_MS = 1_000
 const HEALTH_CHECK_TIMEOUT_MS = 1_000
@@ -84,10 +83,29 @@ export async function ensureVoicevox(): Promise<boolean> {
   return pendingStartup
 }
 
-export async function synthesizeSpeech(text: string): Promise<ArrayBuffer> {
-  const query = await fetch(engineUrl('/audio_query', { text, speaker: SPEAKER }), { method: 'POST' })
+export interface VoicevoxVoice {
+  id: string
+  name: string
+}
+
+interface VoicevoxSpeaker {
+  name: string
+  styles: { id: number; name: string }[]
+}
+
+export async function listVoices(): Promise<VoicevoxVoice[]> {
+  const response = await fetch(engineUrl('/speakers'))
+  if (!response.ok) throw new Error(`VOICEVOX speakers respondió ${response.status}`)
+  const speakers = (await response.json()) as VoicevoxSpeaker[]
+  return speakers.flatMap((speaker) =>
+    speaker.styles.map((style) => ({ id: String(style.id), name: `${speaker.name} (${style.name})` })),
+  )
+}
+
+export async function synthesizeSpeech(text: string, speaker: string): Promise<ArrayBuffer> {
+  const query = await fetch(engineUrl('/audio_query', { text, speaker }), { method: 'POST' })
   if (!query.ok) throw new Error(`VOICEVOX audio_query respondió ${query.status}`)
-  const audio = await fetch(engineUrl('/synthesis', { speaker: SPEAKER }), {
+  const audio = await fetch(engineUrl('/synthesis', { speaker }), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: await query.text(),

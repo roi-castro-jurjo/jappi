@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { analyzeScreen, type AnalysisResult } from '../src/analysis/analyze.ts'
+import { getConfig } from '../src/config.ts'
 import { CAPTURES_DIR } from '../src/captures.ts'
 
 const DEFAULT_MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
@@ -32,7 +33,7 @@ async function compare(models: string[]) {
     for (const model of models) {
       console.log(`${capture} · ${model}`)
       try {
-        const result = await analyzeScreen(image, { model, effort: 'low' })
+        const result = await analyzeScreen(image, { apiKey: getConfig().anthropicApiKey, model, effort: 'low' })
         costByModel.set(model, costByModel.get(model)! + (result.costUsd ?? 0))
         section.push(`### ${model}\n\n${formatResult(result)}`)
       } catch (error) {

@@ -19,9 +19,10 @@ interface StatsPanelProps {
   deck: Deck
   history: AnalysisHistory
   onOpenScreen: (entry: HistoryEntry) => void
+  onOpenSettings: () => void
 }
 
-export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelProps) {
+export function StatsPanel({ tracker, deck, history, onOpenScreen, onOpenSettings }: StatsPanelProps) {
   const [now] = useState(Date.now)
   const [selected, setSelected] = useState<string | null>(null)
   const rowFactory = new KanjiRowFactory(tracker.progress, deck.cards, now)
@@ -40,7 +41,7 @@ export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelP
       {rows.length > 0 && <StageDistribution rows={rows} />}
       {rows.length > 0 && <JlptTable rows={rows} />}
       <HistoryImport tracker={tracker} history={history} />
-      <WanikaniSync tracker={tracker} />
+      <WanikaniSync tracker={tracker} onOpenSettings={onOpenSettings} />
       {rows.length > 0 && <KanjiBrowser rows={rows} untrackedRows={() => rowFactory.untrackedJlptRows()} onSelect={setSelected} />}
       {selectedRow && (
         <KanjiDetail

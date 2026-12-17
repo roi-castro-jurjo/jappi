@@ -1,4 +1,4 @@
-import { DS_CORES, type DsCore } from './emulator/ds'
+import { DS_CORES, type DsCore } from '../emulator/ds'
 
 const CORE_KEY = 'jappi.core'
 const PRACTICE_MODE_KEY = 'jappi.practiceMode'
