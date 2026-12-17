@@ -235,6 +235,16 @@
   letter-spacing: -2px;
 }
 
+.fast-forward-badge.fading {
+  animation: fast-forward-fade 1.2s ease-in 5s forwards;
+}
+
+@keyframes fast-forward-fade {
+  to {
+    opacity: 0;
+  }
+}
+
 .fast-forward-badge small {
   letter-spacing: 0;
 }

@@ -629,7 +629,7 @@ export default function App() {
                   ))}
                 {emulator && (fastForward || showFullscreenFps) && (
                   <div className="screen-status">
-                    {fastForward && <FastForwardBadge />}
+                    {fastForward && <FastForwardBadge fadeOut={!fullscreen.active} />}
                     {showFullscreenFps && <FpsCounter fps={fps} />}
                   </div>
                 )}
