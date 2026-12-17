@@ -189,3 +189,72 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+.panel-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-tabs button {
+  font: inherit;
+  padding: 6px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.panel-tabs button.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.line-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.line-heading .japanese {
+  flex: 1;
+}
+
+.icon-button {
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-button:disabled {
+  color: var(--accent);
+  cursor: default;
+}
+
+.kanji-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanji-usages li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kanji-usages .icon-button {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  font-size: 0.7rem;
+}

@@ -17,6 +17,11 @@ import { isPlainKeyPress } from './emulator/keyboard'
 import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings'
 import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
+import { ReviewPanel } from './study/ReviewPanel'
+import type { StudyActions } from './study/StudyButtons'
+import { useVoiceAvailability } from './study/useVoiceAvailability'
+import { VoiceNotice } from './study/VoiceNotice'
+import { useDeck } from './study/useDeck'
 import './App.css'
 
 const PLAYER_ID = 'ds-player'
@@ -33,6 +38,8 @@ function romFromUrl(): string | null {
 function urlForRom(name: string): string {
   return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
 }
+
+type SidePanelTab = 'analysis' | 'review'
 
 interface AnalyzedScreen {
   id: number
@@ -56,6 +63,15 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
+  const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
+  const deck = useDeck()
+  const voice = useVoiceAvailability()
+  const canSpeak = voice === 'available'
+  const study: StudyActions = {
+    savedIds: deck.savedIds,
+    canSpeak,
+    saveCard: (card) => void deck.addCard(card),
+  }
 
   const startFromUrl = useEffectEvent(() => {
     const rom = romFromUrl()
@@ -127,6 +143,7 @@ export default function App() {
 
   async function analyzeScreen() {
     if (!emulator || analysis.kind === 'loading') return
+    setSidePanelTab('analysis')
     setAnalysis({ kind: 'loading' })
     try {
       const frame = await captureFrameAsPng(emulator)
@@ -171,6 +188,7 @@ export default function App() {
 
   return (
     <main className="app">
+      {voice === 'unavailable' && <VoiceNotice />}
       <header>
         <h1>Jappi</h1>
         <span className="status">{status}</span>
@@ -189,7 +207,32 @@ export default function App() {
           {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
         </section>
 
-        <AnalysisPanel state={analysis} practiceMode={practiceMode} onPracticeModeChange={changePracticeMode} />
+        <aside className="analysis-panel" lang="es">
+          <nav className="panel-tabs">
+            <button
+              className={sidePanelTab === 'analysis' ? 'active' : undefined}
+              onClick={() => setSidePanelTab('analysis')}
+            >
+              Análisis
+            </button>
+            <button
+              className={sidePanelTab === 'review' ? 'active' : undefined}
+              onClick={() => setSidePanelTab('review')}
+            >
+              Repaso ({deck.cards.length})
+            </button>
+          </nav>
+          {sidePanelTab === 'analysis' ? (
+            <AnalysisPanel
+              state={analysis}
+              practiceMode={practiceMode}
+              onPracticeModeChange={changePracticeMode}
+              study={study}
+            />
+          ) : (
+            <ReviewPanel deck={deck} canSpeak={canSpeak} />
+          )}
+        </aside>
       </div>
 
       <section className="toolbar">

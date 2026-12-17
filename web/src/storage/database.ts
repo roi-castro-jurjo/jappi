@@ -1,9 +1,9 @@
 const DATABASE_NAME = 'jappi'
-const DATABASE_VERSION = 1
+const DATABASE_VERSION = 2
 
-export type StoreName = 'roms' | 'saveStates'
+export type StoreName = 'roms' | 'saveStates' | 'deck'
 
-const STORES: StoreName[] = ['roms', 'saveStates']
+const STORES: StoreName[] = ['roms', 'saveStates', 'deck']
 
 let connection: Promise<IDBDatabase> | null = null
 
@@ -15,7 +15,10 @@ function openDatabase(): Promise<IDBDatabase> {
         if (!request.result.objectStoreNames.contains(store)) request.result.createObjectStore(store)
       }
     }
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      request.result.onversionchange = () => request.result.close()
+      resolve(request.result)
+    }
     request.onerror = () => reject(request.error)
   })
   return connection
@@ -45,4 +48,12 @@ export async function putRecord(store: StoreName, key: string, value: unknown): 
 export async function listKeys(store: StoreName): Promise<string[]> {
   const keys = await runRequest(store, 'readonly', (objectStore) => objectStore.getAllKeys())
   return keys.map(String)
+}
+
+export function getAllRecords<T>(store: StoreName): Promise<T[]> {
+  return runRequest(store, 'readonly', (objectStore) => objectStore.getAll())
+}
+
+export async function deleteRecord(store: StoreName, key: string): Promise<void> {
+  await runRequest(store, 'readwrite', (objectStore) => objectStore.delete(key))
 }
