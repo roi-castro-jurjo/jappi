@@ -1,6 +1,6 @@
 import {
   DS_BUTTONS,
-  EMULATOR_HOTKEYS,
+  FAST_FORWARD_HOTKEY,
   disableSpeedControls,
   openGamepadSettings,
   resetKeyBindings,
@@ -93,12 +93,10 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
       {speedControls ? (
         <>
           <div className="key-bindings">
-            {EMULATOR_HOTKEYS.map(({ hotkey, id }) => (
-              <div key={id} className="key-binding">
-                <span className="hotkey-name">{keyboard.hotkeys[hotkey]}</span>
-                <KeyChip capture={capture} buttonId={id} />
-              </div>
-            ))}
+            <div className="key-binding">
+              <span className="hotkey-name">{keyboard.fastForward}</span>
+              <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
+            </div>
           </div>
           <small className="muted">{keyboard.hotkeysHint}</small>
         </>

@@ -61,28 +61,18 @@ export const settings: Messages['settings'] = {
     title: 'Emulator',
     core: 'Nintendo DS core',
     coreHint: 'Changing it while a game is open reloads the page.',
-    needsGame: 'Open a game to change the filter and speeds.',
+    needsGame: 'Open a game to change the screen filter.',
     shader: 'Screen filter',
     noShader: 'None',
     shaderHint:
       'Changes how the screens look, for example imitating an old CRT monitor or smoothing the pixels.',
-    speedTitle: 'Speed control',
-    speedControls: 'Enable speed controls',
+    speedTitle: 'Fast-forward',
+    speedControls: 'Allow fast-forward (×2)',
     speedDiscouraged:
       'Not recommended: speeding up the game tempts you to skip text. Reading it all is what helps you learn the most and keeps you immersed in the story.',
-    fastForward: 'Fast-forward speed',
     fastForwardKey: 'Fast-forward key',
     fastForwardHold: 'Hold',
     fastForwardToggle: 'Press to turn on or off',
-    slowMotion: 'Slow-motion speed',
-    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Unlimited' : `×${Number(ratio)}`),
-    rewind: 'Rewind',
-    rewindHint:
-      'Lets you go back a few seconds. Applies when the game restarts and uses a bit more memory.',
-    enabled: 'On',
-    disabled: 'Off',
-    speedKeysHint:
-      'Slow motion and rewind are also triggered with keys; assign them in Controls.',
     advancedWarning:
       '⚠ Advanced options give access to the full EmulatorJS menu. Some of them can break the stylus, analysis with T or saving. Change them at your own risk.',
     advanced: 'Advanced emulator options',

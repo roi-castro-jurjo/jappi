@@ -60,27 +60,10 @@ export const DS_BUTTONS: { button: DsButton; id: number }[] = [
   { button: 'mic', id: 14 },
 ]
 
-export type EmulatorHotkey = 'fastForward' | 'rewind' | 'slowMotion'
-
-export const EMULATOR_HOTKEYS: { hotkey: EmulatorHotkey; id: number }[] = [
-  { hotkey: 'fastForward', id: 27 },
-  { hotkey: 'rewind', id: 28 },
-  { hotkey: 'slowMotion', id: 29 },
-]
-
-export type EmulatorOption = 'shader' | 'ff-ratio' | 'sm-ratio' | 'rewindEnabled'
-
-export const EMULATOR_OPTION_DEFAULTS: Record<EmulatorOption, string> = {
-  shader: 'disabled',
-  'ff-ratio': '3.0',
-  'sm-ratio': '3.0',
-  rewindEnabled: 'disabled',
-}
-
-export const FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0', '8.0', 'unlimited']
-export const QUICK_FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0']
 export const FAST_FORWARD_HOTKEY = 27
-export const DS_FRAMES_PER_SECOND = 60
+const SPEED_HOTKEYS = [FAST_FORWARD_HOTKEY, 28, 29]
+const FAST_FORWARD_RATIO = '2.0'
+const NO_SHADER = 'disabled'
 
 export type FastForwardMode = 'hold' | 'toggle'
 
@@ -89,7 +72,6 @@ let fastForwardMode: FastForwardMode = 'hold'
 export function setFastForwardMode(mode: FastForwardMode) {
   fastForwardMode = mode
 }
-export const SLOW_MOTION_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0']
 
 const SHADER_NAMES: Record<string, string> = {
   '2xScaleHQ.glslp': '2xScaleHQ',
@@ -231,6 +213,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, sound
       useAbsoluteTouchWithFreeCursor(emulator, core)
       detachSettingsMenu(emulator)
       routeFastForwardKey(emulator)
+      limitSpeedControls(emulator)
       flushSavesWhenPageHides(emulator)
       resolve(emulator)
     }
@@ -249,6 +232,21 @@ function startWithSound(sound: EmulatorSound) {
   } catch {
     return
   }
+}
+
+function limitSpeedControls(emulator: DsEmulator) {
+  emulator.changeSettingOption('ff-ratio', FAST_FORWARD_RATIO)
+  emulator.changeSettingOption('rewindEnabled', 'disabled')
+  unbindKeys(emulator, SPEED_HOTKEYS.filter((id) => id !== FAST_FORWARD_HOTKEY))
+}
+
+function unbindKeys(emulator: DsEmulator, ids: number[]) {
+  const bindings = emulator.controls[KEYBOARD_PLAYER] ?? {}
+  for (const id of ids) {
+    const binding = bindings[id]
+    if (binding) binding.value = UNBOUND_KEY
+  }
+  applyBindings(emulator)
 }
 
 function routeFastForwardKey(emulator: DsEmulator) {
@@ -340,7 +338,7 @@ export function bindKey(emulator: DsEmulator, buttonId: number, keyCode: number)
 export function resetKeyBindings(emulator: DsEmulator) {
   const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
   const defaults = emulator.defaultControllers[KEYBOARD_PLAYER] ?? {}
-  for (const { id } of [...DS_BUTTONS, ...EMULATOR_HOTKEYS]) {
+  for (const id of [...DS_BUTTONS.map((button) => button.id), FAST_FORWARD_HOTKEY]) {
     const defaultKey = Number(emulator.keyLookup(defaults[id]?.value))
     bindings[id] = { ...bindings[id], value: defaultKey > 0 ? defaultKey : UNBOUND_KEY }
   }
@@ -361,24 +359,23 @@ export function disableSpeedControls(emulator: DsEmulator) {
   setFastForward(emulator, false)
   emulator.isSlowMotion = false
   emulator.gameManager.toggleSlowMotion(0)
-  const bindings = emulator.controls[KEYBOARD_PLAYER] ?? {}
-  for (const { id } of EMULATOR_HOTKEYS) {
-    const binding = bindings[id]
-    if (binding) binding.value = UNBOUND_KEY
-  }
-  applyBindings(emulator)
+  unbindKeys(emulator, SPEED_HOTKEYS)
 }
 
-export function emulatorOption(emulator: DsEmulator, option: EmulatorOption): string {
-  return emulator.getSettingValue(option) ?? EMULATOR_OPTION_DEFAULTS[option]
+export function currentShader(emulator: DsEmulator): string {
+  return emulator.getSettingValue('shader') ?? NO_SHADER
 }
 
-export function setEmulatorOption(emulator: DsEmulator, option: EmulatorOption, value: string) {
-  emulator.changeSettingOption(option, value)
+export function setShader(emulator: DsEmulator, shader: string) {
+  emulator.changeSettingOption('shader', shader)
+}
+
+export function isNoShader(shader: string): boolean {
+  return shader === NO_SHADER
 }
 
 export function availableShaders(emulator: DsEmulator): string[] {
-  return [EMULATOR_OPTION_DEFAULTS.shader, ...Object.keys(emulator.config.shaders ?? {})]
+  return [NO_SHADER, ...Object.keys(emulator.config.shaders ?? {})]
 }
 
 export function shaderName(shader: string): string {

@@ -549,7 +549,7 @@ export default function App() {
         <section className="stage">
           <div className="console-frame">
             <EmulatorToolbar emulator={emulator} />
-            {speedControls && <SpeedToolbar emulator={emulator} fps={fps} />}
+            {speedControls && <SpeedToolbar emulator={emulator} />}
             <div className="ds-console">
               <div className="emulator">
                 <div id={PLAYER_ID} />

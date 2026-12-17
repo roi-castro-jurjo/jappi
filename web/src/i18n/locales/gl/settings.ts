@@ -61,28 +61,18 @@ export const settings: Messages['settings'] = {
     title: 'Emulador',
     core: 'Núcleo de Nintendo DS',
     coreHint: 'Cambialo cunha partida aberta recarga a páxina.',
-    needsGame: 'Abre un xogo para cambiar o filtro e as velocidades.',
+    needsGame: 'Abre un xogo para cambiar o filtro de pantalla.',
     shader: 'Filtro de pantalla',
     noShader: 'Ningún',
     shaderHint:
       'Cambia como se ven as pantallas, por exemplo imitando un monitor antigo (CRT) ou suavizando os píxeles.',
-    speedTitle: 'Control de velocidade',
-    speedControls: 'Habilitar controis de velocidade',
+    speedTitle: 'Avance rápido',
+    speedControls: 'Permitir avance rápido (×2)',
     speedDiscouraged:
       'Non recomendado: acelerar o xogo invita a saltar textos. Lelos enteiros é o que máis che axuda a aprender e a meterte na historia.',
-    fastForward: 'Velocidade do avance rápido',
     fastForwardKey: 'Tecla de avance rápido',
     fastForwardHold: 'Manter premida',
     fastForwardToggle: 'Premer para activar ou desactivar',
-    slowMotion: 'Velocidade da cámara lenta',
-    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Sen límite' : `×${Number(ratio)}`),
-    rewind: 'Rebobinado',
-    rewindHint:
-      'Permite volver uns segundos atrás. Aplícase ao reiniciar o xogo e consome algo máis de memoria.',
-    enabled: 'Activado',
-    disabled: 'Desactivado',
-    speedKeysHint:
-      'A cámara lenta e o rebobinado tamén se activan con teclas; asígnaas en Controis.',
     advancedWarning:
       '⚠ As opcións avanzadas dan acceso a todo o menú de EmulatorJS. Algunhas poden romper o lapis táctil, a análise con T ou o gardado. Tócaas baixo a túa propia responsabilidade.',
     advanced: 'Opcións avanzadas do emulador',

@@ -4,23 +4,18 @@ import { useKeyCapture } from '../controls/useKeyCapture'
 import {
   DS_CORES,
   FAST_FORWARD_HOTKEY,
-  FAST_FORWARD_RATIOS,
-  SLOW_MOTION_RATIOS,
   availableShaders,
-  emulatorOption,
-  setEmulatorOption,
+  currentShader,
+  isNoShader,
+  setFastForwardMode,
+  setShader,
   shaderName,
   type DsCore,
   type DsEmulator,
-  setFastForwardMode,
-  type EmulatorOption,
   type FastForwardMode,
 } from '../emulator/ds'
 import { useI18n } from '../i18n/useI18n'
 import { loadFastForwardMode, storeFastForwardMode } from './localSettings'
-
-const ENABLED = 'enabled'
-const DISABLED = 'disabled'
 
 interface EmulatorSettingsProps {
   core: DsCore
@@ -80,29 +75,23 @@ export function EmulatorSettings({
   )
 }
 
-function useEmulatorOption(emulator: DsEmulator, option: EmulatorOption): [string, (value: string) => void] {
-  const [value, setValue] = useState(() => emulatorOption(emulator, option))
-  return [
-    value,
-    (next) => {
-      setEmulatorOption(emulator, option, next)
-      setValue(next)
-    },
-  ]
-}
-
 function ShaderOption({ emulator }: { emulator: DsEmulator }) {
   const { t } = useI18n()
   const labels = t.settings.emulator
-  const [shader, setShader] = useEmulatorOption(emulator, 'shader')
+  const [shader, setShown] = useState(() => currentShader(emulator))
+
+  function change(next: string) {
+    setShader(emulator, next)
+    setShown(next)
+  }
 
   return (
     <label className="settings-field">
       <span>{labels.shader}</span>
-      <select value={shader} onChange={(e) => setShader(e.target.value)}>
+      <select value={shader} onChange={(e) => change(e.target.value)}>
         {availableShaders(emulator).map((value) => (
           <option key={value} value={value}>
-            {value === DISABLED ? labels.noShader : shaderName(value)}
+            {isNoShader(value) ? labels.noShader : shaderName(value)}
           </option>
         ))}
       </select>
@@ -115,9 +104,6 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
   const { t } = useI18n()
   const labels = t.settings.emulator
   const capture = useKeyCapture(emulator)
-  const [fastForwardRatio, setFastForwardRatio] = useEmulatorOption(emulator, 'ff-ratio')
-  const [slowMotionRatio, setSlowMotionRatio] = useEmulatorOption(emulator, 'sm-ratio')
-  const [rewind, setRewind] = useEmulatorOption(emulator, 'rewindEnabled')
   const [mode, setMode] = useState(loadFastForwardMode)
 
   function changeMode(next: FastForwardMode) {
@@ -128,16 +114,6 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
 
   return (
     <div className="speed-options">
-      <label className="settings-field">
-        <span>{labels.fastForward}</span>
-        <select value={fastForwardRatio} onChange={(e) => setFastForwardRatio(e.target.value)}>
-          {FAST_FORWARD_RATIOS.map((ratio) => (
-            <option key={ratio} value={ratio}>
-              {labels.ratio(ratio)}
-            </option>
-          ))}
-        </select>
-      </label>
       <div className="settings-field">
         <span>{labels.fastForwardKey}</span>
         <div className="speed-key">
@@ -149,25 +125,6 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
         </div>
         {capture.warning && <p className="error">{capture.warning}</p>}
       </div>
-      <label className="settings-field">
-        <span>{labels.slowMotion}</span>
-        <select value={slowMotionRatio} onChange={(e) => setSlowMotionRatio(e.target.value)}>
-          {SLOW_MOTION_RATIOS.map((ratio) => (
-            <option key={ratio} value={ratio}>
-              {labels.ratio(ratio)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="settings-field">
-        <span>{labels.rewind}</span>
-        <select value={rewind} onChange={(e) => setRewind(e.target.value)}>
-          <option value={ENABLED}>{labels.enabled}</option>
-          <option value={DISABLED}>{labels.disabled}</option>
-        </select>
-        <small className="muted">{labels.rewindHint}</small>
-      </label>
-      <small className="muted">{labels.speedKeysHint}</small>
     </div>
   )
 }

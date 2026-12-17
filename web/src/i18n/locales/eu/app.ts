@@ -53,10 +53,6 @@ export const app: Messages['app'] = {
     speedTitle: 'Abiadura',
     fastForward: 'Aurrera azkar',
     stopFastForward: 'Gelditu aurrera azkarra',
-    fastForwardSpeed: (ratio: string) => `Aurrera azkarraren abiadura: ${ratio}`,
-    measuredSpeed: (speed: string) => `benetan ×${speed}`,
-    measuredSpeedHint:
-      'Emuladoreak benetan lortzen duen abiadura. Aukeratutakoa baino txikiagoa bada, zure ordenagailuak ez du gehiago ematen.',
   },
   controls: {
     title: 'Kontrolak',
@@ -72,14 +68,10 @@ export const app: Messages['app'] = {
       pressKey: 'Sakatu tekla bat…',
       unbound: 'Esleitu gabe',
       reset: 'Berrezarri teklak',
-      hotkeysTitle: 'Emuladorearen funtzioak',
-      hotkeys: {
-        fastForward: 'Aurrera azkar',
-        rewind: 'Atzera egin',
-        slowMotion: 'Kamera geldoa',
-      },
-      hotkeysHint: 'Abiadurak Ezarpenak › Emuladorea atalean aldatzen dira. Atzera egitea han aktibatu behar da lehenik.',
-      hotkeysDisabled: 'Aktibatu abiadura-kontrola Ezarpenak › Emuladorea atalean teklak esleitzeko.',
+      hotkeysTitle: 'Aurrera azkar',
+      fastForward: 'Aurrera azkarraren tekla',
+      hotkeysHint: 'Aurrera azkarrak ×2 abiaduran egiten du. Erabiltzeko, aktibatu Ezarpenak › Emuladorea atalean.',
+      hotkeysDisabled: 'Aktibatu aurrera azkar Ezarpenak › Emuladorea atalean tekla bat esleitzeko.',
       reserved: (key: string) => `${key} tekla Aztertu ekintzarako gordeta dago.`,
       unsupported: 'Tekla hori ezin da emuladorean erabili.',
       buttons: {

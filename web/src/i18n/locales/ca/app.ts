@@ -53,10 +53,6 @@ export const app: Messages['app'] = {
     speedTitle: 'Velocitat',
     fastForward: 'Avançament ràpid',
     stopFastForward: 'Atura l’avançament ràpid',
-    fastForwardSpeed: (ratio: string) => `Velocitat de l’avançament ràpid: ${ratio}`,
-    measuredSpeed: (speed: string) => `real ×${speed}`,
-    measuredSpeedHint:
-      'Velocitat que l’emulador assoleix de debò. Si és menor que la triada, el teu equip no dona per a més.',
   },
   controls: {
     title: 'Controls',
@@ -72,14 +68,10 @@ export const app: Messages['app'] = {
       pressKey: 'Prem una tecla…',
       unbound: 'Sense assignar',
       reset: 'Restableix les tecles',
-      hotkeysTitle: 'Funcions de l’emulador',
-      hotkeys: {
-        fastForward: 'Avançament ràpid',
-        rewind: 'Rebobina',
-        slowMotion: 'Càmera lenta',
-      },
-      hotkeysHint: 'Les velocitats es canvien a Configuració › Emulador. El rebobinat s’hi ha d’activar primer.',
-      hotkeysDisabled: 'Activa el control de velocitat a Configuració › Emulador per assignar-los tecles.',
+      hotkeysTitle: 'Avançament ràpid',
+      fastForward: 'Tecla d’avançament ràpid',
+      hotkeysHint: 'L’avançament ràpid va a ×2. Per fer-lo servir, activa’l a Configuració › Emulador.',
+      hotkeysDisabled: 'Activa l’avançament ràpid a Configuració › Emulador per assignar-li una tecla.',
       reserved: (key: string) => `La ${key} està reservada per a Analitza.`,
       unsupported: 'Aquesta tecla no es pot fer servir a l’emulador.',
       buttons: {

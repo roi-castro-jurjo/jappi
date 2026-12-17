@@ -61,28 +61,18 @@ export const settings: Messages['settings'] = {
     title: 'Emuladorea',
     core: 'Nintendo DSren nukleoa',
     coreHint: 'Partida bat irekita dagoela aldatzen bada, orria berriro kargatzen da.',
-    needsGame: 'Ireki joko bat iragazkia eta abiadurak aldatzeko.',
+    needsGame: 'Ireki joko bat pantaila-iragazkia aldatzeko.',
     shader: 'Pantaila-iragazkia',
     noShader: 'Bat ere ez',
     shaderHint:
       'Pantailen itxura aldatzen du, adibidez monitore zahar bat (CRT) imitatuz edo pixelak leunduz.',
-    speedTitle: 'Abiadura-kontrola',
-    speedControls: 'Gaitu abiadura-kontrolak',
+    speedTitle: 'Aurrera azkar',
+    speedControls: 'Baimendu aurrera azkar (×2)',
     speedDiscouraged:
       'Ez da gomendagarria: jokoa azkartzeak testuak saltatzera bultzatzen du. Osorik irakurtzea da ikasten eta istorioan murgiltzen gehien laguntzen dizuna.',
-    fastForward: 'Aurrera azkarraren abiadura',
     fastForwardKey: 'Aurrera azkarraren tekla',
     fastForwardHold: 'Eutsi sakatuta',
     fastForwardToggle: 'Sakatu aktibatzeko edo desaktibatzeko',
-    slowMotion: 'Kamera geldoaren abiadura',
-    ratio: (ratio: string) => (ratio === 'unlimited' ? 'Mugarik gabe' : `×${Number(ratio)}`),
-    rewind: 'Atzera egitea',
-    rewindHint:
-      'Segundo batzuk atzera egiteko aukera ematen du. Jokoa berrabiaraztean aplikatzen da eta memoria pixka bat gehiago erabiltzen du.',
-    enabled: 'Aktibatuta',
-    disabled: 'Desaktibatuta',
-    speedKeysHint:
-      'Kamera geldoa eta atzera egitea ere teklekin aktibatzen dira; esleitu itzazu Kontroletan.',
     advancedWarning:
       '⚠ Aukera aurreratuek EmulatorJS-ren menu osorako sarbidea ematen dute. Batzuek arkatz ukimena, T bidezko azterketa edo gordetzea hautsi ditzakete. Zure ardurapean aldatu.',
     advanced: 'Emuladorearen aukera aurreratuak',

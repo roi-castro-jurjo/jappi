@@ -53,10 +53,6 @@ export const app: Messages['app'] = {
     speedTitle: 'Speed',
     fastForward: 'Fast-forward',
     stopFastForward: 'Stop fast-forward',
-    fastForwardSpeed: (ratio: string) => `Fast-forward speed: ${ratio}`,
-    measuredSpeed: (speed: string) => `real ×${speed}`,
-    measuredSpeedHint:
-      'Speed the emulator actually reaches. If it is lower than the one you chose, your computer can’t go any faster.',
   },
   controls: {
     title: 'Controls',
@@ -72,14 +68,10 @@ export const app: Messages['app'] = {
       pressKey: 'Press a key…',
       unbound: 'Unassigned',
       reset: 'Reset keys',
-      hotkeysTitle: 'Emulator functions',
-      hotkeys: {
-        fastForward: 'Fast-forward',
-        rewind: 'Rewind',
-        slowMotion: 'Slow motion',
-      },
-      hotkeysHint: 'Speeds are set in Settings › Emulator. Rewind has to be turned on there first.',
-      hotkeysDisabled: 'Turn on speed control in Settings › Emulator to assign keys to them.',
+      hotkeysTitle: 'Fast-forward',
+      fastForward: 'Fast-forward key',
+      hotkeysHint: 'Fast-forward runs at ×2. To use it, turn it on in Settings › Emulator.',
+      hotkeysDisabled: 'Turn on fast-forward in Settings › Emulator to assign it a key.',
       reserved: (key: string) => `${key} is reserved for Analyze.`,
       unsupported: 'That key can\'t be used in the emulator.',
       buttons: {
