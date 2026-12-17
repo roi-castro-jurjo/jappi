@@ -10,7 +10,7 @@ import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { EmulatorSettings } from './EmulatorSettings'
-import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
+import { loadWanikaniToken, storeWanikaniToken, type FpsDisplay } from './localSettings'
 import {
   checkApiKey,
   fetchServerSettings,
@@ -51,9 +51,11 @@ interface SettingsDialogProps {
   emulator: DsEmulator | null
   focusApiKey?: boolean
   speedControls: boolean
+  fpsDisplay: FpsDisplay
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  onFpsDisplayChange: (display: FpsDisplay) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
@@ -63,9 +65,11 @@ export function SettingsDialog({
   emulator,
   focusApiKey = false,
   speedControls,
+  fpsDisplay,
   voiceAvailable,
   onCoreChange,
   onSpeedControlsChange,
+  onFpsDisplayChange,
   onResetProgress,
   onClose,
 }: SettingsDialogProps) {
@@ -107,8 +111,10 @@ export function SettingsDialog({
           core={core}
           emulator={emulator}
           speedControls={speedControls}
+          fpsDisplay={fpsDisplay}
           onCoreChange={onCoreChange}
           onSpeedControlsChange={onSpeedControlsChange}
+          onFpsDisplayChange={onFpsDisplayChange}
           onOpenAdvanced={(running) => {
             dialog.current?.close()
             setSettingsCloseLabel(running, t.app.dialog.close)

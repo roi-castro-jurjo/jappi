@@ -54,6 +54,11 @@ export const app: Messages['app'] = {
     fastForward: 'Fast-forward',
     stopFastForward: 'Stop fast-forward',
   },
+  fullscreen: {
+    hints: 'Full screen shortcuts',
+    exit: 'Exit',
+    closeAnalysis: 'Close and keep playing',
+  },
   controls: {
     title: 'Controls',
     shortcuts: {
@@ -68,8 +73,9 @@ export const app: Messages['app'] = {
       pressKey: 'Press a key…',
       unbound: 'Unassigned',
       reset: 'Reset keys',
-      hotkeysTitle: 'Fast-forward',
+      hotkeysTitle: 'Hotkeys',
       fastForward: 'Fast-forward key',
+      pause: 'Pause / resume',
       hotkeysHint: 'Fast-forward runs at ×2. To use it, turn it on in Settings › Emulator.',
       hotkeysDisabled: 'Turn on fast-forward in Settings › Emulator to assign it a key.',
       reserved: (key: string) => `${key} is reserved for Analyze.`,

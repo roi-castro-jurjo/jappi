@@ -15,7 +15,7 @@ import {
   type FastForwardMode,
 } from '../emulator/ds'
 import { useI18n } from '../i18n/useI18n'
-import { loadFastForwardMode, storeFastForwardMode } from './localSettings'
+import { loadFastForwardMode, storeFastForwardMode, type FpsDisplay } from './localSettings'
 
 interface EmulatorSettingsProps {
   core: DsCore
@@ -23,6 +23,8 @@ interface EmulatorSettingsProps {
   speedControls: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  fpsDisplay: FpsDisplay
+  onFpsDisplayChange: (display: FpsDisplay) => void
   onOpenAdvanced: (emulator: DsEmulator) => void
 }
 
@@ -32,6 +34,8 @@ export function EmulatorSettings({
   speedControls,
   onCoreChange,
   onSpeedControlsChange,
+  fpsDisplay,
+  onFpsDisplayChange,
   onOpenAdvanced,
 }: EmulatorSettingsProps) {
   const { t } = useI18n()
@@ -52,6 +56,26 @@ export function EmulatorSettings({
         <small className="muted">{labels.coreHint}</small>
       </label>
       {emulator ? <ShaderOption emulator={emulator} /> : <p className="muted">{labels.needsGame}</p>}
+      <fieldset className="settings-field">
+        <legend>{labels.fpsTitle}</legend>
+        <label className="settings-check">
+          <input
+            type="checkbox"
+            checked={fpsDisplay.show}
+            onChange={(e) => onFpsDisplayChange({ ...fpsDisplay, show: e.target.checked })}
+          />
+          {labels.showFps}
+        </label>
+        <label className={fpsDisplay.show ? 'settings-check nested' : 'settings-check nested disabled'}>
+          <input
+            type="checkbox"
+            checked={fpsDisplay.hideInFullscreen}
+            disabled={!fpsDisplay.show}
+            onChange={(e) => onFpsDisplayChange({ ...fpsDisplay, hideInFullscreen: e.target.checked })}
+          />
+          {labels.hideFpsInFullscreen}
+        </label>
+      </fieldset>
       <fieldset className="settings-field speed-settings">
         <legend>{labels.speedTitle}</legend>
         <label className="settings-check">
@@ -117,7 +141,7 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
       <div className="settings-field">
         <span>{labels.fastForwardKey}</span>
         <div className="speed-key">
-          <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
+          <KeyChip capture={capture} target={FAST_FORWARD_HOTKEY} />
           <select value={mode} onChange={(e) => changeMode(e.target.value as FastForwardMode)}>
             <option value="hold">{labels.fastForwardHold}</option>
             <option value="toggle">{labels.fastForwardToggle}</option>

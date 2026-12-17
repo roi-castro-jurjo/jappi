@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import { setFastForward, type DsEmulator } from './ds'
+import { useFastForward } from './useFastForward'
 import './EmulatorToolbar.css'
 
 interface SpeedToolbarProps {
@@ -10,14 +10,12 @@ interface SpeedToolbarProps {
 export function SpeedToolbar({ emulator }: SpeedToolbarProps) {
   const { t } = useI18n()
   const labels = t.app.emulatorToolbar
-  const [, setRevision] = useState(0)
-  const fastForward = emulator?.isFastForward ?? false
+  const fastForward = useFastForward()
   const label = fastForward ? labels.stopFastForward : labels.fastForward
 
   function toggleFastForward() {
     if (!emulator) return
     setFastForward(emulator, !fastForward)
-    setRevision((revision) => revision + 1)
   }
 
   return (

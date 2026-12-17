@@ -66,6 +66,9 @@ export const settings: Messages['settings'] = {
     noShader: 'Bat ere ez',
     shaderHint:
       'Pantailen itxura aldatzen du, adibidez monitore zahar bat (CRT) imitatuz edo pixelak leunduz.',
+    fpsTitle: 'FPS kontagailua',
+    showFps: 'Erakutsi FPSak',
+    hideFpsInFullscreen: 'Ezkutatu FPSak pantaila osoan',
     speedTitle: 'Aurrera azkar',
     speedControls: 'Baimendu aurrera azkar (×2)',
     speedDiscouraged:

@@ -66,6 +66,26 @@ export function storeSpeedControls(enabled: boolean) {
   writeSetting(SPEED_CONTROLS_KEY, String(enabled))
 }
 
+const SHOW_FPS_KEY = 'jappi.showFps'
+const HIDE_FPS_IN_FULLSCREEN_KEY = 'jappi.hideFpsInFullscreen'
+
+export interface FpsDisplay {
+  show: boolean
+  hideInFullscreen: boolean
+}
+
+export function loadFpsDisplay(): FpsDisplay {
+  return {
+    show: readSetting(SHOW_FPS_KEY) !== 'false',
+    hideInFullscreen: readSetting(HIDE_FPS_IN_FULLSCREEN_KEY) === 'true',
+  }
+}
+
+export function storeFpsDisplay({ show, hideInFullscreen }: FpsDisplay) {
+  writeSetting(SHOW_FPS_KEY, String(show))
+  writeSetting(HIDE_FPS_IN_FULLSCREEN_KEY, String(hideInFullscreen))
+}
+
 export function loadFastForwardMode(): FastForwardMode {
   return readSetting(FAST_FORWARD_MODE_KEY) === 'toggle' ? 'toggle' : 'hold'
 }
@@ -130,4 +150,27 @@ export function loadRomPlayedAt(): Record<string, number> {
 export function recordRomPlayed(name: string) {
   writeSetting(LAST_ROM_KEY, name)
   writeSetting(PLAYED_AT_KEY, JSON.stringify({ ...loadRomPlayedAt(), [name]: Date.now() }))
+}
+
+function hotkeySetting(hotkey: string) {
+  return `jappi.${hotkey}Key`
+}
+
+export function loadHotkey(hotkey: string): number | null {
+  const stored = readSetting(hotkeySetting(hotkey))
+  if (stored === null) return null
+  const keyCode = Number(stored)
+  return Number.isInteger(keyCode) && keyCode >= 0 ? keyCode : null
+}
+
+export function storeHotkey(hotkey: string, keyCode: number) {
+  writeSetting(hotkeySetting(hotkey), String(keyCode))
+}
+
+export function forgetHotkey(hotkey: string) {
+  try {
+    localStorage.removeItem(hotkeySetting(hotkey))
+  } catch {
+    return
+  }
 }

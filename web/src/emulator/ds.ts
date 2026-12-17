@@ -119,7 +119,6 @@ export interface DsEmulator {
   setVolume(volume: number): void
   closeSettingsMenu(): void
   handleSettingsResize(): void
-  toggleFullscreen(fullscreen: boolean): void
   getElementSize(element: Element): { width: number; height: number }
   getSettingValue(option: string): string | null
   changeSettingOption(option: string, value: string): void
@@ -143,8 +142,30 @@ declare global {
     EJS_defaultOptions?: Record<string, string>
     EJS_Buttons?: Record<string, boolean>
     EJS_onGameStart?: () => void
+    EJS_ready?: () => void
     EJS_emulator?: DsEmulator
+    EJS_GameManager?: { prototype: { getRetroArchCfg(): string } }
   }
+}
+
+const RETROARCH_OVERRIDES = 'notification_show_fast_forward = "false"\n'
+
+let fastForwardActive = false
+const fastForwardListeners = new Set<() => void>()
+
+function reportFastForward(active: boolean) {
+  if (active === fastForwardActive) return
+  fastForwardActive = active
+  for (const listener of fastForwardListeners) listener()
+}
+
+export function isFastForwardActive(): boolean {
+  return fastForwardActive
+}
+
+export function onFastForwardChange(listener: () => void): () => void {
+  fastForwardListeners.add(listener)
+  return () => fastForwardListeners.delete(listener)
 }
 
 const EMULATORJS_PATH = '/emulatorjs/'
@@ -208,6 +229,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, sound
       'save-save-interval': SAVE_INTERVAL_SECONDS,
       [touchOption]: touchValue,
     }
+    window.EJS_ready = hideRetroArchFastForwardNotice
     window.EJS_onGameStart = () => {
       const emulator = window.EJS_emulator!
       useAbsoluteTouchWithFreeCursor(emulator, core)
@@ -224,6 +246,15 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, sound
     loader.onerror = () => reject(new AppError('emulator-missing'))
     document.body.appendChild(loader)
   })
+}
+
+function hideRetroArchFastForwardNotice() {
+  const prototype = window.EJS_GameManager?.prototype
+  if (!prototype) return
+  const retroArchConfig = prototype.getRetroArchCfg
+  prototype.getRetroArchCfg = function () {
+    return retroArchConfig.call(this) + RETROARCH_OVERRIDES
+  }
 }
 
 function startWithSound(sound: EmulatorSound) {
@@ -253,8 +284,13 @@ function routeFastForwardKey(emulator: DsEmulator) {
   const gameManager = emulator.gameManager
   const simulateInput = gameManager.simulateInput.bind(gameManager)
   gameManager.simulateInput = (player, index, value) => {
-    if (index !== FAST_FORWARD_HOTKEY || fastForwardMode === 'hold') {
+    if (index !== FAST_FORWARD_HOTKEY) {
       simulateInput(player, index, value)
+      return
+    }
+    if (fastForwardMode === 'hold') {
+      simulateInput(player, index, value)
+      reportFastForward(emulator.isFastForward ? !value : Boolean(value))
       return
     }
     if (value) setFastForward(emulator, !emulator.isFastForward)
@@ -335,6 +371,22 @@ export function bindKey(emulator: DsEmulator, buttonId: number, keyCode: number)
   applyBindings(emulator)
 }
 
+function jappiBindings(emulator: DsEmulator) {
+  const bindings = emulator.controls[KEYBOARD_PLAYER] ?? {}
+  return [...DS_BUTTONS.map((button) => button.id), FAST_FORWARD_HOTKEY].map((id) => bindings[id])
+}
+
+export function isKeyBound(emulator: DsEmulator, keyCode: number): boolean {
+  return jappiBindings(emulator).some((binding) => binding && Number(binding.value) === keyCode)
+}
+
+export function releaseKey(emulator: DsEmulator, keyCode: number) {
+  for (const binding of jappiBindings(emulator)) {
+    if (binding && Number(binding.value) === keyCode) binding.value = UNBOUND_KEY
+  }
+  applyBindings(emulator)
+}
+
 export function resetKeyBindings(emulator: DsEmulator) {
   const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
   const defaults = emulator.defaultControllers[KEYBOARD_PLAYER] ?? {}
@@ -353,6 +405,7 @@ function applyBindings(emulator: DsEmulator) {
 export function setFastForward(emulator: DsEmulator, active: boolean) {
   emulator.isFastForward = active
   emulator.gameManager.toggleFastForward(active ? 1 : 0)
+  reportFastForward(active)
 }
 
 export function disableSpeedControls(emulator: DsEmulator) {
@@ -382,9 +435,8 @@ export function shaderName(shader: string): string {
   return SHADER_NAMES[shader] ?? shader
 }
 
-export function enterEmulatorFullscreen(emulator: DsEmulator) {
+export function closeEmulatorSettings(emulator: DsEmulator) {
   emulator.closeSettingsMenu()
-  emulator.toggleFullscreen(true)
 }
 
 function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {

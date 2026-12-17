@@ -9,6 +9,7 @@ import {
 import { ANALYZE_KEY } from '../emulator/keyboard'
 import { useI18n } from '../i18n/useI18n'
 import { ModalDialog } from '../ui/ModalDialog'
+import { resetHotkeys } from './jappiHotkeys'
 import { KeyChip } from './KeyChip'
 import { useKeyCapture } from './useKeyCapture'
 import './ControlsDialog.css'
@@ -74,6 +75,7 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
 
   function reset() {
     resetKeyBindings(emulator)
+    resetHotkeys()
     if (!speedControls) disableSpeedControls(emulator)
     capture.refresh()
   }
@@ -85,24 +87,32 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
         {DS_BUTTONS.map(({ button, id }) => (
           <div key={id} className="key-binding">
             <span className={`ds-button ds-button-${button}`}>{keyboard.buttons[button]}</span>
-            <KeyChip capture={capture} buttonId={id} />
+            <KeyChip capture={capture} target={id} />
           </div>
         ))}
       </div>
       <h4 className="key-bindings-title">{keyboard.hotkeysTitle}</h4>
-      {speedControls ? (
-        <>
-          <div className="key-bindings">
-            <div className="key-binding">
-              <span className="hotkey-name">{keyboard.fastForward}</span>
-              <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
-            </div>
+      <div className="key-bindings">
+        <div className="key-binding">
+          <span className="hotkey-name">{t.app.emulatorToolbar.fullscreen}</span>
+          <KeyChip capture={capture} target="fullscreen" />
+        </div>
+        <div className="key-binding">
+          <span className="hotkey-name">{keyboard.pause}</span>
+          <KeyChip capture={capture} target="pause" />
+        </div>
+        <div className="key-binding">
+          <span className="hotkey-name">{t.app.menu.saveStates}</span>
+          <KeyChip capture={capture} target="saveStates" />
+        </div>
+        {speedControls && (
+          <div className="key-binding">
+            <span className="hotkey-name">{keyboard.fastForward}</span>
+            <KeyChip capture={capture} target={FAST_FORWARD_HOTKEY} />
           </div>
-          <small className="muted">{keyboard.hotkeysHint}</small>
-        </>
-      ) : (
-        <small className="muted">{keyboard.hotkeysDisabled}</small>
-      )}
+        )}
+      </div>
+      <small className="muted">{speedControls ? keyboard.hotkeysHint : keyboard.hotkeysDisabled}</small>
       {capture.warning && <p className="error">{capture.warning}</p>}
       <button className="button" onClick={reset}>
         {keyboard.reset}

@@ -17,6 +17,9 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 1.6rem;
   color: var(--accent);
@@ -24,11 +27,30 @@
   white-space: nowrap;
 }
 
-.brand span {
-  margin-left: 6px;
-  font-size: 0.85rem;
-  color: var(--muted);
+.brand-logo {
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.brand-kana {
+  background: linear-gradient(
+    #fff 0 12%,
+    #e0f0e1 12% 24%,
+    #c1e1c3 24% 41%,
+    #a2d2a5 41% 59%,
+    #84c387 59% 77%,
+    #64b468 77% 88%,
+    #45a64a 88% 100%
+  );
+  background-clip: text;
+  color: transparent;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.12em;
+  padding: 0.2em 0.15em 0.15em 0;
   text-shadow: none;
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
 }
 
 .now-playing {
@@ -203,6 +225,16 @@
 
 .battle-button kbd {
   font-size: 0.75rem;
+}
+
+.battle-row .battle-button {
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.battle-row .battle-button kbd {
+  font-size: 0.65rem;
 }
 
 .secondary-menu {

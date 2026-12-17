@@ -54,6 +54,11 @@ export const app: Messages['app'] = {
     fastForward: 'Avance rápido',
     stopFastForward: 'Parar o avance rápido',
   },
+  fullscreen: {
+    hints: 'Atallos de pantalla completa',
+    exit: 'Saír',
+    closeAnalysis: 'Pechar e seguir xogando',
+  },
   controls: {
     title: 'Controis',
     shortcuts: {
@@ -68,8 +73,9 @@ export const app: Messages['app'] = {
       pressKey: 'Preme unha tecla…',
       unbound: 'Sen asignar',
       reset: 'Restablecer teclas',
-      hotkeysTitle: 'Avance rápido',
+      hotkeysTitle: 'Teclas rápidas',
       fastForward: 'Tecla de avance rápido',
+      pause: 'Pausar / seguir',
       hotkeysHint: 'O avance rápido vai a ×2. Para usalo, actívao en Axustes › Emulador.',
       hotkeysDisabled: 'Activa o avance rápido en Axustes › Emulador para asignarlle unha tecla.',
       reserved: (key: string) => `A ${key} está reservada para Analizar.`,
