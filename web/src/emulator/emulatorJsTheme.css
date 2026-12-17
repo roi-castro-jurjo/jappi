@@ -94,3 +94,81 @@
   background: var(--surface) !important;
   box-shadow: var(--box-shadow);
 }
+
+.emulator .ejs_settings_parent.jappi-settings-menu {
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--box-shadow);
+  color: var(--text);
+  font-family: var(--font-display);
+  backdrop-filter: none;
+}
+
+.emulator .jappi-settings-menu::before,
+.emulator .jappi-settings-menu::after {
+  display: none;
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar,
+.emulator .jappi-settings-menu .ejs_back_button,
+.emulator .jappi-settings-menu .ejs_menu_text_a {
+  margin-bottom: 2px;
+  padding-block: 6px;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar::after {
+  border-left-color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar_selected {
+  color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar:hover,
+.emulator .jappi-settings-menu .ejs_back_button:hover,
+.emulator .jappi-settings-menu .ejs_option_row:hover {
+  background: var(--select-soft);
+  color: var(--select-text);
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar:hover .ejs_settings_main_bar_selected {
+  color: var(--select-text);
+}
+
+.emulator .jappi-settings-menu .ejs_back_button {
+  font-weight: 400;
+}
+
+.emulator .jappi-settings-menu .ejs_back_button::before {
+  background: var(--border);
+  box-shadow: none;
+}
+
+.emulator .jappi-settings-menu .ejs_back_button::after {
+  border-right-color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row::before {
+  border: 2px solid var(--frame);
+  background: var(--surface);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row::after {
+  left: 13px;
+  background: var(--accent-text);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row_selected::before {
+  border-color: var(--accent-shadow);
+  background: var(--accent);
+}
+
+.emulator .jappi-settings-menu .ejs_setting_menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+}
