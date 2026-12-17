@@ -1,0 +1,24 @@
+.voice-notice {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 360px;
+  padding: 12px 14px;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--box-shadow);
+  font-size: 0.9rem;
+}
+
+.voice-notice p {
+  margin: 0;
+}
+
+.voice-notice code {
+  font-size: 0.8rem;
+}

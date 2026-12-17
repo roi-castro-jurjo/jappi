@@ -1,0 +1,36 @@
+.stats-dialog {
+  width: min(1100px, 94vw);
+  height: 90vh;
+  background:
+    radial-gradient(color-mix(in oklab, var(--frame-inner) 30%, transparent) 2px, transparent 2.5px) 0 0 / 18px 18px,
+    var(--surface-sunken);
+}
+
+.stats-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px;
+}
+
+.controls-dialog {
+  width: min(460px, 94vw);
+}
+
+.controls-list {
+  margin: 0 0 18px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 14px;
+  align-items: baseline;
+}
+
+.controls-list dt {
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.controls-list dd {
+  margin: 0;
+  color: var(--muted);
+}

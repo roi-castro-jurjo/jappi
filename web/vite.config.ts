@@ -1,18 +1,15 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// mGBA-wasm uses pthreads (SharedArrayBuffer), which requires cross-origin isolation.
-const crossOriginIsolation = {
+const crossOriginIsolationHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
+const apiProxy = { '/api': 'http://127.0.0.1:8787' }
+
 export default defineConfig({
   plugins: [react()],
-  server: { headers: crossOriginIsolation },
-  preview: { headers: crossOriginIsolation },
-  // The core locates mgba.wasm and its pthread worker via import.meta.url,
-  // so it must not be pre-bundled.
-  optimizeDeps: { exclude: ['@thenick775/mgba-wasm'] },
-  worker: { format: 'es' },
+  server: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
+  preview: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
 })

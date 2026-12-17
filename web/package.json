@@ -4,18 +4,21 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "sync-emulatorjs": "node scripts/sync-emulatorjs.mjs",
+    "generate-jlpt-levels": "node scripts/generate-jlpt-levels.mjs",
+    "predev": "npm run sync-emulatorjs",
     "dev": "vite",
+    "prebuild": "npm run sync-emulatorjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@thenick775/mgba-wasm": "^2.6.0",
+    "@fontsource/dotgothic16": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/emscripten": "^1.41.6",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

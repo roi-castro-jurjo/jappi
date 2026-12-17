@@ -1,0 +1,22 @@
+{
+  "name": "jappi",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server",
+    "desktop"
+  ],
+  "scripts": {
+    "dev": "concurrently --names web,server --prefix-colors cyan,magenta \"npm:dev -w web\" \"npm:dev -w server\"",
+    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w desktop && npm run build -w web",
+    "lint": "npm run lint -w web",
+    "desktop": "npm run build -w web && npm run start -w desktop",
+    "dist:win": "npm run build -w web && npm run dist:win -w desktop",
+    "dist:mac": "npm run build -w web && npm run dist:mac -w desktop",
+    "dist:linux": "npm run build -w web && npm run dist:linux -w desktop"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

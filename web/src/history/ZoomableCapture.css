@@ -1,0 +1,33 @@
+.capture-thumbnail {
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.capture-thumbnail img {
+  width: 128px;
+  height: 192px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+}
+
+.capture-zoom {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.capture-zoom::backdrop {
+  background: rgb(0 0 0 / 0.8);
+}
+
+.capture-zoom img {
+  display: block;
+  height: 90vh;
+  aspect-ratio: 2 / 3;
+  image-rendering: pixelated;
+}

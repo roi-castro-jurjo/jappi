@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
+import { cardFromWord, wordCardId } from '../study/cards'
+import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
+import type { FuriganaSegment, Line, Word } from './types'
+
+function segmentsMatchText(segments: FuriganaSegment[], text: string): boolean {
+  return segments.map((segment) => segment.text).join('') === text
+}
+
+function spokenText(line: Line): string {
+  if (!segmentsMatchText(line.furigana, line.text)) return line.text
+  return line.furigana.map((segment) => segment.reading ?? segment.text).join('')
+}
+
+function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: boolean }) {
+  if (!segmentsMatchText(line.furigana, line.text)) return <>{line.text}</>
+  return (
+    <>
+      {line.furigana.map((segment, index) =>
+        segment.reading ? (
+          <ruby key={index}>
+            {segment.text}
+            <rt className={showReadings ? undefined : 'hidden-reading'}>{segment.reading}</rt>
+          </ruby>
+        ) : (
+          segment.text
+        ),
+      )}
+    </>
+  )
+}
+
+function WordItem({ word, line, study }: { word: Word; line: Line; study: StudyActions }) {
+  const showDictionaryForm = word.dictionaryForm !== word.surface
+  return (
+    <li>
+      <SpeakButton text={word.reading} canSpeak={study.canSpeak} />
+      <SaveCardButton
+        saved={study.savedIds.has(wordCardId(word))}
+        onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
+      />
+      <span className="word-surface" lang="ja">
+        {word.surface}
+      </span>
+      {word.kanji && (
+        <span className="word-kanji" lang="ja">
+          {word.kanji}
+        </span>
+      )}
+      <span className="word-reading" lang="ja">
+        {word.reading}
+      </span>
+      <span className="word-romaji">{word.romaji}</span>
+      <span className="word-meaning">{word.meaning}</span>
+      <span className="word-pos">
+        {word.partOfSpeech}
+        {showDictionaryForm && (
+          <>
+            {' · '}
+            <span lang="ja">{word.dictionaryForm}</span>
+          </>
+        )}
+      </span>
+      {word.note && <span className="word-note">{word.note}</span>}
+    </li>
+  )
+}
+
+function LineAnswers({ line, study }: { line: Line; study: StudyActions }) {
+  return (
+    <>
+      <p className="translation">{line.translation}</p>
+      <ul className="words">
+        {line.words.map((word, index) => (
+          <WordItem key={index} word={word} line={line} study={study} />
+        ))}
+      </ul>
+      {line.grammar.length > 0 && (
+        <ul className="grammar">
+          {line.grammar.map((point) => (
+            <li key={point.pattern}>
+              <strong lang="ja">{point.pattern}</strong> {point.explanation}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+interface LineCardProps {
+  line: Line
+  practiceMode: boolean
+  study: StudyActions
+}
+
+export function LineCard({ line, practiceMode, study }: LineCardProps) {
+  const { t } = useI18n()
+  const [revealed, setRevealed] = useState(false)
+  const showAnswers = !practiceMode || revealed
+  return (
+    <article className="line">
+      <div className="line-heading">
+        <p className="japanese" lang="ja">
+          <TextWithFurigana line={line} showReadings={showAnswers} />
+        </p>
+        <SpeakButton text={spokenText(line)} canSpeak={study.canSpeak} />
+      </div>
+      {showAnswers ? (
+        <LineAnswers line={line} study={study} />
+      ) : (
+        <button className="reveal" onClick={() => setRevealed(true)}>
+          {t.analysis.line.reveal}
+        </button>
+      )}
+    </article>
+  )
+}

@@ -1,0 +1,88 @@
+.tutorial-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.tutorial-blocker {
+  position: absolute;
+  inset: 0;
+}
+
+.tutorial-blocker.dimmed {
+  background: color-mix(in oklab, black 60%, transparent);
+}
+
+.tutorial-spotlight {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px var(--select),
+    0 0 0 9999px color-mix(in oklab, black 60%, transparent);
+  pointer-events: none;
+  transition:
+    top 0.25s ease,
+    left 0.25s ease,
+    width 0.25s ease,
+    height 0.25s ease;
+}
+
+.tutorial-bubble {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  transition:
+    top 0.25s ease,
+    left 0.25s ease;
+}
+
+.tutorial-bubble h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.tutorial-bubble p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tutorial-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tutorial-corner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+}
+
+.tutorial-progress {
+  font-family: var(--font-display);
+  color: var(--muted);
+}
+
+.tutorial-welcome {
+  width: min(520px, 94vw);
+}
+
+.tutorial-welcome p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-spotlight,
+  .tutorial-bubble {
+    transition: none;
+  }
+}

@@ -1,95 +1,438 @@
 .app {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  --gap: 14px;
+  --topbar-height: 60px;
+  --bezel: 12px;
+  height: 100%;
+  padding: var(--gap);
+  display: grid;
+  grid-template-rows: var(--topbar-height) minmax(0, 1fr);
+  gap: var(--gap);
 }
 
-header {
+.topbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
+  padding: 8px 12px 8px 18px;
 }
 
-header h1 {
+.brand {
   margin: 0;
   font-size: 1.6rem;
+  color: var(--accent);
+  text-shadow: 2px 2px 0 var(--frame-inner);
+  white-space: nowrap;
+}
+
+.brand span {
+  margin-left: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-shadow: none;
+}
+
+.now-playing {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-left: 16px;
+  border-left: 2px dashed var(--border);
+  line-height: 1.3;
+}
+
+.now-playing strong,
+.now-playing .status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now-playing strong {
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 .status {
   color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.lcd {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 74px;
+  justify-content: flex-end;
+  padding: 3px 10px;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: #a8c890;
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.15);
+  color: #20381c;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lcd small {
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.lcd.slow {
+  background: #e3b08a;
+  color: #4a1c10;
+}
+
+.mode-toggle {
+  width: 40px;
+  height: 36px;
+  padding: 0;
+}
+
+.workspace {
+  --console-height: calc(100dvh - 3 * var(--gap) - var(--topbar-height));
+  --console-width: calc((var(--console-height) - 2 * var(--bezel)) * var(--ds-ratio) + 2 * var(--bezel));
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, var(--console-width)) minmax(380px, 1fr);
+  gap: var(--gap);
+}
+
+.side-column {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.game-menu {
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background:
+    radial-gradient(color-mix(in oklab, var(--frame-inner) 35%, transparent) 1.5px, transparent 2px) 0 0 / 10px
+      10px,
+    var(--surface);
+}
+
+.battle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.battle-button {
+  --tone: var(--accent);
+  --tone-dark: color-mix(in oklab, var(--tone) 50%, black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 2px solid var(--tone-dark);
+  border-radius: 14px;
+  background: linear-gradient(
+    color-mix(in oklab, var(--tone) 60%, white) 0 46%,
+    var(--tone) 54% 100%
+  );
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    inset 0 -3px 0 color-mix(in oklab, var(--tone) 78%, black),
+    0 4px 0 var(--tone-dark);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-shadow:
+    -1px -1px 0 var(--tone-dark),
+    1px -1px 0 var(--tone-dark),
+    -1px 1px 0 var(--tone-dark),
+    1px 1px 0 var(--tone-dark),
+    0 2px 0 var(--tone-dark);
+  cursor: pointer;
+  transition:
+    transform 60ms,
+    box-shadow 60ms,
+    filter 120ms;
+}
+
+.battle-button.big {
+  min-height: 84px;
+  border-radius: 22px;
+  font-size: 1.4rem;
+}
+
+.battle-button:hover:not(:disabled) {
+  filter: brightness(1.08) saturate(1.1);
+}
+
+.battle-button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    inset 0 -3px 0 color-mix(in oklab, var(--tone) 78%, black),
+    0 0 0 var(--tone-dark);
+}
+
+.battle-button:disabled {
+  filter: grayscale(0.85) opacity(0.55);
+  cursor: default;
+}
+
+.battle-button kbd {
+  font-size: 0.75rem;
+}
+
+.secondary-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.secondary-menu button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 8px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
   font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.secondary-menu button span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tone, var(--muted)) 18%, transparent);
+  color: var(--tone, inherit);
+  font-size: 0.8rem;
+}
+
+.secondary-menu button:hover:not(:disabled) {
+  border-color: var(--select);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.secondary-menu button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stage {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.ds-console {
+  position: relative;
+  width: min(100cqw, calc((100cqh - 2 * var(--bezel)) * var(--ds-ratio) + 2 * var(--bezel)));
+  padding: var(--bezel);
+  border: 2px solid color-mix(in oklab, var(--screen-bezel) 45%, black);
+  border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--screen-bezel) 85%, white), var(--screen-bezel-shade));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    inset 0 -3px 0 rgb(0 0 0 / 0.2),
+    0 6px 0 color-mix(in oklab, var(--screen-bezel) 40%, black),
+    0 14px 30px rgb(0 0 0 / 0.2);
 }
 
 .emulator {
   position: relative;
-  align-self: center;
-  line-height: 0;
-}
-
-.emulator canvas {
-  max-width: 100%;
-  height: auto;
+  width: 100%;
+  aspect-ratio: var(--ds-ratio);
+  overflow: hidden;
+  border: 2px solid rgb(0 0 0 / 0.55);
+  border-radius: 8px;
   background: #000;
-  border-radius: 6px;
-  image-rendering: pixelated;
 }
 
-.placeholder {
+.emulator > div:first-child {
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   color: #aaa;
-  line-height: normal;
+  font-family: var(--font-display);
   pointer-events: none;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-
-.toolbar button,
-.toolbar select,
-.button {
-  font: inherit;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+.overlay.library-overlay {
+  display: block;
+  padding: 18px;
+  overflow-y: auto;
   background: var(--surface);
   color: var(--text);
+  font-family: var(--font-body);
+  pointer-events: auto;
+}
+
+.paused-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 14px;
+  font-family: var(--font-display);
+  pointer-events: none;
+}
+
+.analysis-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-tabs {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin: 6px 6px 0;
+  padding: 10px 10px 8px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid var(--frame);
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in oklab, var(--frame-inner) 25%, transparent) 8px 16px),
+    var(--surface-sunken);
+}
+
+.panel-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: linear-gradient(var(--button-top) 0 50%, var(--button-bottom) 50% 100%);
+  box-shadow: 0 3px 0 var(--button-shadow);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
-.toolbar button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.panel-tabs button:hover:not(.active) {
+  color: var(--text);
+  border-color: var(--select);
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  color: var(--muted);
-  font-size: 0.85rem;
+.panel-tabs button.active {
+  border-color: var(--accent-shadow);
+  background: linear-gradient(color-mix(in oklab, var(--accent) 68%, white) 0 50%, var(--accent) 50% 100%);
+  box-shadow: 0 3px 0 var(--accent-shadow);
+  color: var(--accent-text);
+  text-shadow: var(--outline-text);
 }
 
-kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+.tab-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
   background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  text-shadow: none;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 6px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.panel-footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 6px 6px;
+  padding: 4px 6px;
+  border-top: 2px dashed var(--border);
+}
+
+.panel-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.panel-footer button:hover,
+.panel-footer button.active {
+  border-color: var(--select);
   color: var(--text);
 }
 
-.capture img {
-  width: 480px;
-  max-width: 100%;
-  image-rendering: pixelated;
+@media (max-width: 1100px) {
+  .app {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .side-column {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .game-menu {
+    width: auto;
+    flex-direction: row;
+  }
+
+  .battle-button.big {
+    min-height: 46px;
+    font-size: 1.05rem;
+  }
+
+  .secondary-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .stage {
+    height: 85vh;
+  }
+
+  .analysis-panel {
+    max-height: 85vh;
+  }
 }

@@ -1,12 +1,12 @@
 node_modules
 dist
 
-# Secrets (API key for the analysis backend)
 .env
 .env.*
 !.env.example
 
-# Never commit ROMs, saves or save states
+roms/
+*.nds
 *.gba
 *.gb
 *.gbc
@@ -15,3 +15,8 @@ dist
 *.srm
 
 .DS_Store
+
+server/captures
+web/public/emulatorjs
+desktop/dist
+desktop/release

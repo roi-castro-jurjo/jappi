@@ -1,0 +1,287 @@
+.analysis-panel p {
+  margin: 0;
+}
+
+.analysis-panel .muted,
+.analysis-panel footer {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.analysis-panel .error {
+  color: var(--danger);
+}
+
+.context {
+  font-style: italic;
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--frame-inner);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.japanese {
+  font-size: 1.35rem;
+  line-height: 2.2;
+}
+
+.translation {
+  padding-left: 10px;
+  border-left: 4px solid var(--select);
+  font-weight: 700;
+}
+
+.words,
+.grammar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.word-surface {
+  font-size: 1.05rem;
+}
+
+.word-kanji {
+  color: var(--accent);
+}
+
+.word-romaji,
+.word-pos {
+  color: var(--muted);
+}
+
+.word-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.grammar li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  border-left: 4px solid var(--accent);
+}
+
+.practice-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.japanese rt {
+  font-size: 0.55em;
+  color: var(--muted);
+}
+
+.japanese rt.hidden-reading {
+  visibility: hidden;
+}
+
+.reveal {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px dashed var(--frame-inner);
+  background: transparent;
+  font-family: var(--font-display);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.word-reading {
+  color: var(--muted);
+}
+
+.kanji-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.kanji-section h2 {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 14px;
+  border: 2px solid var(--accent-shadow);
+  border-radius: 999px;
+  background: linear-gradient(color-mix(in oklab, var(--accent) 68%, white) 0 50%, var(--accent) 50% 100%);
+  color: var(--accent-text);
+  text-shadow: var(--outline-text);
+  font-size: 0.95rem;
+}
+
+.kanji-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.kanji-card {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border: 2px solid var(--frame-inner);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kanji-character {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--frame);
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.kanji-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.kanji-usages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 0.95rem;
+}
+
+.kanji-usage-reading {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.kanji-meaning {
+  font-weight: 700;
+}
+
+.kanji-label {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.line-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.line-heading .japanese {
+  flex: 1;
+}
+
+.icon-button {
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  border-color: var(--select);
+  background: var(--select-soft);
+}
+
+.icon-button:disabled {
+  color: var(--accent);
+  cursor: default;
+}
+
+.kanji-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanji-usages li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kanji-usages .icon-button {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  font-size: 0.7rem;
+}
+
+.kanji-card.known {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.jlpt-badge {
+  padding: 0 8px;
+  border: 2px solid var(--frame-inner);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+}
+
+.known-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.kanji-section h2 .muted {
+  color: inherit;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}

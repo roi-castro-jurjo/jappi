@@ -1,155 +1,578 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
+import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
+import { AppearanceDialog } from './appearance/AppearanceDialog'
+import { useAppearance } from './appearance/useAppearance'
+import { requestScreenAnalysis } from './analysis/api'
+import { readPixels, showsSameScreen } from './analysis/frameComparison'
+import type { AnalyzeResponse } from './analysis/types'
 import {
-  CONTROLS_HELP,
-  GBA_HEIGHT,
-  GBA_WIDTH,
-  captureFrame,
-  getEmulator,
-  romPath,
-  uploadRom,
-  type Emulator,
-} from './emulator/mgba'
+  DS_SCREEN_HEIGHT,
+  DS_SCREEN_WIDTH,
+  captureFrameAsPng,
+  measureFramesPerSecond,
+  startDsEmulator,
+  type DsCore,
+  type DsEmulator,
+} from './emulator/ds'
+import { isPlainKeyPress } from './emulator/keyboard'
+import { HistoryPanel } from './history/HistoryPanel'
+import { ConfirmDialog } from './library/ConfirmDialog'
+import { LibraryDialog } from './library/LibraryDialog'
+import { RomLibrary } from './library/RomLibrary'
+import { SaveStatesDialog } from './library/SaveStatesDialog'
+import { romTitle } from './library/romNames'
+import { useGameLibrary } from './library/useGameLibrary'
+import type { HistoryEntry } from './history/types'
+import { useHistory } from './history/useHistory'
+import { seenScreen } from './kanji/screens'
+import { StatsPanel } from './kanji/StatsPanel'
+import { useKanjiProgress } from './kanji/useKanjiProgress'
+import {
+  forgetWanikaniSyncedAt,
+  loadLastRom,
+  loadPracticeMode,
+  loadPreferredCore,
+  loadTutorialSeen,
+  storePracticeMode,
+  storePreferredCore,
+  storeTutorialSeen,
+} from './settings/localSettings'
+import { fetchServerSettings } from './settings/serverSettings'
+import type { ProgressReset } from './settings/DangerZone'
+import { SettingsDialog } from './settings/SettingsDialog'
+import { loadRom } from './storage/romLibrary'
+import { loadSaveSlots } from './storage/saveStates'
+import { ReviewPanel } from './study/ReviewPanel'
+import type { StudyActions } from './study/StudyButtons'
+import { useVoiceAvailability } from './study/useVoiceAvailability'
+import { errorText } from './i18n/errors'
+import { useI18n } from './i18n/useI18n'
+import { VoiceNotice } from './study/VoiceNotice'
+import { useDeck } from './study/useDeck'
+import { sampleAnalysis, sampleDeck, sampleStudyActions } from './tutorial/sample'
+import { TUTORIAL_STEPS, type TutorialStep } from './tutorial/steps'
+import { TutorialTour } from './tutorial/TutorialTour'
+import { TutorialWelcome } from './tutorial/TutorialWelcome'
+import { ModalDialog } from './ui/ModalDialog'
 import './App.css'
 
-const SCALE = 3
-const STATE_SLOT = 1
+const PLAYER_ID = 'ds-player'
+const ANALYSIS_UPSCALE = 3
+const ANALYZE_KEY = 't'
+const ROM_PARAM = 'rom'
+const SLOT_PARAM = 'slot'
+const SERVER_RETRY_MS = 2_000
+
+function romFromUrl(): string | null {
+  return new URLSearchParams(location.search).get(ROM_PARAM)
+}
+
+function slotFromUrl(): number | undefined {
+  const slot = Number(new URLSearchParams(location.search).get(SLOT_PARAM))
+  return slot > 0 ? slot : undefined
+}
+
+function urlForRom(name: string, slot?: number): string {
+  const params = new URLSearchParams({ [ROM_PARAM]: name })
+  if (slot) params.set(SLOT_PARAM, String(slot))
+  return `?${params}`
+}
+
+type SidePanelTab = 'analysis' | 'history' | 'review'
+
+type TutorialPhase = 'welcome' | 'tour' | null
+
+const WORKSPACE_STYLE = { '--ds-ratio': DS_SCREEN_WIDTH / (DS_SCREEN_HEIGHT * 2) } as CSSProperties
+
+function tone(variable: string): CSSProperties {
+  return { '--tone': `var(${variable})` } as CSSProperties
+}
+
+const SIDE_PANEL_TABS: Exclude<SidePanelTab, 'history'>[] = ['analysis', 'review']
+
+type PendingRestart = { kind: 'rom'; name: string; slot?: number } | { kind: 'core'; core: DsCore }
+
+interface SaveStatesSession {
+  thumbnail: Blob | null
+  wasRunning: boolean
+}
+
+function isDialogOpen(): boolean {
+  return document.querySelector('dialog[open]') !== null
+}
+
+interface AnalyzedScreen {
+  id: string
+  pixels: ImageData
+  response: AnalyzeResponse
+}
 
 export default function App() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [emu, setEmu] = useState<Emulator | null>(null)
-  const [error, setError] = useState<string | null>(() =>
-    crossOriginIsolated ? null : 'La página no está aislada (COOP/COEP); el emulador no puede arrancar.',
-  )
-  const [roms, setRoms] = useState<string[]>([])
+  const { t, language } = useI18n()
+  const [core, setCore] = useState<DsCore>(loadPreferredCore)
+  const [emulator, setEmulator] = useState<DsEmulator | null>(null)
   const [currentRom, setCurrentRom] = useState<string | null>(null)
+  const [starting, setStarting] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
-  const [capture, setCapture] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
+  const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
+  const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
+  const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)
+  const [controlsOpen, setControlsOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
+  const [libraryOpen, setLibraryOpen] = useState(false)
+  const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
+  const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
+  const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
+  const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
+  const library = useGameLibrary()
+  const appearance = useAppearance()
+  const deck = useDeck()
+  const analysisHistory = useHistory()
+  const kanjiProgress = useKanjiProgress()
+  const voice = useVoiceAvailability()
+  const canSpeak = voice === 'available'
+  const study: StudyActions = {
+    savedIds: deck.savedIds,
+    canSpeak,
+    saveCard: (card) => void deck.addCard(card),
+    knownKanji: kanjiProgress.knownKanji,
+    setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
+  }
+  const tourSample = tutorial === 'tour' && (tourStep === 'analysis' || tourStep === 'review') ? tourStep : null
+  const shownTab: SidePanelTab = tourSample ?? sidePanelTab
+  const shownAnalysis: AnalysisState =
+    tourSample === 'analysis'
+      ? { kind: 'done', id: 'tutorial-sample', response: sampleAnalysis(t.tutorial.sample), origin: null }
+      : analysis
+  const shownDeck = tourSample === 'review' ? sampleDeck(t.tutorial.sample) : deck
+  const shownStudy = tourSample ? sampleStudyActions(canSpeak) : study
+
+  const loadLibrary = useEffectEvent(() => library.load())
+
+  const startInitialRom = useEffectEvent((available: string[]) => {
+    const requested = romFromUrl()
+    const rom = requested ?? loadLastRom()
+    if (rom && available.includes(rom)) void start(rom, requested ? slotFromUrl() : undefined)
+    else if (requested) setStatus(t.app.status.romMissing(requested))
+  })
 
   useEffect(() => {
-    if (!crossOriginIsolated) return
-    getEmulator(canvasRef.current!)
-      .then((e) => {
-        setEmu(e)
-        setRoms(e.listRoms().filter((n: string) => n !== '.' && n !== '..'))
-      })
-      .catch((e: unknown) => setError(`No se pudo iniciar mGBA: ${String(e)}`))
+    void loadLibrary().then((folder) => startInitialRom(folder.roms.map((rom) => rom.name)))
   }, [])
 
-  function start(name: string) {
-    if (!emu) return
-    if (!emu.loadGame(romPath(emu, name))) {
-      setStatus(`No se pudo cargar ${name}`)
+  useEffect(() => {
+    let retry: ReturnType<typeof setTimeout> | undefined
+    function openSettingsWithoutApiKey() {
+      fetchServerSettings()
+        .then((settings) => {
+          if (!settings.apiKey) setSettingsOpen(true)
+        })
+        .catch(() => {
+          retry = setTimeout(openSettingsWithoutApiKey, SERVER_RETRY_MS)
+        })
+    }
+    openSettingsWithoutApiKey()
+    return () => clearTimeout(retry)
+  }, [])
+
+  useEffect(() => {
+    if (!emulator) return
+    return measureFramesPerSecond(emulator, setFps)
+  }, [emulator])
+
+  async function loadSlot(started: DsEmulator, name: string, slot: number) {
+    const saved = (await loadSaveSlots(name))[slot - 1]
+    if (!saved) return setStatus(t.app.status.emptySlot(slot, name))
+    loadState(started, saved.state, saved.name)
+  }
+
+  async function start(name: string, slot?: number) {
+    setStarting(true)
+    try {
+      const rom = await loadRom(name)
+      if (!rom) return setStatus(t.app.status.romNotFound(name))
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
+      setEmulator(started)
+      setCurrentRom(name)
+      library.markPlayed(name)
+      setStatus(t.app.status.playing(name))
+      history.replaceState(null, '', urlForRom(name))
+      if (slot) await loadSlot(started, name, slot)
+    } catch (e) {
+      setStatus(t.app.status.emulatorFailed(errorText(e)))
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  function selectRom(name: string, slot?: number) {
+    setLibraryOpen(false)
+    if (emulator && name === currentRom) {
+      if (slot) void loadSlot(emulator, name, slot)
       return
     }
-    setCurrentRom(name)
+    if (emulator) setPendingRestart({ kind: 'rom', name, slot })
+    else void start(name, slot)
+  }
+
+  async function resetProgress({ kanji, deck: cards, history }: ProgressReset) {
+    if (kanji) {
+      await kanjiProgress.reset()
+      forgetWanikaniSyncedAt()
+    }
+    if (cards) await deck.clear()
+    if (history) {
+      await analysisHistory.clear()
+      lastAnalyzedScreen.current = null
+      setAnalysis({ kind: 'idle' })
+    }
+  }
+
+  function changeCore(newCore: DsCore) {
+    if (newCore === core) return
+    if (emulator) {
+      setSettingsOpen(false)
+      setPendingRestart({ kind: 'core', core: newCore })
+    } else {
+      storePreferredCore(newCore)
+      setCore(newCore)
+    }
+  }
+
+  function restart(pending: PendingRestart) {
+    emulator?.gameManager.saveSaveFiles()
+    if (pending.kind === 'core') {
+      storePreferredCore(pending.core)
+      location.reload()
+    } else {
+      library.markPlayed(pending.name)
+      location.search = urlForRom(pending.name, pending.slot)
+    }
+  }
+
+  function pause() {
+    emulator?.pause()
+    setPaused(true)
+  }
+
+  function resume() {
+    emulator?.play()
     setPaused(false)
-    setStatus(`Jugando: ${name}`)
   }
 
-  async function onRomSelected(file: File | undefined) {
-    if (!emu || !file) return
-    await uploadRom(emu, file)
-    await emu.FSSync()
-    setRoms(emu.listRoms().filter((n: string) => n !== '.' && n !== '..'))
-    start(file.name)
+  function changePracticeMode(enabled: boolean) {
+    storePracticeMode(enabled)
+    setPracticeMode(enabled)
   }
 
-  function togglePause() {
-    if (!emu || !currentRom) return
-    if (paused) emu.resumeGame()
-    else emu.pauseGame()
-    setPaused(!paused)
+  function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
+    setAnalysis({ kind: 'done', id, response, origin: null })
   }
 
-  async function saveState() {
-    if (!emu?.saveState(STATE_SLOT)) return setStatus('No se pudo guardar el estado')
-    await emu.FSSync()
-    setStatus('Estado guardado')
+  function openHistoryEntry(entry: HistoryEntry) {
+    setStatsOpen(false)
+    setAnalysis({ kind: 'done', id: entry.id, response: entry.response, origin: entry })
+    setSidePanelTab('analysis')
   }
 
-  function loadState() {
-    setStatus(emu?.loadState(STATE_SLOT) ? 'Estado cargado' : 'No hay estado guardado')
+  async function saveToHistory(frame: Blob, response: AnalyzeResponse): Promise<string> {
+    const fallbackId = `live-${Date.now()}`
+    if (response.cached) return fallbackId
+    const entry = await analysisHistory.addEntry(frame, response, currentRom).catch(() => null)
+    return entry?.id ?? fallbackId
   }
 
-  function testCapture() {
-    if (!emu || !currentRom) return
-    const blob = captureFrame(emu)
-    if (!blob) return setStatus('No se pudo capturar la pantalla')
-    if (capture) URL.revokeObjectURL(capture)
-    setCapture(URL.createObjectURL(blob))
+  async function analyzeScreen() {
+    if (!emulator || analysis.kind === 'loading') return
+    setSidePanelTab('analysis')
+    setAnalysis({ kind: 'loading' })
+    try {
+      const frame = await captureFrameAsPng(emulator)
+      pause()
+      const pixels = await readPixels(frame)
+      const previous = lastAnalyzedScreen.current
+      if (previous && showsSameScreen(previous.pixels, pixels)) {
+        return showAnalyzedScreen({ ...previous, response: { ...previous.response, cached: true } })
+      }
+      const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
+      const id = await saveToHistory(frame, response)
+      lastAnalyzedScreen.current = { id, pixels, response }
+      void kanjiProgress.recordScreens([seenScreen(id, response)])
+      showAnalyzedScreen(lastAnalyzedScreen.current)
+    } catch (e) {
+      setAnalysis({ kind: 'error', message: errorText(e) })
+    }
   }
+
+  async function openSaveStates() {
+    if (!emulator) return
+    const wasRunning = !paused
+    if (!wasRunning) emulator.play()
+    const thumbnail = await captureFrameAsPng(emulator).catch(() => null)
+    pause()
+    setSaveStates({ thumbnail, wasRunning })
+  }
+
+  function closeSaveStates() {
+    if (saveStates?.wasRunning) resume()
+    setSaveStates(null)
+  }
+
+  function loadState(target: DsEmulator, state: Uint8Array, name: string) {
+    target.gameManager.loadState(state)
+    target.play()
+    setPaused(false)
+    setStatus(t.app.status.loadedState(name))
+  }
+
+  function startTutorial() {
+    setControlsOpen(false)
+    setTourStep(TUTORIAL_STEPS[0])
+    setTutorial('tour')
+  }
+
+  function closeTutorial() {
+    storeTutorialSeen()
+    setTutorial(null)
+  }
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen() || tutorial) return
+    if (paused) resume()
+    else void analyzeScreen()
+  })
+
+  useEffect(() => {
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   return (
     <main className="app">
-      <header>
-        <h1>Jappi</h1>
-        <span className="status">{error ?? status}</span>
-      </header>
-
-      <section className="emulator">
-        <canvas
-          ref={canvasRef}
-          id="canvas"
-          width={GBA_WIDTH}
-          height={GBA_HEIGHT}
-          style={{ width: GBA_WIDTH * SCALE, height: GBA_HEIGHT * SCALE }}
-          onContextMenu={(e) => e.preventDefault()}
-        />
-        {!currentRom && <div className="placeholder">Carga una ROM para empezar</div>}
-      </section>
-
-      <section className="toolbar">
-        <label className="button">
-          Cargar ROM
-          <input
-            type="file"
-            accept=".gba,.gb,.gbc,.zip,.7z"
-            hidden
-            disabled={!emu}
-            onChange={(e) => void onRomSelected(e.target.files?.[0])}
-          />
-        </label>
-        {roms.length > 0 && (
-          <select value={currentRom ?? ''} onChange={(e) => start(e.target.value)} disabled={!emu}>
-            <option value="" disabled>
-              ROMs guardadas…
-            </option>
-            {roms.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        )}
-        <button onClick={togglePause} disabled={!currentRom}>
-          {paused ? 'Reanudar' : 'Pausa'}
-        </button>
-        <button onClick={() => void saveState()} disabled={!currentRom}>
-          Guardar estado
-        </button>
-        <button onClick={loadState} disabled={!currentRom}>
-          Cargar estado
-        </button>
-        <button onClick={testCapture} disabled={!currentRom}>
-          Probar captura
-        </button>
-      </section>
-
-      <section className="controls">
-        {CONTROLS_HELP.map(([key, action]) => (
-          <span key={key}>
-            <kbd>{key}</kbd> {action}
+      {voice === 'unavailable' && <VoiceNotice />}
+      <header className="topbar box">
+        <h1 className="brand">
+          Jappi <span lang="ja">ジャッピ</span>
+        </h1>
+        <div className="now-playing">
+          <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
+          <span className="status">{status}</span>
+        </div>
+        {emulator && (
+          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title={t.app.framesPerSecond}>
+            {fps ?? '--'}
+            <small>FPS</small>
           </span>
-        ))}
-      </section>
-
-      {capture && (
-        <section className="capture">
-          <h2>Última captura (240×160)</h2>
-          <img src={capture} alt="Captura del juego" />
-        </section>
+        )}
+        <button
+          className="button mode-toggle"
+          title={appearance.appearance.mode === 'dark' ? t.app.switchToLight : t.app.switchToDark}
+          onClick={appearance.toggleMode}
+        >
+          {appearance.appearance.mode === 'dark' ? '☀' : '☾'}
+        </button>
+      </header>
+      {libraryOpen && (
+        <LibraryDialog
+          library={library}
+          currentRom={currentRom}
+          onPlay={selectRom}
+          onClose={() => setLibraryOpen(false)}
+        />
       )}
+      {pendingRestart && (
+        <ConfirmDialog
+          title={pendingRestart.kind === 'rom' ? t.app.restart.romTitle : t.app.restart.coreTitle}
+          confirmLabel={pendingRestart.kind === 'rom' ? t.app.restart.romConfirm : t.app.restart.coreConfirm}
+          onConfirm={() => restart(pendingRestart)}
+          onCancel={() => setPendingRestart(null)}
+        >
+          <p>
+            {pendingRestart.kind === 'rom'
+              ? t.app.restart.romBody(currentRom ?? '', pendingRestart.name)
+              : t.app.restart.coreBody(pendingRestart.core)}
+          </p>
+          <p>{t.app.restart.unsavedWarning}</p>
+        </ConfirmDialog>
+      )}
+      {saveStates && currentRom && emulator && (
+        <SaveStatesDialog
+          rom={currentRom}
+          thumbnail={saveStates.thumbnail}
+          captureState={() => emulator.gameManager.getState()}
+          onLoadState={(state, name) => loadState(emulator, state, name)}
+          onSlotsChanged={() => void library.refreshSlotCounts()}
+          onClose={closeSaveStates}
+        />
+      )}
+      {statsOpen && (
+        <ModalDialog title={t.app.menu.stats} className="stats-dialog" onClose={() => setStatsOpen(false)}>
+          <div className="stats-layout">
+            <StatsPanel
+              tracker={kanjiProgress}
+              deck={deck}
+              history={analysisHistory}
+              onOpenScreen={openHistoryEntry}
+              onOpenSettings={() => {
+                setStatsOpen(false)
+                setSettingsOpen(true)
+              }}
+            />
+          </div>
+        </ModalDialog>
+      )}
+      {controlsOpen && (
+        <ModalDialog title={t.app.controls.title} className="controls-dialog" onClose={() => setControlsOpen(false)}>
+          <dl className="controls-list">
+            <dt>
+              <kbd>T</kbd>
+            </dt>
+            <dd>{t.app.controls.analyzeKey}</dd>
+            <dt>{t.app.controls.mouse}</dt>
+            <dd>{t.app.controls.mouseDetail}</dd>
+            <dt>{t.app.controls.gamepad}</dt>
+            <dd>{t.app.controls.gamepadDetail}</dd>
+          </dl>
+          <button className="button" onClick={startTutorial}>
+            {t.tutorial.replay}
+          </button>
+        </ModalDialog>
+      )}
+      {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
+      {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
+      {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
+      {settingsOpen && (
+        <SettingsDialog
+          core={core}
+          voiceAvailable={canSpeak}
+          onCoreChange={changeCore}
+          onResetProgress={resetProgress}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      <div className="workspace" style={WORKSPACE_STYLE}>
+        <div className="side-column">
+          <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
+            <button
+              className="battle-button big"
+              data-tutorial="analyze"
+              style={tone('--tone-red')}
+              onClick={() => void analyzeScreen()}
+              disabled={!emulator || analysis.kind === 'loading'}
+            >
+              {t.app.menu.analyze} <kbd>T</kbd>
+            </button>
+            <div className="battle-row">
+              <button
+                className="battle-button"
+                style={tone('--tone-blue')}
+                onClick={paused ? resume : pause}
+                disabled={!emulator}
+              >
+                {paused ? t.app.menu.resume : t.app.menu.pause}
+              </button>
+              <button
+                className="battle-button"
+                data-tutorial="saveStates"
+                style={tone('--tone-green')}
+                onClick={() => void openSaveStates()}
+                disabled={!emulator}
+              >
+                {t.app.menu.saveStates}
+              </button>
+            </div>
+          </nav>
+          <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
+            <button data-tutorial="library" onClick={() => setLibraryOpen(true)} disabled={starting}>
+              <span aria-hidden="true" style={tone('--tone-yellow')}>
+                ▤
+              </span>
+              {t.app.menu.library}
+            </button>
+            <button data-tutorial="stats" onClick={() => setStatsOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-green')}>
+                ▥
+              </span>
+              {t.app.menu.stats}
+            </button>
+            <button data-tutorial="controls" onClick={() => setControlsOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-blue')}>
+                ✥
+              </span>
+              {t.app.menu.controls}
+            </button>
+            <button onClick={() => setAppearanceOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-red')}>
+                ◐
+              </span>
+              {t.app.menu.appearance}
+            </button>
+            <button data-tutorial="settings" onClick={() => setSettingsOpen(true)}>
+              <span aria-hidden="true">⚙</span>
+              {t.app.menu.settings}
+            </button>
+          </nav>
+        </div>
+
+        <section className="stage">
+          <div className="ds-console">
+            <div className="emulator">
+              <div id={PLAYER_ID} />
+              {!emulator &&
+                (starting ? (
+                  <div className="overlay">{t.app.starting}</div>
+                ) : (
+                  <div className="overlay library-overlay">
+                    <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+                  </div>
+                ))}
+              {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+            </div>
+          </div>
+        </section>
+
+        <aside className="analysis-panel box" lang={language} data-tutorial="side-panel">
+          <nav className="panel-tabs">
+            {SIDE_PANEL_TABS.map((tab) => (
+              <button
+                key={tab}
+                className={shownTab === tab ? 'active' : undefined}
+                onClick={() => setSidePanelTab(tab)}
+              >
+                {t.app.tabs[tab]}
+                {tab === 'review' && <span className="tab-count">{shownDeck.cards.length}</span>}
+              </button>
+            ))}
+          </nav>
+          <div className="panel-body">
+            {shownTab === 'analysis' && (
+              <AnalysisPanel
+                state={shownAnalysis}
+                practiceMode={practiceMode}
+                onPracticeModeChange={changePracticeMode}
+                study={shownStudy}
+              />
+            )}
+            {shownTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
+            {shownTab === 'review' && <ReviewPanel key={tourSample ?? 'deck'} deck={shownDeck} canSpeak={canSpeak} />}
+          </div>
+          <footer className="panel-footer">
+            <button
+              data-tutorial="history"
+              className={shownTab === 'history' ? 'active' : undefined}
+              onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
+            >
+              <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}
+            </button>
+          </footer>
+        </aside>
+      </div>
     </main>
   )
 }

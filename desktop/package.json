@@ -1,0 +1,60 @@
+{
+  "name": "desktop",
+  "productName": "Jappi",
+  "description": "Learn to read Japanese while you play Nintendo DS games",
+  "author": "Roi Castro",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "build": "node scripts/build-main.mjs",
+    "typecheck": "tsc --noEmit",
+    "generate-icon": "node scripts/generate-icon.mjs",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
+  },
+  "build": {
+    "appId": "io.github.roicastrojurjo.jappi",
+    "productName": "Jappi",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Education"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "electron": "45.8.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "typescript": "~7.0.2"
+  }
+}

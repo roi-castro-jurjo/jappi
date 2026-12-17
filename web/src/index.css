@@ -1,25 +1,313 @@
 :root {
-  --bg: #f6f6f8;
-  --surface: #ffffff;
-  --text: #1c1c22;
-  --muted: #6b6b76;
-  --border: #d6d6de;
-  font-family: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  color-scheme: light dark;
+  --c-bg: #cfe3f7;
+  --c-pattern: #b5d0ef;
+  --c-surface: #ffffff;
+  --c-text: #283048;
+  --c-frame: #3a4766;
+  --c-ring: #8fb3e0;
+  --c-accent: #3466c2;
+  --c-select: #f08030;
+  --c-console: #2f4f8f;
+
+  --bg: var(--c-bg);
+  --pattern: var(--c-pattern);
+  --surface: var(--c-surface);
+  --text: var(--c-text);
+  --frame: var(--c-frame);
+  --frame-inner: var(--c-ring);
+  --accent: var(--c-accent);
+  --select: var(--c-select);
+  --screen-bezel: var(--c-console);
+
+  --surface-sunken: color-mix(in oklab, var(--c-surface) 90%, var(--c-ring));
+  --muted: color-mix(in oklab, var(--c-text) 62%, var(--c-surface));
+  --border: color-mix(in oklab, var(--c-text) 18%, var(--c-surface));
+  --accent-shadow: color-mix(in oklab, var(--c-accent) 62%, black);
+  --accent-text: #ffffff;
+  --select-soft: color-mix(in oklab, var(--c-select) 22%, var(--c-surface));
+  --select-text: var(--c-text);
+  --button-top: color-mix(in oklab, var(--c-surface) 80%, white);
+  --button-bottom: color-mix(in oklab, var(--c-surface) 86%, var(--c-ring));
+  --button-shadow: color-mix(in oklab, var(--c-frame) 55%, var(--c-surface));
+  --screen-bezel-shade: color-mix(in oklab, var(--c-console) 62%, black);
+  --backdrop: color-mix(in oklab, var(--c-frame) 60%, transparent);
+  --danger: #d8344a;
+  --danger-shadow: #8e1c2c;
+
+  --tone-red: #e0483e;
+  --tone-blue: #3f7fd6;
+  --tone-green: #45a64a;
+  --tone-yellow: #e2ad1f;
+
+  --box-shadow:
+    inset 0 0 0 3px var(--surface),
+    inset 0 0 0 6px var(--frame-inner),
+    0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent);
+  --outline-text:
+    -1px -1px 0 var(--accent-shadow),
+    1px -1px 0 var(--accent-shadow),
+    -1px 1px 0 var(--accent-shadow),
+    1px 1px 0 var(--accent-shadow);
+
+  --font-display: 'DotGothic16', 'Yu Gothic UI', 'Hiragino Sans', system-ui, sans-serif;
+  --font-body: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --radius: 12px;
+  font-family: var(--font-body);
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141418;
-    --surface: #202027;
-    --text: #ececf1;
-    --muted: #9a9aa6;
-    --border: #34343e;
-  }
+:root[data-theme='dark'] {
+  --surface-sunken: color-mix(in oklab, var(--c-surface) 86%, black);
+  --button-top: color-mix(in oklab, var(--c-surface) 88%, white);
+  --button-bottom: var(--c-surface);
+  --button-shadow: var(--c-frame);
+  --backdrop: rgb(0 0 0 / 0.65);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
+  background-color: var(--bg);
+}
+
+:root[data-pattern='dots'] body {
+  background-image:
+    radial-gradient(var(--pattern) 2.5px, transparent 3px),
+    radial-gradient(var(--pattern) 2.5px, transparent 3px);
+  background-size: 24px 24px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+
+:root[data-pattern='stripes'] body {
+  background-image: repeating-linear-gradient(-45deg, var(--bg) 0 14px, var(--pattern) 14px 28px);
+}
+
+:root[data-pattern='grid'] body {
+  background-image:
+    linear-gradient(var(--pattern) 2px, transparent 2px),
+    linear-gradient(90deg, var(--pattern) 2px, transparent 2px);
+  background-size: 28px 28px;
+}
+
+h1,
+h2,
+h3,
+.display-font {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.box {
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--box-shadow);
+}
+
+button,
+.button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: linear-gradient(var(--button-top) 0 50%, var(--button-bottom) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 3px 0 var(--button-shadow);
+  color: var(--text);
+  font-family: var(--font-display);
+  cursor: pointer;
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--select);
+  box-shadow:
+    0 0 0 2px var(--select),
+    0 3px 0 var(--button-shadow);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--button-shadow);
+}
+
+.button.primary,
+.button.danger {
+  --tone: var(--accent);
+  border-color: color-mix(in oklab, var(--tone) 55%, black);
+  background: linear-gradient(color-mix(in oklab, var(--tone) 72%, white) 0 50%, var(--tone) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 3px 0 color-mix(in oklab, var(--tone) 50%, black);
+  color: #fff;
+  text-shadow:
+    -1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    -1px 1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    1px 1px 0 color-mix(in oklab, var(--tone) 45%, black);
+}
+
+.button.danger {
+  --tone: var(--danger);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+select,
+input[type='text'],
+input[type='search'],
+input[type='password'],
+textarea {
+  padding: 6px 10px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--select);
+}
+
+:focus-visible {
+  outline: 3px solid var(--select);
+  outline-offset: 2px;
+}
+
+dialog {
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.app-dialog {
+  position: relative;
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  padding: 22px;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--box-shadow);
+  color: var(--text);
+}
+
+.app-dialog[open],
+.settings-dialog[open],
+.kanji-detail[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.app-dialog p {
+  margin: 0;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+.segmented button {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  text-shadow: var(--outline-text);
+}
+
+.segmented button:hover:not(.active) {
+  color: var(--text);
+}
+
+kbd {
+  padding: 0 6px;
+  border: 2px solid var(--frame);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85em;
+  text-shadow: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--surface);
+  border-radius: 6px;
+  background: var(--frame-inner);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

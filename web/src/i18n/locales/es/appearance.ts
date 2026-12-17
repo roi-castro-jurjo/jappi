@@ -1,0 +1,36 @@
+export const appearance = {
+  title: 'Personalizar',
+  mode: 'Modo',
+  light: '☀ Claro',
+  dark: '☾ Oscuro',
+  palette: 'Paleta',
+  palettes: {
+    diamond: 'Diamante',
+    pearl: 'Perla',
+    platinum: 'Platino',
+    watch: 'Reloj LCD',
+    twilight: 'Crepúsculo',
+    custom: 'Personalizada',
+  },
+  background: 'Fondo',
+  patterns: {
+    dots: 'Puntos',
+    stripes: 'Rayas',
+    grid: 'Cuadrícula',
+    plain: 'Liso',
+  },
+  colors: 'Colores',
+  colorsHint:
+    'Cambia cualquier color para crear tu paleta personalizada a partir de la actual. Se guarda por separado para el modo claro y el oscuro.',
+  colorRoles: {
+    bg: 'Fondo',
+    pattern: 'Dibujo del fondo',
+    surface: 'Paneles',
+    text: 'Texto',
+    frame: 'Contorno',
+    ring: 'Borde interior',
+    accent: 'Color principal',
+    select: 'Cursor',
+    console: 'Consola',
+  },
+}
