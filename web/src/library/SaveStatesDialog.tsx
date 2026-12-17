@@ -76,22 +76,24 @@ export function SaveStatesDialog({
       <button className="icon-button dialog-close" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
         ✕
       </button>
-      <h2>Estados guardados</h2>
-      <p className="muted">El juego está en pausa. Guarda la situación actual en una ranura o vuelve a una anterior.</p>
-      <ol className="save-slots">
-        {slots.map((slot, index) => (
-          <SlotRow
-            key={index}
-            number={index + 1}
-            slot={slot}
-            pending={pending?.slot === index + 1 ? pending.kind : null}
-            onSave={() => void saveInto(index + 1)}
-            onLoad={() => slot && load(slot)}
-            onDelete={() => void remove(index + 1)}
-            onRename={(name) => slot && void persist({ ...slot, name })}
-          />
-        ))}
-      </ol>
+      <div className="dialog-body">
+        <h2>Estados guardados</h2>
+        <p className="muted">El juego está en pausa. Guarda la situación actual en una ranura o vuelve a una anterior.</p>
+        <ol className="save-slots">
+          {slots.map((slot, index) => (
+            <SlotRow
+              key={index}
+              number={index + 1}
+              slot={slot}
+              pending={pending?.slot === index + 1 ? pending.kind : null}
+              onSave={() => void saveInto(index + 1)}
+              onLoad={() => slot && load(slot)}
+              onDelete={() => void remove(index + 1)}
+              onRename={(name) => slot && void persist({ ...slot, name })}
+            />
+          ))}
+        </ol>
+      </div>
     </dialog>
   )
 }

@@ -77,86 +77,88 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
 
   return (
     <dialog ref={dialog} className="kanji-detail" onClose={onClose}>
-      <header>
-        <span className="kanji-detail-character" lang="ja">
-          {progress.character}
-        </span>
-        <div className="kanji-detail-summary">
-          <div className="kanji-detail-badges">
-            <StageBadge stage={mastery.stage} />
-            {row.jlpt && <span className="jlpt-badge">{row.jlpt}</span>}
+      <div className="dialog-body">
+        <header>
+          <span className="kanji-detail-character" lang="ja">
+            {progress.character}
+          </span>
+          <div className="kanji-detail-summary">
+            <div className="kanji-detail-badges">
+              <StageBadge stage={mastery.stage} />
+              {row.jlpt && <span className="jlpt-badge">{row.jlpt}</span>}
+            </div>
+            {row.meaning && <p className="kanji-meaning">{row.meaning}</p>}
+            {details && (
+              <p lang="ja" className="muted">
+                {[...details.onyomi, ...details.kunyomi].join('、')}
+              </p>
+            )}
           </div>
-          {row.meaning && <p className="kanji-meaning">{row.meaning}</p>}
-          {details && (
-            <p lang="ja" className="muted">
-              {[...details.onyomi, ...details.kunyomi].join('、')}
-            </p>
+          <button className="icon-button" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+            ✕
+          </button>
+        </header>
+
+        <StageTrack row={row} />
+        <NextStep row={row} />
+
+        <dl className="kanji-detail-stats">
+          <dt>Visto en el juego</dt>
+          <dd>{progress.timesSeen} veces</dd>
+          {progress.timesSeen > 0 && (
+            <>
+              <dt>Primera / última vez</dt>
+              <dd>
+                {formatSavedAt(progress.firstSeenAt)} · {formatSavedAt(progress.lastSeenAt)}
+              </dd>
+            </>
+          )}
+          {card && (
+            <>
+              <dt>Mazo</dt>
+              <dd>
+                {card.review.repetitions} aciertos seguidos · {card.review.lapses} fallos · próximo repaso{' '}
+                {formatSavedAt(card.review.dueAt)}
+              </dd>
+            </>
+          )}
+          {progress.wanikani && mastery.wanikaniStage && (
+            <>
+              <dt>WaniKani</dt>
+              <dd>
+                {STAGE_LABELS[mastery.wanikaniStage]} (etapa {progress.wanikani.srsStage}) · nivel {progress.wanikani.level}
+              </dd>
+            </>
+          )}
+        </dl>
+
+        <div className="kanji-detail-actions">
+          <label className="known-toggle">
+            <input type="checkbox" checked={progress.known} onChange={(e) => onSetKnown(e.target.checked)} />
+            Lo sé
+          </label>
+          {!card && (
+            <button className="button" disabled={!row.meaning} onClick={addToDeck}>
+              Añadir al mazo
+            </button>
           )}
         </div>
-        <button className="icon-button" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
-          ✕
-        </button>
-      </header>
 
-      <StageTrack row={row} />
-      <NextStep row={row} />
-
-      <dl className="kanji-detail-stats">
-        <dt>Visto en el juego</dt>
-        <dd>{progress.timesSeen} veces</dd>
-        {progress.timesSeen > 0 && (
-          <>
-            <dt>Primera / última vez</dt>
-            <dd>
-              {formatSavedAt(progress.firstSeenAt)} · {formatSavedAt(progress.lastSeenAt)}
-            </dd>
-          </>
-        )}
-        {card && (
-          <>
-            <dt>Mazo</dt>
-            <dd>
-              {card.review.repetitions} aciertos seguidos · {card.review.lapses} fallos · próximo repaso{' '}
-              {formatSavedAt(card.review.dueAt)}
-            </dd>
-          </>
-        )}
-        {progress.wanikani && mastery.wanikaniStage && (
-          <>
-            <dt>WaniKani</dt>
-            <dd>
-              {STAGE_LABELS[mastery.wanikaniStage]} (etapa {progress.wanikani.srsStage}) · nivel {progress.wanikani.level}
-            </dd>
-          </>
-        )}
-      </dl>
-
-      <div className="kanji-detail-actions">
-        <label className="known-toggle">
-          <input type="checkbox" checked={progress.known} onChange={(e) => onSetKnown(e.target.checked)} />
-          Lo sé
-        </label>
-        {!card && (
-          <button className="button" disabled={!row.meaning} onClick={addToDeck}>
-            Añadir al mazo
-          </button>
+        {screens.length > 0 && (
+          <section>
+            <h3>Pantallas donde aparece</h3>
+            <ul className="kanji-detail-screens">
+              {screens.slice(0, MAX_SCREENS_SHOWN).map((entry) => (
+                <li key={entry.id}>
+                  <button title={formatSavedAt(entry.savedAt)} onClick={() => onOpenScreen(entry)}>
+                    <img src={entry.frameUrl} alt="" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
-
-      {screens.length > 0 && (
-        <section>
-          <h3>Pantallas donde aparece</h3>
-          <ul className="kanji-detail-screens">
-            {screens.slice(0, MAX_SCREENS_SHOWN).map((entry) => (
-              <li key={entry.id}>
-                <button title={formatSavedAt(entry.savedAt)} onClick={() => onOpenScreen(entry)}>
-                  <img src={entry.frameUrl} alt="" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </dialog>
   )
 }

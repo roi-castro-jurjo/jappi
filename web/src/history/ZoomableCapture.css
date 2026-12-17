@@ -1,6 +1,6 @@
 .capture-thumbnail {
   padding: 0;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 4px;
   background: none;
   cursor: zoom-in;

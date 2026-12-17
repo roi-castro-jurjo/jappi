@@ -1,5 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
+import { AppearanceDialog } from './appearance/AppearanceDialog'
+import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
@@ -18,6 +20,7 @@ import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
 import { RomLibrary } from './library/RomLibrary'
 import { SaveStatesDialog } from './library/SaveStatesDialog'
+import { romTitle } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
@@ -40,10 +43,10 @@ import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
+import { ModalDialog } from './ui/ModalDialog'
 import './App.css'
 
 const PLAYER_ID = 'ds-player'
-const DISPLAY_SCALE = 2
 const ANALYSIS_UPSCALE = 3
 const ANALYZE_KEY = 't'
 const ROM_PARAM = 'rom'
@@ -65,7 +68,18 @@ function urlForRom(name: string, slot?: number): string {
   return `?${params}`
 }
 
-type SidePanelTab = 'analysis' | 'history' | 'review' | 'stats'
+type SidePanelTab = 'analysis' | 'history' | 'review'
+
+const WORKSPACE_STYLE = { '--ds-ratio': DS_SCREEN_WIDTH / (DS_SCREEN_HEIGHT * 2) } as CSSProperties
+
+function tone(variable: string): CSSProperties {
+  return { '--tone': `var(${variable})` } as CSSProperties
+}
+
+const SIDE_PANEL_TABS: { tab: SidePanelTab; label: string }[] = [
+  { tab: 'analysis', label: 'Análisis' },
+  { tab: 'review', label: 'Repaso' },
+]
 
 type PendingRestart = { kind: 'rom'; name: string; slot?: number } | { kind: 'core'; core: DsCore }
 
@@ -101,10 +115,14 @@ export default function App() {
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)
+  const [controlsOpen, setControlsOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
   const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
   const library = useGameLibrary()
+  const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
@@ -228,6 +246,7 @@ export default function App() {
   }
 
   function openHistoryEntry(entry: HistoryEntry) {
+    setStatsOpen(false)
     setAnalysis({ kind: 'done', id: entry.id, response: entry.response, origin: entry })
     setSidePanelTab('analysis')
   }
@@ -296,12 +315,26 @@ export default function App() {
   return (
     <main className="app">
       {voice === 'unavailable' && <VoiceNotice />}
-      <header>
-        <h1>Jappi</h1>
-        <span className="status">{status}</span>
-        {emulator && <span className={fps !== null && fps < 58 ? 'fps slow' : 'fps'}>{fps ?? '–'} FPS</span>}
-        <button className="settings-button" onClick={() => setSettingsOpen(true)}>
-          ⚙ Ajustes
+      <header className="topbar box">
+        <h1 className="brand">
+          Jappi <span lang="ja">ジャッピ</span>
+        </h1>
+        <div className="now-playing">
+          <strong>{currentRom ? romTitle(currentRom) : 'Ningún juego en marcha'}</strong>
+          <span className="status">{status}</span>
+        </div>
+        {emulator && (
+          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title="Fotogramas por segundo">
+            {fps ?? '--'}
+            <small>FPS</small>
+          </span>
+        )}
+        <button
+          className="button mode-toggle"
+          title={appearance.appearance.mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          onClick={appearance.toggleMode}
+        >
+          {appearance.appearance.mode === 'dark' ? '☀' : '☾'}
         </button>
       </header>
       {libraryOpen && (
@@ -340,6 +373,37 @@ export default function App() {
           onClose={closeSaveStates}
         />
       )}
+      {statsOpen && (
+        <ModalDialog title="Estadísticas" className="stats-dialog" onClose={() => setStatsOpen(false)}>
+          <div className="stats-layout">
+            <StatsPanel
+              tracker={kanjiProgress}
+              deck={deck}
+              history={analysisHistory}
+              onOpenScreen={openHistoryEntry}
+              onOpenSettings={() => {
+                setStatsOpen(false)
+                setSettingsOpen(true)
+              }}
+            />
+          </div>
+        </ModalDialog>
+      )}
+      {controlsOpen && (
+        <ModalDialog title="Controles" className="controls-dialog" onClose={() => setControlsOpen(false)}>
+          <dl className="controls-list">
+            <dt>
+              <kbd>T</kbd>
+            </dt>
+            <dd>Analiza la pantalla; púlsala otra vez para seguir jugando</dd>
+            <dt>Ratón</dt>
+            <dd>Sobre la pantalla inferior actúa como el lápiz táctil</dd>
+            <dt>Mando y teclado</dt>
+            <dd>Se configuran desde el icono de mando de la barra del emulador</dd>
+          </dl>
+        </ModalDialog>
+      )}
+      {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog
           core={core}
@@ -349,94 +413,120 @@ export default function App() {
         />
       )}
 
-      <div className="workspace">
-        <section
-          className="emulator"
-          style={{ width: DS_SCREEN_WIDTH * DISPLAY_SCALE, height: DS_SCREEN_HEIGHT * 2 * DISPLAY_SCALE }}
-        >
-          <div id={PLAYER_ID} />
-          {!emulator &&
-            (starting ? (
-              <div className="overlay">Arrancando…</div>
-            ) : (
-              <div className="overlay library-overlay">
-                <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
-              </div>
-            ))}
-          {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
-        </section>
-
-        <aside className="analysis-panel" lang="es">
-          <nav className="panel-tabs">
+      <div className="workspace" style={WORKSPACE_STYLE}>
+        <div className="side-column">
+          <nav className="game-menu box" aria-label="Menú del juego">
             <button
-              className={sidePanelTab === 'analysis' ? 'active' : undefined}
-              onClick={() => setSidePanelTab('analysis')}
+              className="battle-button big"
+              style={tone('--tone-red')}
+              onClick={() => void analyzeScreen()}
+              disabled={!emulator || analysis.kind === 'loading'}
             >
-              Análisis
+              Analizar <kbd>T</kbd>
             </button>
-            <button
-              className={sidePanelTab === 'history' ? 'active' : undefined}
-              onClick={() => setSidePanelTab('history')}
-            >
-              Historial ({analysisHistory.entries.length})
+            <div className="battle-row">
+              <button
+                className="battle-button"
+                style={tone('--tone-blue')}
+                onClick={paused ? resume : pause}
+                disabled={!emulator}
+              >
+                {paused ? 'Seguir' : 'Pausa'}
+              </button>
+              <button
+                className="battle-button"
+                style={tone('--tone-green')}
+                onClick={() => void openSaveStates()}
+                disabled={!emulator}
+              >
+                Estados
+              </button>
+            </div>
+          </nav>
+          <nav className="secondary-menu" aria-label="Más opciones">
+            <button onClick={() => setLibraryOpen(true)} disabled={starting}>
+              <span aria-hidden="true" style={tone('--tone-yellow')}>
+                ▤
+              </span>
+              Biblioteca
             </button>
-            <button
-              className={sidePanelTab === 'review' ? 'active' : undefined}
-              onClick={() => setSidePanelTab('review')}
-            >
-              Repaso ({deck.cards.length})
-            </button>
-            <button
-              className={sidePanelTab === 'stats' ? 'active' : undefined}
-              onClick={() => setSidePanelTab('stats')}
-            >
+            <button onClick={() => setStatsOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-green')}>
+                ▥
+              </span>
               Estadísticas
             </button>
+            <button onClick={() => setControlsOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-blue')}>
+                ✥
+              </span>
+              Controles
+            </button>
+            <button onClick={() => setAppearanceOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-red')}>
+                ◐
+              </span>
+              Personalizar
+            </button>
+            <button onClick={() => setSettingsOpen(true)}>
+              <span aria-hidden="true">⚙</span>
+              Ajustes
+            </button>
           </nav>
-          {sidePanelTab === 'analysis' && (
-            <AnalysisPanel
-              state={analysis}
-              practiceMode={practiceMode}
-              onPracticeModeChange={changePracticeMode}
-              study={study}
-            />
-          )}
-          {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
-          {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
-          {sidePanelTab === 'stats' && (
-            <StatsPanel
-              tracker={kanjiProgress}
-              deck={deck}
-              history={analysisHistory}
-              onOpenScreen={openHistoryEntry}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
-          )}
+        </div>
+
+        <section className="stage">
+          <div className="ds-console">
+            <div className="emulator">
+              <div id={PLAYER_ID} />
+              {!emulator &&
+                (starting ? (
+                  <div className="overlay">Arrancando…</div>
+                ) : (
+                  <div className="overlay library-overlay">
+                    <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+                  </div>
+                ))}
+              {emulator && paused && <div className="paused-badge box">Pausa</div>}
+            </div>
+          </div>
+        </section>
+
+        <aside className="analysis-panel box" lang="es">
+          <nav className="panel-tabs">
+            {SIDE_PANEL_TABS.map(({ tab, label }) => (
+              <button
+                key={tab}
+                className={sidePanelTab === tab ? 'active' : undefined}
+                onClick={() => setSidePanelTab(tab)}
+              >
+                {label}
+                {tab === 'review' && <span className="tab-count">{deck.cards.length}</span>}
+              </button>
+            ))}
+          </nav>
+          <div className="panel-body">
+            {sidePanelTab === 'analysis' && (
+              <AnalysisPanel
+                state={analysis}
+                practiceMode={practiceMode}
+                onPracticeModeChange={changePracticeMode}
+                study={study}
+              />
+            )}
+            {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
+            {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
+          </div>
+          <footer className="panel-footer">
+            <button
+              className={sidePanelTab === 'history' ? 'active' : undefined}
+              onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
+            >
+              <span aria-hidden="true">↺</span> Historial ({analysisHistory.entries.length})
+            </button>
+          </footer>
         </aside>
       </div>
-
-      <section className="toolbar">
-        <button onClick={() => setLibraryOpen(true)} disabled={starting}>
-          Biblioteca
-        </button>
-        <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
-          Analizar (T)
-        </button>
-        <button onClick={paused ? resume : pause} disabled={!emulator}>
-          {paused ? 'Reanudar' : 'Pausa'}
-        </button>
-        <button onClick={() => void openSaveStates()} disabled={!emulator}>
-          Estados guardados
-        </button>
-      </section>
-
-      <p className="controls">
-        <span>
-          <kbd>T</kbd> Analizar / seguir
-        </span>
-        <span>Ratón sobre la pantalla inferior: táctil</span>
-        <span>Controles del juego: icono de mando en la barra del emulador</span>
-      </p>
     </main>
   )
 }

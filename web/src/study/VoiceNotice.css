@@ -8,11 +8,10 @@
   gap: 12px;
   max-width: 360px;
   padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: 8px;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  box-shadow: var(--box-shadow);
   font-size: 0.9rem;
 }
 
