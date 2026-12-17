@@ -103,6 +103,8 @@
   color: var(--text);
   font-family: var(--font-display);
   backdrop-filter: none;
+  padding: 6px;
+  overflow: hidden;
 }
 
 .emulator .jappi-settings-menu::before,
