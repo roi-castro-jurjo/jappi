@@ -21,7 +21,7 @@ export function SpeedToolbar({ emulator }: SpeedToolbarProps) {
   }
 
   return (
-    <nav className="emulator-toolbar speed-toolbar box" aria-label={labels.speedTitle}>
+    <nav className="emulator-toolbar speed-toolbar" aria-label={labels.speedTitle}>
       <button
         data-tooltip={label}
         aria-label={label}
