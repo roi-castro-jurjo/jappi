@@ -10,6 +10,10 @@ function webDir(): string {
   return app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(app.getAppPath(), '..', 'web', 'dist')
 }
 
+function windowIcon(): string {
+  return app.isPackaged ? path.join(process.resourcesPath, 'icon.png') : path.join(app.getAppPath(), 'build', 'icon.png')
+}
+
 function prepareServerEnvironment() {
   const dataDir = app.getPath('userData')
   const romsDir = path.join(app.getPath('documents'), 'Jappi', 'roms')
@@ -32,6 +36,7 @@ function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
     ...WINDOW_SIZE,
     title: 'Jappi',
+    icon: windowIcon(),
     backgroundColor: WINDOW_BACKGROUND,
     autoHideMenuBar: true,
     show: false,

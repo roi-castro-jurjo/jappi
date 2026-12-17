@@ -19,4 +19,4 @@ roms/
 server/captures
 web/public/emulatorjs
 desktop/dist
-desktop/release
+release/
