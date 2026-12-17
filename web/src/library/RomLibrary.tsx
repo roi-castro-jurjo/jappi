@@ -2,12 +2,12 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { formatSavedAt } from '../history/format'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
+import { ROM_EXTENSION, romTitle } from './romNames'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
-const ROM_EXTENSION = /\.(nds|zip|7z)$/i
 
 type SortOrder = 'recent' | 'name' | 'size'
 
@@ -17,9 +17,6 @@ const SORT_LABELS: Record<SortOrder, string> = {
   size: 'Tamaño',
 }
 
-function displayName(rom: RomFile): string {
-  return rom.name.replace(ROM_EXTENSION, '')
-}
 
 function formatOf(rom: RomFile): string {
   return rom.name.match(ROM_EXTENSION)?.[1].toUpperCase() ?? ''
@@ -152,7 +149,7 @@ function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
       <div className="rom-row-main">
         <div className="rom-row-info">
           <strong>
-            {displayName(rom)}
+            {romTitle(rom.name)}
             {playing && <span className="rom-badge">Jugando</span>}
           </strong>
           <code className="rom-path" title={rom.path}>
