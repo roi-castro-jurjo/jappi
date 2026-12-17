@@ -4,7 +4,6 @@ import { requestScreenAnalysis } from './analysis/api'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
-  DS_CORES,
   DS_SCREEN_HEIGHT,
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
@@ -20,7 +19,9 @@ import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
-import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings'
+import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings/localSettings'
+import { fetchServerSettings } from './settings/serverSettings'
+import { SettingsDialog } from './settings/SettingsDialog'
 import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
@@ -36,6 +37,7 @@ const ANALYSIS_UPSCALE = 3
 const ANALYZE_KEY = 't'
 const STATE_SLOT = 1
 const ROM_PARAM = 'rom'
+const SERVER_RETRY_MS = 2_000
 
 function romFromUrl(): string | null {
   return new URLSearchParams(location.search).get(ROM_PARAM)
@@ -70,6 +72,7 @@ export default function App() {
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
@@ -91,6 +94,21 @@ export default function App() {
   useEffect(() => {
     void listRomNames().then(setRoms)
     startFromUrl()
+  }, [])
+
+  useEffect(() => {
+    let retry: ReturnType<typeof setTimeout> | undefined
+    function openSettingsWithoutApiKey() {
+      fetchServerSettings()
+        .then((settings) => {
+          if (!settings.apiKey) setSettingsOpen(true)
+        })
+        .catch(() => {
+          retry = setTimeout(openSettingsWithoutApiKey, SERVER_RETRY_MS)
+        })
+    }
+    openSettingsWithoutApiKey()
+    return () => clearTimeout(retry)
   }, [])
 
   useEffect(() => {
@@ -217,7 +235,18 @@ export default function App() {
         <h1>Jappi</h1>
         <span className="status">{status}</span>
         {emulator && <span className={fps !== null && fps < 58 ? 'fps slow' : 'fps'}>{fps ?? '–'} FPS</span>}
+        <button className="settings-button" onClick={() => setSettingsOpen(true)}>
+          ⚙ Ajustes
+        </button>
       </header>
+      {settingsOpen && (
+        <SettingsDialog
+          core={core}
+          voiceAvailable={canSpeak}
+          onCoreChange={changeCore}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
 
       <div className="workspace">
         <section
@@ -274,6 +303,7 @@ export default function App() {
               deck={deck}
               history={analysisHistory}
               onOpenScreen={openHistoryEntry}
+              onOpenSettings={() => setSettingsOpen(true)}
             />
           )}
         </aside>
@@ -296,16 +326,6 @@ export default function App() {
             ))}
           </select>
         )}
-        <label>
-          Núcleo{' '}
-          <select value={core} onChange={(e) => changeCore(e.target.value as DsCore)}>
-            {DS_CORES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
         <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
           Analizar (T)
         </button>

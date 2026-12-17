@@ -169,8 +169,7 @@
 }
 
 .kanji-filters input,
-.kanji-filters select,
-.wanikani-form input {
+.kanji-filters select {
   font: inherit;
   font-size: 0.85rem;
   padding: 5px 8px;
@@ -209,15 +208,6 @@
 
 .kanji-tile:hover {
   border-color: var(--stage-color);
-}
-
-.wanikani-form {
-  display: flex;
-  gap: 6px;
-}
-
-.wanikani-form input {
-  flex: 1;
 }
 
 .kanji-detail {
@@ -472,4 +462,14 @@
 .kanji-tile.untracked {
   opacity: 0.45;
   border-style: dashed;
+}
+
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
 }
