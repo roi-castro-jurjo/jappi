@@ -448,6 +448,7 @@ export default function App() {
       {settingsOpen && (
         <SettingsDialog
           core={core}
+          emulator={emulator}
           focusApiKey={focusApiKey}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}

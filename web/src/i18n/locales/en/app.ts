@@ -20,7 +20,7 @@ export const app: Messages['app'] = {
     analyze: 'Analyze',
     pause: 'Pause',
     resume: 'Resume',
-    saveStates: 'States',
+    saveStates: 'Save states',
     moreOptions: 'More options',
     library: 'Library',
     stats: 'Statistics',
@@ -49,7 +49,6 @@ export const app: Messages['app'] = {
     unmute: 'Unmute',
     volume: 'Volume',
     volumeLevel: (percent: number) => `Volume: ${percent}%`,
-    settings: 'Emulator options',
     fullscreen: 'Full screen',
   },
   controls: {
@@ -66,6 +65,13 @@ export const app: Messages['app'] = {
       pressKey: 'Press a key…',
       unbound: 'Unassigned',
       reset: 'Reset keys',
+      hotkeysTitle: 'Emulator functions',
+      hotkeys: {
+        fastForward: 'Fast-forward',
+        rewind: 'Rewind',
+        slowMotion: 'Slow motion',
+      },
+      hotkeysHint: 'Speeds are set in Settings › Emulator. Rewind has to be turned on there first.',
       reserved: (key: string) => `${key} is reserved for Analyze.`,
       unsupported: 'That key can\'t be used in the emulator.',
       buttons: {

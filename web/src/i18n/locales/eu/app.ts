@@ -20,7 +20,7 @@ export const app: Messages['app'] = {
     analyze: 'Aztertu',
     pause: 'Pausatu',
     resume: 'Jarraitu',
-    saveStates: 'Egoerak',
+    saveStates: 'Gordetako egoerak',
     moreOptions: 'Aukera gehiago',
     library: 'Liburutegia',
     stats: 'Estatistikak',
@@ -49,7 +49,6 @@ export const app: Messages['app'] = {
     unmute: 'Soinua aktibatu',
     volume: 'Bolumena',
     volumeLevel: (percent: number) => `Bolumena: %${percent}`,
-    settings: 'Emuladorearen aukerak',
     fullscreen: 'Pantaila osoa',
   },
   controls: {
@@ -66,6 +65,13 @@ export const app: Messages['app'] = {
       pressKey: 'Sakatu tekla bat…',
       unbound: 'Esleitu gabe',
       reset: 'Berrezarri teklak',
+      hotkeysTitle: 'Emuladorearen funtzioak',
+      hotkeys: {
+        fastForward: 'Aurrera azkar',
+        rewind: 'Atzera egin',
+        slowMotion: 'Kamera geldoa',
+      },
+      hotkeysHint: 'Abiadurak Ezarpenak › Emuladorea atalean aldatzen dira. Atzera egitea han aktibatu behar da lehenik.',
       reserved: (key: string) => `${key} tekla Aztertu ekintzarako gordeta dago.`,
       unsupported: 'Tekla hori ezin da emuladorean erabili.',
       buttons: {

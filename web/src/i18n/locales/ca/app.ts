@@ -20,7 +20,7 @@ export const app: Messages['app'] = {
     analyze: 'Analitza',
     pause: 'Pausa',
     resume: 'Continua',
-    saveStates: 'Estats',
+    saveStates: 'Estats desats',
     moreOptions: 'Més opcions',
     library: 'Biblioteca',
     stats: 'Estadístiques',
@@ -49,7 +49,6 @@ export const app: Messages['app'] = {
     unmute: 'Activa el so',
     volume: 'Volum',
     volumeLevel: (percent: number) => `Volum: ${percent}%`,
-    settings: 'Opcions de l’emulador',
     fullscreen: 'Pantalla completa',
   },
   controls: {
@@ -66,6 +65,13 @@ export const app: Messages['app'] = {
       pressKey: 'Prem una tecla…',
       unbound: 'Sense assignar',
       reset: 'Restableix les tecles',
+      hotkeysTitle: 'Funcions de l’emulador',
+      hotkeys: {
+        fastForward: 'Avançament ràpid',
+        rewind: 'Rebobina',
+        slowMotion: 'Càmera lenta',
+      },
+      hotkeysHint: 'Les velocitats es canvien a Configuració › Emulador. El rebobinat s’hi ha d’activar primer.',
       reserved: (key: string) => `La ${key} està reservada per a Analitza.`,
       unsupported: 'Aquesta tecla no es pot fer servir a l’emulador.',
       buttons: {

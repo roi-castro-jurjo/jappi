@@ -61,6 +61,24 @@ export const settings: Messages['settings'] = {
     title: 'Emulator',
     core: 'Nintendo DS core',
     coreHint: 'Changing it while a game is open reloads the page.',
+    needsGame: 'Open a game to change the filter and speeds.',
+    shader: 'Screen filter',
+    noShader: 'None',
+    shaderHint:
+      'Changes how the screens look, for example imitating an old CRT monitor or smoothing the pixels.',
+    fastForward: 'Fast-forward speed',
+    slowMotion: 'Slow-motion speed',
+    unlimited: 'Unlimited',
+    rewind: 'Rewind',
+    rewindHint:
+      'Lets you go back a few seconds. Applies when the game restarts and uses a bit more memory.',
+    enabled: 'On',
+    disabled: 'Off',
+    speedKeysHint:
+      'Fast-forward, slow motion and rewind work while you hold their key. Assign them in Controls.',
+    advancedWarning:
+      '⚠ Advanced options give access to the full EmulatorJS menu. Some of them can break the stylus, analysis with T or saving. Change them at your own risk.',
+    advanced: 'Advanced emulator options',
   },
   danger: {
     title: '⚠ Danger zone! ⚠',

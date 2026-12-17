@@ -4,7 +4,6 @@ import {
   enterEmulatorFullscreen,
   setEmulatorMuted,
   setEmulatorVolume,
-  toggleEmulatorSettings,
   type DsEmulator,
 } from './ds'
 import { loadEmulatorSound, storeEmulatorMuted, storeEmulatorVolume } from '../settings/localSettings'
@@ -76,14 +75,6 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
       </span>
       <span className="toolbar-divider" aria-hidden="true" />
       <button
-        data-tooltip={labels.settings}
-        aria-label={labels.settings}
-        onClick={() => emulator && toggleEmulatorSettings(emulator)}
-        disabled={!emulator}
-      >
-        <GearIcon />
-      </button>
-      <button
         data-tooltip={labels.fullscreen}
         aria-label={labels.fullscreen}
         onClick={() => emulator && enterEmulatorFullscreen(emulator)}
@@ -127,15 +118,6 @@ function MutedIcon() {
     <Icon>
       <path d="M4 9h4l5-4v14l-5-4H4z" />
       <path d="M17 9l5 6M22 9l-5 6" />
-    </Icon>
-  )
-}
-
-function GearIcon() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
     </Icon>
   )
 }

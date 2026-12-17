@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DS_CORES, type DsCore } from '../emulator/ds'
+import { openEmulatorSettings, type DsCore, type DsEmulator } from '../emulator/ds'
 import { errorText } from '../i18n/errors'
 import { LanguageFlag } from '../i18n/LanguageFlag'
 import { LANGUAGES } from '../i18n/languages'
@@ -9,6 +9,7 @@ import { forgetSpokenAudio, speakJapanese } from '../study/speech'
 import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
+import { EmulatorSettings } from './EmulatorSettings'
 import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
 import {
   checkApiKey,
@@ -47,6 +48,7 @@ function modelName(id: string): string {
 
 interface SettingsDialogProps {
   core: DsCore
+  emulator: DsEmulator | null
   focusApiKey?: boolean
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
@@ -56,6 +58,7 @@ interface SettingsDialogProps {
 
 export function SettingsDialog({
   core,
+  emulator,
   focusApiKey = false,
   voiceAvailable,
   onCoreChange,
@@ -96,20 +99,15 @@ export function SettingsDialog({
           </>
         )}
         <WanikaniSettings />
-        <section className="settings-section">
-          <h3>{t.settings.emulator.title}</h3>
-          <label className="settings-field">
-            <span>{t.settings.emulator.core}</span>
-            <select value={core} onChange={(e) => onCoreChange(e.target.value as DsCore)}>
-              {DS_CORES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-            <small className="muted">{t.settings.emulator.coreHint}</small>
-          </label>
-        </section>
+        <EmulatorSettings
+          core={core}
+          emulator={emulator}
+          onCoreChange={onCoreChange}
+          onOpenAdvanced={(running) => {
+            dialog.current?.close()
+            openEmulatorSettings(running)
+          }}
+        />
         <DangerZone onReset={onResetProgress} />
       </div>
     </dialog>

@@ -57,6 +57,43 @@ export const DS_BUTTONS: { button: DsButton; id: number }[] = [
   { button: 'mic', id: 14 },
 ]
 
+export type EmulatorHotkey = 'fastForward' | 'rewind' | 'slowMotion'
+
+export const EMULATOR_HOTKEYS: { hotkey: EmulatorHotkey; id: number }[] = [
+  { hotkey: 'fastForward', id: 27 },
+  { hotkey: 'rewind', id: 28 },
+  { hotkey: 'slowMotion', id: 29 },
+]
+
+export type EmulatorOption = 'shader' | 'ff-ratio' | 'sm-ratio' | 'rewindEnabled'
+
+export const EMULATOR_OPTION_DEFAULTS: Record<EmulatorOption, string> = {
+  shader: 'disabled',
+  'ff-ratio': '3.0',
+  'sm-ratio': '3.0',
+  rewindEnabled: 'disabled',
+}
+
+export const FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0', '8.0', 'unlimited']
+export const SLOW_MOTION_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0']
+
+const SHADER_NAMES: Record<string, string> = {
+  '2xScaleHQ.glslp': '2xScaleHQ',
+  '4xScaleHQ.glslp': '4xScaleHQ',
+  'crt-aperture.glslp': 'CRT Aperture',
+  'crt-beam': 'CRT Beam',
+  'crt-caligari': 'CRT Caligari',
+  'crt-easymode.glslp': 'CRT Easymode',
+  'crt-geom.glslp': 'CRT Geom',
+  'crt-lottes': 'CRT Lottes',
+  'crt-mattias.glslp': 'CRT Mattias',
+  'crt-yeetron': 'CRT Yeetron',
+  'crt-zfast': 'CRT zfast',
+  sabr: 'SABR',
+  bicubic: 'Bicubic',
+  'mix-frames': 'Mix frames',
+}
+
 const KEYBOARD_PLAYER = 0
 const UNBOUND_KEY = 0
 const ARROW_KEY_NAMES: Record<string, string> = {
@@ -86,6 +123,9 @@ export interface DsEmulator {
   handleSettingsResize(): void
   toggleFullscreen(fullscreen: boolean): void
   getElementSize(element: Element): { width: number; height: number }
+  getSettingValue(option: string): string | null
+  changeSettingOption(option: string, value: string): void
+  config: { shaders?: Record<string, unknown> }
   keyLookup(key: number | string | undefined): number | string
   checkGamepadInputs(): void
   saveSettings(): void
@@ -199,11 +239,8 @@ function detachSettingsMenu(emulator: DsEmulator) {
   emulator.elements.parent.appendChild(emulator.settingsMenu)
 }
 
-export function toggleEmulatorSettings(emulator: DsEmulator) {
-  if (emulator.settingsMenuOpen) {
-    emulator.closeSettingsMenu()
-    return
-  }
+export function openEmulatorSettings(emulator: DsEmulator) {
+  if (emulator.settingsMenuOpen) return
   emulator.settingsMenuOpen = true
   emulator.handleSettingsResize()
   emulator.settingsMenu.style.display = ''
@@ -264,7 +301,7 @@ export function bindKey(emulator: DsEmulator, buttonId: number, keyCode: number)
 export function resetKeyBindings(emulator: DsEmulator) {
   const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
   const defaults = emulator.defaultControllers[KEYBOARD_PLAYER] ?? {}
-  for (const { id } of DS_BUTTONS) {
+  for (const { id } of [...DS_BUTTONS, ...EMULATOR_HOTKEYS]) {
     const defaultKey = Number(emulator.keyLookup(defaults[id]?.value))
     bindings[id] = { ...bindings[id], value: defaultKey > 0 ? defaultKey : UNBOUND_KEY }
   }
@@ -274,6 +311,22 @@ export function resetKeyBindings(emulator: DsEmulator) {
 function applyBindings(emulator: DsEmulator) {
   emulator.checkGamepadInputs()
   emulator.saveSettings()
+}
+
+export function emulatorOption(emulator: DsEmulator, option: EmulatorOption): string {
+  return emulator.getSettingValue(option) ?? EMULATOR_OPTION_DEFAULTS[option]
+}
+
+export function setEmulatorOption(emulator: DsEmulator, option: EmulatorOption, value: string) {
+  emulator.changeSettingOption(option, value)
+}
+
+export function availableShaders(emulator: DsEmulator): string[] {
+  return [EMULATOR_OPTION_DEFAULTS.shader, ...Object.keys(emulator.config.shaders ?? {})]
+}
+
+export function shaderName(shader: string): string {
+  return SHADER_NAMES[shader] ?? shader
 }
 
 export function enterEmulatorFullscreen(emulator: DsEmulator) {

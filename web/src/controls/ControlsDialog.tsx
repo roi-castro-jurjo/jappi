@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   DS_BUTTONS,
+  EMULATOR_HOTKEYS,
   bindKey,
   boundKey,
   isKnownKey,
@@ -117,27 +118,41 @@ function KeyBindings({ emulator }: { emulator: DsEmulator }) {
     setRevision((revision) => revision + 1)
   }
 
+  function keyChip(buttonId: number) {
+    const key = boundKey(emulator, buttonId)
+    const active = listening === buttonId
+    return (
+      <button
+        className={active ? 'key-chip listening' : 'key-chip'}
+        aria-pressed={active}
+        onClick={() => toggleListening(buttonId)}
+      >
+        {active ? keyboard.pressKey : key ? keyName(emulator, key) : keyboard.unbound}
+      </button>
+    )
+  }
+
   return (
     <>
       <p className="muted">{keyboard.hint}</p>
       <div className="key-bindings">
-        {DS_BUTTONS.map(({ button, id }) => {
-          const key = boundKey(emulator, id)
-          const active = listening === id
-          return (
-            <div key={id} className="key-binding">
-              <span className={`ds-button ds-button-${button}`}>{keyboard.buttons[button]}</span>
-              <button
-                className={active ? 'key-chip listening' : 'key-chip'}
-                aria-pressed={active}
-                onClick={() => toggleListening(id)}
-              >
-                {active ? keyboard.pressKey : key ? keyName(emulator, key) : keyboard.unbound}
-              </button>
-            </div>
-          )
-        })}
+        {DS_BUTTONS.map(({ button, id }) => (
+          <div key={id} className="key-binding">
+            <span className={`ds-button ds-button-${button}`}>{keyboard.buttons[button]}</span>
+            {keyChip(id)}
+          </div>
+        ))}
       </div>
+      <h4 className="key-bindings-title">{keyboard.hotkeysTitle}</h4>
+      <div className="key-bindings">
+        {EMULATOR_HOTKEYS.map(({ hotkey, id }) => (
+          <div key={id} className="key-binding">
+            <span className="hotkey-name">{keyboard.hotkeys[hotkey]}</span>
+            {keyChip(id)}
+          </div>
+        ))}
+      </div>
+      <small className="muted">{keyboard.hotkeysHint}</small>
       {warning && <p className="error">{warning}</p>}
       <button className="button" onClick={reset}>
         {keyboard.reset}

@@ -18,7 +18,7 @@ export const app = {
     analyze: 'Analizar',
     pause: 'Pausa',
     resume: 'Seguir',
-    saveStates: 'Estados',
+    saveStates: 'Estados de guardado',
     moreOptions: 'Más opciones',
     library: 'Biblioteca',
     stats: 'Estadísticas',
@@ -47,7 +47,6 @@ export const app = {
     unmute: 'Activar sonido',
     volume: 'Volumen',
     volumeLevel: (percent: number) => `Volumen: ${percent}%`,
-    settings: 'Opciones del emulador',
     fullscreen: 'Pantalla completa',
   },
   controls: {
@@ -64,6 +63,13 @@ export const app = {
       pressKey: 'Pulsa una tecla…',
       unbound: 'Sin asignar',
       reset: 'Restablecer teclas',
+      hotkeysTitle: 'Funciones del emulador',
+      hotkeys: {
+        fastForward: 'Avance rápido',
+        rewind: 'Rebobinar',
+        slowMotion: 'Cámara lenta',
+      },
+      hotkeysHint: 'Las velocidades se cambian en Ajustes › Emulador. El rebobinado hay que activarlo allí primero.',
       reserved: (key: string) => `La ${key} está reservada para Analizar.`,
       unsupported: 'Esa tecla no se puede usar en el emulador.',
       buttons: {
