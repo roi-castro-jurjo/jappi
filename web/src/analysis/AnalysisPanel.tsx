@@ -1,3 +1,4 @@
+import { formatSavedAt } from '../history/format'
 import type { StudyActions } from '../study/StudyButtons'
 import { KanjiCards } from './KanjiCards'
 import { LineCard } from './LineCard'
@@ -8,7 +9,12 @@ export type AnalysisState =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'done'; id: number; response: AnalyzeResponse }
+  | { kind: 'done'; id: string; response: AnalyzeResponse; origin: HistoryOrigin | null }
+
+export interface HistoryOrigin {
+  savedAt: number
+  frameUrl: string
+}
 
 interface AnalysisPanelProps {
   state: AnalysisState
@@ -28,9 +34,21 @@ export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study
       {state.kind === 'loading' && <p className="muted">Analizando pantalla…</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
       {state.kind === 'done' && (
-        <Result key={state.id} response={state.response} practiceMode={practiceMode} study={study} />
+        <>
+          {state.origin && <HistoryOriginHeader origin={state.origin} />}
+          <Result key={state.id} response={state.response} practiceMode={practiceMode} study={study} />
+        </>
       )}
     </>
+  )
+}
+
+function HistoryOriginHeader({ origin }: { origin: HistoryOrigin }) {
+  return (
+    <div className="history-origin">
+      <img src={origin.frameUrl} alt="Captura analizada" />
+      <span>Del historial · {formatSavedAt(origin.savedAt)}</span>
+    </div>
   )
 }
 
