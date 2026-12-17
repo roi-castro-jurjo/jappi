@@ -1,20 +1,33 @@
-const JAPANESE = 'ja-JP'
+const audioUrls = new Map<string, string>()
+let currentAudio: HTMLAudioElement | null = null
 
-function findJapaneseVoice(): SpeechSynthesisVoice | undefined {
-  return speechSynthesis.getVoices().find((voice) => voice.lang.replace('_', '-').startsWith('ja'))
+export async function isVoiceAvailable(): Promise<boolean> {
+  try {
+    const response = await fetch('/api/speech/status')
+    if (!response.ok) return false
+    const { available } = (await response.json()) as { available: boolean }
+    return available
+  } catch {
+    return false
+  }
 }
 
-export function canSpeakJapanese(): boolean {
-  return 'speechSynthesis' in window && findJapaneseVoice() !== undefined
+async function audioUrlFor(text: string): Promise<string> {
+  const cached = audioUrls.get(text)
+  if (cached) return cached
+  const response = await fetch('/api/speech', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+  if (!response.ok) throw new Error(`No se pudo generar el audio (${response.status})`)
+  const url = URL.createObjectURL(await response.blob())
+  audioUrls.set(text, url)
+  return url
 }
 
-let currentUtterance: SpeechSynthesisUtterance | null = null
-
-export function speakJapanese(text: string) {
-  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
-  currentUtterance = new SpeechSynthesisUtterance(text)
-  currentUtterance.lang = JAPANESE
-  currentUtterance.voice = findJapaneseVoice() ?? null
-  speechSynthesis.resume()
-  speechSynthesis.speak(currentUtterance)
+export async function speakJapanese(text: string) {
+  currentAudio?.pause()
+  currentAudio = new Audio(await audioUrlFor(text))
+  await currentAudio.play()
 }

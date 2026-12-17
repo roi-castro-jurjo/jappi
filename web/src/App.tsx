@@ -19,7 +19,8 @@ import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
-import { useCanSpeakJapanese } from './study/useCanSpeakJapanese'
+import { useVoiceAvailability } from './study/useVoiceAvailability'
+import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
 import './App.css'
 
@@ -64,7 +65,8 @@ export default function App() {
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const deck = useDeck()
-  const canSpeak = useCanSpeakJapanese()
+  const voice = useVoiceAvailability()
+  const canSpeak = voice === 'available'
   const study: StudyActions = {
     savedIds: deck.savedIds,
     canSpeak,
@@ -186,6 +188,7 @@ export default function App() {
 
   return (
     <main className="app">
+      {voice === 'unavailable' && <VoiceNotice />}
       <header>
         <h1>Jappi</h1>
         <span className="status">{status}</span>
