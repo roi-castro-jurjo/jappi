@@ -32,8 +32,10 @@ import {
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
+  loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
+  storeTutorialSeen,
 } from './settings/localSettings'
 import { fetchServerSettings } from './settings/serverSettings'
 import type { ProgressReset } from './settings/DangerZone'
@@ -47,6 +49,10 @@ import { errorText } from './i18n/errors'
 import { useI18n } from './i18n/useI18n'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
+import { sampleAnalysis, sampleDeck, sampleStudyActions } from './tutorial/sample'
+import { TUTORIAL_STEPS, type TutorialStep } from './tutorial/steps'
+import { TutorialTour } from './tutorial/TutorialTour'
+import { TutorialWelcome } from './tutorial/TutorialWelcome'
 import { ModalDialog } from './ui/ModalDialog'
 import './App.css'
 
@@ -73,6 +79,8 @@ function urlForRom(name: string, slot?: number): string {
 }
 
 type SidePanelTab = 'analysis' | 'history' | 'review'
+
+type TutorialPhase = 'welcome' | 'tour' | null
 
 const WORKSPACE_STYLE = { '--ds-ratio': DS_SCREEN_WIDTH / (DS_SCREEN_HEIGHT * 2) } as CSSProperties
 
@@ -119,6 +127,8 @@ export default function App() {
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
   const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
+  const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
+  const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
   const appearance = useAppearance()
   const deck = useDeck()
@@ -133,6 +143,14 @@ export default function App() {
     knownKanji: kanjiProgress.knownKanji,
     setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
   }
+  const tourSample = tutorial === 'tour' && (tourStep === 'analysis' || tourStep === 'review') ? tourStep : null
+  const shownTab: SidePanelTab = tourSample ?? sidePanelTab
+  const shownAnalysis: AnalysisState =
+    tourSample === 'analysis'
+      ? { kind: 'done', id: 'tutorial-sample', response: sampleAnalysis(t.tutorial.sample), origin: null }
+      : analysis
+  const shownDeck = tourSample === 'review' ? sampleDeck(t.tutorial.sample) : deck
+  const shownStudy = tourSample ? sampleStudyActions(canSpeak) : study
 
   const loadLibrary = useEffectEvent(() => library.load())
 
@@ -312,8 +330,19 @@ export default function App() {
     setStatus(t.app.status.loadedState(name))
   }
 
+  function startTutorial() {
+    setControlsOpen(false)
+    setTourStep(TUTORIAL_STEPS[0])
+    setTutorial('tour')
+  }
+
+  function closeTutorial() {
+    storeTutorialSeen()
+    setTutorial(null)
+  }
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen()) return
+    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen() || tutorial) return
     if (paused) resume()
     else void analyzeScreen()
   })
@@ -409,8 +438,13 @@ export default function App() {
             <dt>{t.app.controls.gamepad}</dt>
             <dd>{t.app.controls.gamepadDetail}</dd>
           </dl>
+          <button className="button" onClick={startTutorial}>
+            {t.tutorial.replay}
+          </button>
         </ModalDialog>
       )}
+      {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
+      {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog
@@ -427,6 +461,7 @@ export default function App() {
           <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
             <button
               className="battle-button big"
+              data-tutorial="analyze"
               style={tone('--tone-red')}
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
@@ -444,6 +479,7 @@ export default function App() {
               </button>
               <button
                 className="battle-button"
+                data-tutorial="saveStates"
                 style={tone('--tone-green')}
                 onClick={() => void openSaveStates()}
                 disabled={!emulator}
@@ -453,19 +489,19 @@ export default function App() {
             </div>
           </nav>
           <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
-            <button onClick={() => setLibraryOpen(true)} disabled={starting}>
+            <button data-tutorial="library" onClick={() => setLibraryOpen(true)} disabled={starting}>
               <span aria-hidden="true" style={tone('--tone-yellow')}>
                 ▤
               </span>
               {t.app.menu.library}
             </button>
-            <button onClick={() => setStatsOpen(true)}>
+            <button data-tutorial="stats" onClick={() => setStatsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-green')}>
                 ▥
               </span>
               {t.app.menu.stats}
             </button>
-            <button onClick={() => setControlsOpen(true)}>
+            <button data-tutorial="controls" onClick={() => setControlsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-blue')}>
                 ✥
               </span>
@@ -477,7 +513,7 @@ export default function App() {
               </span>
               {t.app.menu.appearance}
             </button>
-            <button onClick={() => setSettingsOpen(true)}>
+            <button data-tutorial="settings" onClick={() => setSettingsOpen(true)}>
               <span aria-hidden="true">⚙</span>
               {t.app.menu.settings}
             </button>
@@ -501,34 +537,35 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="analysis-panel box" lang={language}>
+        <aside className="analysis-panel box" lang={language} data-tutorial="side-panel">
           <nav className="panel-tabs">
             {SIDE_PANEL_TABS.map((tab) => (
               <button
                 key={tab}
-                className={sidePanelTab === tab ? 'active' : undefined}
+                className={shownTab === tab ? 'active' : undefined}
                 onClick={() => setSidePanelTab(tab)}
               >
                 {t.app.tabs[tab]}
-                {tab === 'review' && <span className="tab-count">{deck.cards.length}</span>}
+                {tab === 'review' && <span className="tab-count">{shownDeck.cards.length}</span>}
               </button>
             ))}
           </nav>
           <div className="panel-body">
-            {sidePanelTab === 'analysis' && (
+            {shownTab === 'analysis' && (
               <AnalysisPanel
-                state={analysis}
+                state={shownAnalysis}
                 practiceMode={practiceMode}
                 onPracticeModeChange={changePracticeMode}
-                study={study}
+                study={shownStudy}
               />
             )}
-            {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
-            {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
+            {shownTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
+            {shownTab === 'review' && <ReviewPanel key={tourSample ?? 'deck'} deck={shownDeck} canSpeak={canSpeak} />}
           </div>
           <footer className="panel-footer">
             <button
-              className={sidePanelTab === 'history' ? 'active' : undefined}
+              data-tutorial="history"
+              className={shownTab === 'history' ? 'active' : undefined}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >
               <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}
