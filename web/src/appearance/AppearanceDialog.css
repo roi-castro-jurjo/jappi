@@ -1,6 +1,5 @@
 .appearance-dialog {
   width: min(640px, 94vw);
-  overflow-y: auto;
 }
 
 .appearance-section {
@@ -18,32 +17,6 @@
 .appearance-section .muted {
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-.appearance-dialog .segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 4px;
-  padding: 3px;
-  border: 2px solid var(--frame);
-  border-radius: 999px;
-  background: var(--surface-sunken);
-}
-
-.appearance-dialog .segmented button {
-  padding: 5px 14px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-display);
-  cursor: pointer;
-}
-
-.appearance-dialog .segmented button.active {
-  background: var(--accent);
-  color: var(--accent-text);
-  text-shadow: var(--outline-text);
 }
 
 .palette-grid {
@@ -158,4 +131,8 @@
   border-radius: 6px;
   background: none;
   cursor: pointer;
+}
+
+.appearance-section .segmented {
+  align-self: flex-start;
 }

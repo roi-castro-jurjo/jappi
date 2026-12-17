@@ -227,6 +227,20 @@ dialog::backdrop {
   color: var(--text);
 }
 
+.app-dialog[open],
+.settings-dialog[open],
+.kanji-detail[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .app-dialog h2 {
   margin: 0 0 12px;
   font-size: 1.25rem;
@@ -240,6 +254,35 @@ dialog::backdrop {
   position: absolute;
   top: 16px;
   right: 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+.segmented button {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  text-shadow: var(--outline-text);
+}
+
+.segmented button:hover:not(.active) {
+  color: var(--text);
 }
 
 kbd {

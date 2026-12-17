@@ -1,7 +1,7 @@
 .settings-dialog {
   width: min(620px, 94vw);
   max-height: 90vh;
-  padding: 0;
+  padding: 6px;
   border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--surface);
@@ -10,13 +10,13 @@
 }
 
 .settings-dialog > header {
-  position: sticky;
-  top: 0;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 3px solid var(--frame);
+  border-radius: 6px 6px 0 0;
   background: var(--surface-sunken);
 }
 
@@ -26,7 +26,14 @@
 }
 
 .settings-dialog h3 {
-  font-size: 1rem;
+  align-self: flex-start;
+  padding: 2px 14px;
+  border: 2px solid var(--accent-shadow);
+  border-radius: 999px;
+  background: linear-gradient(color-mix(in oklab, var(--accent) 68%, white) 0 50%, var(--accent) 50% 100%);
+  color: var(--accent-text);
+  text-shadow: var(--outline-text);
+  font-size: 0.95rem;
 }
 
 .settings-dialog p {
@@ -38,7 +45,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 18px 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px dashed var(--border);
 }
 
 .settings-section:last-child {
@@ -57,7 +64,7 @@
 
 .settings-field > span,
 .settings-field legend {
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 6px;
   padding: 0;
 }
@@ -78,9 +85,9 @@
   min-width: 0;
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--surface-sunken);
   color: var(--text);
 }
 
@@ -103,7 +110,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
 }
@@ -125,5 +132,5 @@
 
 .model-cost {
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
 }

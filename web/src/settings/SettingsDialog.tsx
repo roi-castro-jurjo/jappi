@@ -74,28 +74,30 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onClose }: 
           ✕
         </button>
       </header>
-      {loadError && <p className="error">{loadError}</p>}
-      {settings && (
-        <>
-          <ClaudeSettings settings={settings} onSave={save} />
-          <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
-        </>
-      )}
-      <WanikaniSettings />
-      <section className="settings-section">
-        <h3>Emulador</h3>
-        <label className="settings-field">
-          <span>Núcleo de Nintendo DS</span>
-          <select value={core} onChange={(e) => onCoreChange(e.target.value as DsCore)}>
-            {DS_CORES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-          <small className="muted">Cambiarlo con una partida abierta recarga la página.</small>
-        </label>
-      </section>
+      <div className="dialog-body">
+        {loadError && <p className="error">{loadError}</p>}
+        {settings && (
+          <>
+            <ClaudeSettings settings={settings} onSave={save} />
+            <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
+          </>
+        )}
+        <WanikaniSettings />
+        <section className="settings-section">
+          <h3>Emulador</h3>
+          <label className="settings-field">
+            <span>Núcleo de Nintendo DS</span>
+            <select value={core} onChange={(e) => onCoreChange(e.target.value as DsCore)}>
+              {DS_CORES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <small className="muted">Cambiarlo con una partida abierta recarga la página.</small>
+          </label>
+        </section>
+      </div>
     </dialog>
   )
 }

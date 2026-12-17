@@ -21,7 +21,7 @@ export function ModalDialog({ title, className, children, onClose }: ModalDialog
         ✕
       </button>
       {title && <h2>{title}</h2>}
-      {children}
+      <div className="dialog-body">{children}</div>
     </dialog>
   )
 }
