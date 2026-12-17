@@ -1,0 +1,138 @@
+import { useState } from 'react'
+import { formatSavedAt } from '../history/format'
+import { useI18n } from '../i18n/useI18n'
+import type { RomFile } from '../storage/romLibrary'
+import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
+import { formatOf, megabytes, romTitle } from './romNames'
+import { TagBadge } from './TagBadge'
+import type { GameLibrary } from './useGameLibrary'
+
+interface RomDetailsProps {
+  rom: RomFile
+  library: GameLibrary
+  playing: boolean
+  onPlay: () => void
+  onBack: () => void
+  onManageTags: () => void
+}
+
+export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags }: RomDetailsProps) {
+  const { t } = useI18n()
+  const text = t.library.details
+  const { catalog, changeCatalog, nicknames, playedAt, slotCounts } = library
+  const entry = romEntry(catalog, rom.name)
+  const [description, setDescription] = useState(entry.description)
+  const nickname = nicknames[rom.name]
+  const title = romTitle(rom.name)
+  const lastPlayed = playedAt[rom.name]
+  const assigned = entry.tagIds.flatMap((id) => catalog.tags.find((tag) => tag.id === id) ?? [])
+  const available = catalog.tags.filter((tag) => !entry.tagIds.includes(tag.id))
+
+  function saveDescription() {
+    if (description.trim() !== entry.description) {
+      changeCatalog((current) => describeRom(current, rom.name, description.trim()))
+    }
+  }
+
+  return (
+    <div className="library-view">
+      <div className="library-view-header">
+        <button className="button" onClick={onBack}>
+          ← {text.back}
+        </button>
+        <button className="button primary" disabled={playing} onClick={onPlay}>
+          {playing ? t.library.inGame : t.library.play}
+        </button>
+      </div>
+
+      <div className="rom-details-title">
+        <h2>{nickname ?? title}</h2>
+        {nickname && <span className="rom-original-name">{title}</span>}
+      </div>
+
+      <dl className="rom-details-facts">
+        <dt>{text.file}</dt>
+        <dd>
+          <code title={rom.path}>{rom.path}</code>
+        </dd>
+        <dt>{text.format}</dt>
+        <dd>
+          {formatOf(rom.name)} · {megabytes(rom.size)} MB
+        </dd>
+        <dt>{text.lastPlayed}</dt>
+        <dd>{lastPlayed ? formatSavedAt(lastPlayed) : t.library.neverPlayed}</dd>
+        <dt>{text.saveStates}</dt>
+        <dd>{slotCounts.get(rom.name) ?? 0}</dd>
+      </dl>
+
+      <section className="rom-details-section">
+        <h3>{text.description}</h3>
+        <textarea
+          value={description}
+          rows={4}
+          maxLength={2000}
+          placeholder={text.descriptionPlaceholder}
+          onChange={(e) => setDescription(e.target.value)}
+          onBlur={saveDescription}
+        />
+      </section>
+
+      <section className="rom-details-section">
+        <div className="rom-details-section-header">
+          <h3>{text.tags}</h3>
+          <button className="button" onClick={onManageTags}>
+            {text.manageTags}
+          </button>
+        </div>
+        <p className="muted">{text.tagsHint}</p>
+        {assigned.length === 0 && <p className="muted">{text.noTags}</p>}
+        <ul className="rom-assigned-tags">
+          {assigned.map((tag, index) => (
+            <li key={tag.id}>
+              <TagBadge tag={tag} />
+              <span className="rom-assigned-tag-name">{tag.name}</span>
+              <button
+                className="icon-button"
+                title={text.moveUp}
+                disabled={index === 0}
+                onClick={() => changeCatalog((current) => moveRomTag(current, rom.name, tag.id, -1))}
+              >
+                ▲
+              </button>
+              <button
+                className="icon-button"
+                title={text.moveDown}
+                disabled={index === assigned.length - 1}
+                onClick={() => changeCatalog((current) => moveRomTag(current, rom.name, tag.id, 1))}
+              >
+                ▼
+              </button>
+              <button
+                className="icon-button"
+                title={text.removeTag}
+                onClick={() => changeCatalog((current) => toggleRomTag(current, rom.name, tag.id))}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+        {available.length > 0 && (
+          <div className="rom-available-tags">
+            <span className="muted">{text.addTag}</span>
+            {available.map((tag) => (
+              <button
+                key={tag.id}
+                className="tag-add"
+                title={tag.name}
+                onClick={() => changeCatalog((current) => toggleRomTag(current, rom.name, tag.id))}
+              >
+                + <TagBadge tag={tag} />
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
