@@ -30,14 +30,14 @@ async function isUpToDate() {
 
 async function listPackageFiles(packageName) {
   const response = await fetch(`${FILE_LIST_API}/${packageName}@${EMULATORJS_VERSION}?structure=flat`)
-  if (!response.ok) throw new Error(`No se pudo listar ${packageName}: ${response.status}`)
+  if (!response.ok) throw new Error(`Could not list ${packageName}: ${response.status}`)
   const { files } = await response.json()
   return files.map((file) => file.name)
 }
 
 async function download(packageName, file, destination) {
   const response = await fetch(`${FILE_CDN}/${packageName}@${EMULATORJS_VERSION}${file}`)
-  if (!response.ok) throw new Error(`No se pudo descargar ${packageName}${file}: ${response.status}`)
+  if (!response.ok) throw new Error(`Could not download ${packageName}${file}: ${response.status}`)
   const outputPath = path.join(TARGET_DIR, destination)
   await mkdir(path.dirname(outputPath), { recursive: true })
   await writeFile(outputPath, Buffer.from(await response.arrayBuffer()))
@@ -46,7 +46,7 @@ async function download(packageName, file, destination) {
 async function syncSource({ packageName, includes, destination }) {
   const files = (await listPackageFiles(packageName)).filter(includes)
   await Promise.all(files.map((file) => download(packageName, file, destination(file))))
-  console.log(`${packageName}@${EMULATORJS_VERSION}: ${files.length} archivos`)
+  console.log(`${packageName}@${EMULATORJS_VERSION}: ${files.length} files`)
 }
 
 if (await isUpToDate()) process.exit(0)
