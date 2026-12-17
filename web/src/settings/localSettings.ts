@@ -104,6 +104,16 @@ export function storeTutorialSeen() {
   writeSetting(TUTORIAL_SEEN_KEY, 'true')
 }
 
+const SPENDING_BACKFILLED_KEY = 'jappi.spendingBackfilled'
+
+export function loadSpendingBackfilled(): boolean {
+  return readSetting(SPENDING_BACKFILLED_KEY) === 'true'
+}
+
+export function storeSpendingBackfilled() {
+  writeSetting(SPENDING_BACKFILLED_KEY, 'true')
+}
+
 const WANIKANI_TOKEN_KEY = 'jappi.wanikaniToken'
 const WANIKANI_SYNCED_AT_KEY = 'jappi.wanikaniSyncedAt'
 
