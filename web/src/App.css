@@ -205,6 +205,16 @@
   font-size: 0.75rem;
 }
 
+.battle-row .battle-button {
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.battle-row .battle-button kbd {
+  font-size: 0.65rem;
+}
+
 .secondary-menu {
   display: flex;
   flex-direction: column;

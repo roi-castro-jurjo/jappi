@@ -382,6 +382,9 @@ export default function App() {
     setTutorial(null)
   }
 
+  const pauseKey = hotkeyName(emulator, 'pause')
+  const saveStatesKey = hotkeyName(emulator, 'saveStates')
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (isDialogOpen() || tutorial) return
     if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'fullscreen'))) {
@@ -390,6 +393,10 @@ export default function App() {
     }
     if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'pause'))) {
       togglePause()
+      return
+    }
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'saveStates'))) {
+      void openSaveStates()
       return
     }
     if (!isPlainKeyPress(event, ANALYZE_KEY)) return
@@ -540,6 +547,7 @@ export default function App() {
                   <span aria-hidden={paused}>{t.app.menu.pause}</span>
                   <span aria-hidden={!paused}>{t.app.menu.resume}</span>
                 </span>
+                {pauseKey && <kbd>{pauseKey}</kbd>}
               </button>
               <button
                 className="battle-button"
@@ -549,6 +557,7 @@ export default function App() {
                 disabled={!emulator}
               >
                 {t.app.menu.saveStates}
+                {saveStatesKey && <kbd>{saveStatesKey}</kbd>}
               </button>
             </div>
           </nav>
@@ -607,7 +616,8 @@ export default function App() {
                 {emulator && fullscreen.active && (
                   <FullscreenHints
                     paused={paused}
-                    pauseKey={hotkeyName(emulator, 'pause')}
+                    pauseKey={pauseKey}
+                    saveStatesKey={saveStatesKey}
                     exitKey={hotkeyName(emulator, 'fullscreen')}
                   />
                 )}

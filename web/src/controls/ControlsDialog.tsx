@@ -101,6 +101,10 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
           <span className="hotkey-name">{keyboard.pause}</span>
           <KeyChip capture={capture} target="pause" />
         </div>
+        <div className="key-binding">
+          <span className="hotkey-name">{t.app.menu.saveStates}</span>
+          <KeyChip capture={capture} target="saveStates" />
+        </div>
         {speedControls && (
           <div className="key-binding">
             <span className="hotkey-name">{keyboard.fastForward}</span>
