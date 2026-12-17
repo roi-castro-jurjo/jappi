@@ -202,9 +202,8 @@
 }
 
 .icon-button:hover:not(:disabled) {
-  border-color: var(--frame);
-  background: var(--select);
-  color: var(--select-text);
+  border-color: var(--select);
+  background: var(--select-soft);
 }
 
 .icon-button:disabled {

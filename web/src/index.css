@@ -1,53 +1,66 @@
 :root {
-  --bg: #cfe8ee;
-  --bg-stripe: #c2e0e8;
-  --surface: #fbfaf4;
-  --surface-sunken: #eef3f1;
-  --text: #2a323d;
-  --muted: #66727f;
-  --border: #b9c9cf;
-  --frame: #3b4a5e;
-  --frame-inner: #9fd6e0;
-  --accent: #2f78c4;
+  --c-bg: #cfe3f7;
+  --c-pattern: #b5d0ef;
+  --c-surface: #ffffff;
+  --c-text: #283048;
+  --c-frame: #3a4766;
+  --c-ring: #8fb3e0;
+  --c-accent: #3466c2;
+  --c-select: #f08030;
+  --c-console: #2f4f8f;
+
+  --bg: var(--c-bg);
+  --pattern: var(--c-pattern);
+  --surface: var(--c-surface);
+  --text: var(--c-text);
+  --frame: var(--c-frame);
+  --frame-inner: var(--c-ring);
+  --accent: var(--c-accent);
+  --select: var(--c-select);
+  --screen-bezel: var(--c-console);
+
+  --surface-sunken: color-mix(in oklab, var(--c-surface) 90%, var(--c-ring));
+  --muted: color-mix(in oklab, var(--c-text) 62%, var(--c-surface));
+  --border: color-mix(in oklab, var(--c-text) 18%, var(--c-surface));
+  --accent-shadow: color-mix(in oklab, var(--c-accent) 62%, black);
   --accent-text: #ffffff;
-  --accent-shadow: #1d4f86;
-  --select: #ffe48a;
-  --select-text: #2a323d;
-  --danger: #c8443a;
-  --danger-shadow: #8c2a23;
-  --button-top: #ffffff;
-  --button-bottom: #e3ecef;
-  --button-shadow: #9fb1b9;
-  --screen-bezel: #2b3442;
-  --backdrop: rgb(20 30 45 / 0.55);
+  --select-soft: color-mix(in oklab, var(--c-select) 22%, var(--c-surface));
+  --select-text: var(--c-text);
+  --button-top: color-mix(in oklab, var(--c-surface) 80%, white);
+  --button-bottom: color-mix(in oklab, var(--c-surface) 86%, var(--c-ring));
+  --button-shadow: color-mix(in oklab, var(--c-frame) 55%, var(--c-surface));
+  --screen-bezel-shade: color-mix(in oklab, var(--c-console) 62%, black);
+  --backdrop: color-mix(in oklab, var(--c-frame) 60%, transparent);
+  --danger: #d8344a;
+  --danger-shadow: #8e1c2c;
+
+  --tone-red: #e0483e;
+  --tone-blue: #3f7fd6;
+  --tone-green: #45a64a;
+  --tone-yellow: #e2ad1f;
+
+  --box-shadow:
+    inset 0 0 0 3px var(--surface),
+    inset 0 0 0 6px var(--frame-inner),
+    0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent);
+  --outline-text:
+    -1px -1px 0 var(--accent-shadow),
+    1px -1px 0 var(--accent-shadow),
+    -1px 1px 0 var(--accent-shadow),
+    1px 1px 0 var(--accent-shadow);
+
   --font-display: 'DotGothic16', 'Yu Gothic UI', 'Hiragino Sans', system-ui, sans-serif;
   --font-body: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  --radius: 10px;
+  --radius: 12px;
   font-family: var(--font-body);
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #111a2b;
-  --bg-stripe: #142036;
-  --surface: #1c283c;
-  --surface-sunken: #17212f;
-  --text: #e8eef7;
-  --muted: #95a5bb;
-  --border: #33445e;
-  --frame: #070c16;
-  --frame-inner: #3f6596;
-  --accent: #5b9df0;
-  --accent-text: #0b1424;
-  --accent-shadow: #2d5d9c;
-  --select: #c9a33c;
-  --select-text: #10161f;
-  --danger: #ee6a5f;
-  --danger-shadow: #9b3a32;
-  --button-top: #2a3a54;
-  --button-bottom: #213049;
-  --button-shadow: #0b1222;
-  --screen-bezel: #070b13;
+  --surface-sunken: color-mix(in oklab, var(--c-surface) 86%, black);
+  --button-top: color-mix(in oklab, var(--c-surface) 88%, white);
+  --button-bottom: var(--c-surface);
+  --button-shadow: var(--c-frame);
   --backdrop: rgb(0 0 0 / 0.65);
   color-scheme: dark;
 }
@@ -66,11 +79,27 @@ body {
   margin: 0;
   color: var(--text);
   background-color: var(--bg);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--bg) 0 14px,
-    var(--bg-stripe) 14px 28px
-  );
+}
+
+:root[data-pattern='dots'] body {
+  background-image:
+    radial-gradient(var(--pattern) 2.5px, transparent 3px),
+    radial-gradient(var(--pattern) 2.5px, transparent 3px);
+  background-size: 24px 24px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+
+:root[data-pattern='stripes'] body {
+  background-image: repeating-linear-gradient(-45deg, var(--bg) 0 14px, var(--pattern) 14px 28px);
+}
+
+:root[data-pattern='grid'] body {
+  background-image:
+    linear-gradient(var(--pattern) 2px, transparent 2px),
+    linear-gradient(90deg, var(--pattern) 2px, transparent 2px);
+  background-size: 28px 28px;
 }
 
 h1,
@@ -83,12 +112,10 @@ h3,
 }
 
 .box {
-  border: 3px solid var(--frame);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow:
-    inset 0 0 0 3px var(--frame-inner),
-    0 4px 0 rgb(0 0 0 / 0.18);
+  box-shadow: var(--box-shadow);
 }
 
 button,
@@ -104,11 +131,13 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 6px 14px;
   border: 2px solid var(--frame);
-  border-radius: 8px;
-  background: linear-gradient(var(--button-top), var(--button-bottom));
-  box-shadow: 0 3px 0 var(--button-shadow);
+  border-radius: 999px;
+  background: linear-gradient(var(--button-top) 0 50%, var(--button-bottom) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 3px 0 var(--button-shadow);
   color: var(--text);
   font-family: var(--font-display);
   cursor: pointer;
@@ -118,8 +147,10 @@ textarea {
 }
 
 .button:hover:not(:disabled) {
-  background: var(--select);
-  color: var(--select-text);
+  border-color: var(--select);
+  box-shadow:
+    0 0 0 2px var(--select),
+    0 3px 0 var(--button-shadow);
 }
 
 .button:active:not(:disabled) {
@@ -127,18 +158,24 @@ textarea {
   box-shadow: 0 0 0 var(--button-shadow);
 }
 
-.button.primary {
-  border-color: var(--accent-shadow);
-  background: var(--accent);
-  box-shadow: 0 3px 0 var(--accent-shadow);
-  color: var(--accent-text);
+.button.primary,
+.button.danger {
+  --tone: var(--accent);
+  border-color: color-mix(in oklab, var(--tone) 55%, black);
+  background: linear-gradient(color-mix(in oklab, var(--tone) 72%, white) 0 50%, var(--tone) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 3px 0 color-mix(in oklab, var(--tone) 50%, black);
+  color: #fff;
+  text-shadow:
+    -1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    -1px 1px 0 color-mix(in oklab, var(--tone) 45%, black),
+    1px 1px 0 color-mix(in oklab, var(--tone) 45%, black);
 }
 
 .button.danger {
-  border-color: var(--danger-shadow);
-  background: var(--danger);
-  box-shadow: 0 3px 0 var(--danger-shadow);
-  color: #fff;
+  --tone: var(--danger);
 }
 
 .button:disabled {
@@ -162,7 +199,7 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--select);
 }
 
 :focus-visible {
@@ -182,19 +219,17 @@ dialog::backdrop {
   position: relative;
   width: min(560px, 94vw);
   max-height: 90vh;
-  padding: 20px;
-  border: 3px solid var(--frame);
+  padding: 22px;
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow:
-    inset 0 0 0 3px var(--frame-inner),
-    0 4px 0 rgb(0 0 0 / 0.18);
+  box-shadow: var(--box-shadow);
   color: var(--text);
 }
 
 .app-dialog h2 {
   margin: 0 0 12px;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
 }
 
 .app-dialog p {
@@ -203,12 +238,12 @@ dialog::backdrop {
 
 .dialog-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 16px;
+  right: 16px;
 }
 
 kbd {
-  padding: 1px 6px;
+  padding: 0 6px;
   border: 2px solid var(--frame);
   border-bottom-width: 3px;
   border-radius: 5px;
@@ -216,6 +251,7 @@ kbd {
   color: var(--text);
   font-family: var(--font-display);
   font-size: 0.85em;
+  text-shadow: none;
 }
 
 ::-webkit-scrollbar {
@@ -226,7 +262,7 @@ kbd {
 ::-webkit-scrollbar-thumb {
   border: 2px solid var(--surface);
   border-radius: 6px;
-  background: var(--border);
+  background: var(--frame-inner);
 }
 
 ::-webkit-scrollbar-track {

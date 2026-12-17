@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
+import { AppearanceDialog } from './appearance/AppearanceDialog'
+import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
@@ -34,7 +36,6 @@ import {
 } from './settings/localSettings'
 import { fetchServerSettings } from './settings/serverSettings'
 import { SettingsDialog } from './settings/SettingsDialog'
-import { useTheme } from './settings/theme'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
@@ -70,6 +71,10 @@ function urlForRom(name: string, slot?: number): string {
 type SidePanelTab = 'analysis' | 'history' | 'review'
 
 const WORKSPACE_STYLE = { '--ds-ratio': DS_SCREEN_WIDTH / (DS_SCREEN_HEIGHT * 2) } as CSSProperties
+
+function tone(variable: string): CSSProperties {
+  return { '--tone': `var(${variable})` } as CSSProperties
+}
 
 const SIDE_PANEL_TABS: { tab: SidePanelTab; label: string }[] = [
   { tab: 'analysis', label: 'Análisis' },
@@ -112,11 +117,12 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [statsOpen, setStatsOpen] = useState(false)
   const [controlsOpen, setControlsOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
   const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
   const library = useGameLibrary()
-  const [theme, toggleTheme] = useTheme()
+  const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
@@ -317,13 +323,18 @@ export default function App() {
           <strong>{currentRom ? romTitle(currentRom) : 'Ningún juego en marcha'}</strong>
           <span className="status">{status}</span>
         </div>
-        {emulator && <span className={fps !== null && fps < 58 ? 'fps slow' : 'fps'}>{fps ?? '–'} FPS</span>}
+        {emulator && (
+          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title="Fotogramas por segundo">
+            {fps ?? '--'}
+            <small>FPS</small>
+          </span>
+        )}
         <button
-          className="button theme-toggle"
-          title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          onClick={toggleTheme}
+          className="button mode-toggle"
+          title={appearance.appearance.mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          onClick={appearance.toggleMode}
         >
-          {theme === 'dark' ? '☀' : '☾'}
+          {appearance.appearance.mode === 'dark' ? '☀' : '☾'}
         </button>
       </header>
       {libraryOpen && (
@@ -390,6 +401,7 @@ export default function App() {
           </dl>
         </ModalDialog>
       )}
+      {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog
           core={core}
@@ -402,36 +414,61 @@ export default function App() {
       <div className="workspace" style={WORKSPACE_STYLE}>
         <div className="side-column">
           <nav className="game-menu box" aria-label="Menú del juego">
-            <ul className="menu-list">
-              <li>
-                <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
-                  Analizar <kbd>T</kbd>
-                </button>
-              </li>
-              <li>
-                <button onClick={paused ? resume : pause} disabled={!emulator}>
-                  {paused ? 'Reanudar' : 'Pausa'}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => void openSaveStates()} disabled={!emulator}>
-                  Estados
-                </button>
-              </li>
-            </ul>
+            <button
+              className="battle-button big"
+              style={tone('--tone-red')}
+              onClick={() => void analyzeScreen()}
+              disabled={!emulator || analysis.kind === 'loading'}
+            >
+              Analizar <kbd>T</kbd>
+            </button>
+            <div className="battle-row">
+              <button
+                className="battle-button"
+                style={tone('--tone-blue')}
+                onClick={paused ? resume : pause}
+                disabled={!emulator}
+              >
+                {paused ? 'Seguir' : 'Pausa'}
+              </button>
+              <button
+                className="battle-button"
+                style={tone('--tone-green')}
+                onClick={() => void openSaveStates()}
+                disabled={!emulator}
+              >
+                Estados
+              </button>
+            </div>
           </nav>
           <nav className="secondary-menu" aria-label="Más opciones">
             <button onClick={() => setLibraryOpen(true)} disabled={starting}>
-              <span aria-hidden="true">▤</span> Biblioteca
+              <span aria-hidden="true" style={tone('--tone-yellow')}>
+                ▤
+              </span>
+              Biblioteca
             </button>
             <button onClick={() => setStatsOpen(true)}>
-              <span aria-hidden="true">▥</span> Estadísticas
+              <span aria-hidden="true" style={tone('--tone-green')}>
+                ▥
+              </span>
+              Estadísticas
             </button>
             <button onClick={() => setControlsOpen(true)}>
-              <span aria-hidden="true">✥</span> Controles
+              <span aria-hidden="true" style={tone('--tone-blue')}>
+                ✥
+              </span>
+              Controles
+            </button>
+            <button onClick={() => setAppearanceOpen(true)}>
+              <span aria-hidden="true" style={tone('--tone-red')}>
+                ◐
+              </span>
+              Personalizar
             </button>
             <button onClick={() => setSettingsOpen(true)}>
-              <span aria-hidden="true">⚙</span> Ajustes
+              <span aria-hidden="true">⚙</span>
+              Ajustes
             </button>
           </nav>
         </div>
