@@ -85,6 +85,7 @@ export interface DsEmulator {
   closeSettingsMenu(): void
   handleSettingsResize(): void
   toggleFullscreen(fullscreen: boolean): void
+  getElementSize(element: Element): { width: number; height: number }
   keyLookup(key: number | string | undefined): number | string
   checkGamepadInputs(): void
   saveSettings(): void
@@ -113,6 +114,7 @@ const SCREENSHOT_TIMEOUT_MS = 3000
 const SAVE_INTERVAL_SECONDS = '30'
 const DEFAULT_VOLUME = 0.5
 const EMULATORJS_SETTINGS_KEY = 'ejs-settings'
+const SETTINGS_MENU_PADDING = 20
 
 const ABSOLUTE_TOUCH_OPTION: Record<DsCore, [option: string, value: string]> = {
   melonds: ['melonds_touch_mode', 'Touch'],
@@ -205,6 +207,16 @@ export function toggleEmulatorSettings(emulator: DsEmulator) {
   emulator.settingsMenuOpen = true
   emulator.handleSettingsResize()
   emulator.settingsMenu.style.display = ''
+  sizeSettingsMenu(emulator)
+}
+
+function sizeSettingsMenu(emulator: DsEmulator) {
+  const transition = emulator.settingsMenu.querySelector<HTMLElement>('.ejs_settings_transition')
+  const shownMenu = transition?.querySelector(':scope > :not([hidden])')
+  if (!transition || !shownMenu || transition.offsetWidth > SETTINGS_MENU_PADDING) return
+  const size = emulator.getElementSize(shownMenu)
+  transition.style.width = `${size.width + SETTINGS_MENU_PADDING}px`
+  transition.style.height = `${size.height}px`
 }
 
 export function openGamepadSettings(emulator: DsEmulator) {

@@ -2,6 +2,12 @@
   width: min(560px, 94vw);
 }
 
+.controls-dialog .dialog-body {
+  padding-right: 16px;
+  padding-bottom: 6px;
+  scrollbar-gutter: stable;
+}
+
 .controls-section {
   display: flex;
   flex-direction: column;
