@@ -5,6 +5,8 @@ export interface StudyActions {
   savedIds: Set<string>
   canSpeak: boolean
   saveCard: (card: StudyCard) => void
+  knownKanji: Set<string>
+  setKanjiKnown: (character: string, known: boolean) => void
 }
 
 export function SpeakButton({ text, canSpeak }: { text: string; canSpeak: boolean }) {

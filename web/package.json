@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sync-emulatorjs": "node scripts/sync-emulatorjs.mjs",
+    "generate-jlpt-levels": "node scripts/generate-jlpt-levels.mjs",
     "predev": "npm run sync-emulatorjs",
     "dev": "vite",
     "prebuild": "npm run sync-emulatorjs",

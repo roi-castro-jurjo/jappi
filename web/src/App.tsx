@@ -17,6 +17,9 @@ import { isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
+import { seenScreen } from './kanji/screens'
+import { StatsPanel } from './kanji/StatsPanel'
+import { useKanjiProgress } from './kanji/useKanjiProgress'
 import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings'
 import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
@@ -42,7 +45,7 @@ function urlForRom(name: string): string {
   return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
 }
 
-type SidePanelTab = 'analysis' | 'history' | 'review'
+type SidePanelTab = 'analysis' | 'history' | 'review' | 'stats'
 
 interface AnalyzedScreen {
   id: string
@@ -69,12 +72,15 @@ export default function App() {
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const deck = useDeck()
   const analysisHistory = useHistory()
+  const kanjiProgress = useKanjiProgress()
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {
     savedIds: deck.savedIds,
     canSpeak,
     saveCard: (card) => void deck.addCard(card),
+    knownKanji: kanjiProgress.knownKanji,
+    setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
   }
 
   const startFromUrl = useEffectEvent(() => {
@@ -170,7 +176,9 @@ export default function App() {
         return showAnalyzedScreen({ ...previous, response: { ...previous.response, cached: true } })
       }
       const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
-      lastAnalyzedScreen.current = { id: await saveToHistory(frame, response), pixels, response }
+      const id = await saveToHistory(frame, response)
+      lastAnalyzedScreen.current = { id, pixels, response }
+      void kanjiProgress.recordScreens([seenScreen(id, response)])
       showAnalyzedScreen(lastAnalyzedScreen.current)
     } catch (e) {
       setAnalysis({ kind: 'error', message: errorMessage(e) })
@@ -243,6 +251,12 @@ export default function App() {
             >
               Repaso ({deck.cards.length})
             </button>
+            <button
+              className={sidePanelTab === 'stats' ? 'active' : undefined}
+              onClick={() => setSidePanelTab('stats')}
+            >
+              Estadísticas
+            </button>
           </nav>
           {sidePanelTab === 'analysis' && (
             <AnalysisPanel
@@ -254,6 +268,14 @@ export default function App() {
           )}
           {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
           {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
+          {sidePanelTab === 'stats' && (
+            <StatsPanel
+              tracker={kanjiProgress}
+              deck={deck}
+              history={analysisHistory}
+              onOpenScreen={openHistoryEntry}
+            />
+          )}
         </aside>
       </div>
 

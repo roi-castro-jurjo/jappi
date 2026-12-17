@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { jlptLevelOf } from '../kanji/jlpt'
 import { cardFromKanji, kanjiCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { Kanji } from './types'
@@ -21,12 +22,17 @@ interface KanjiCardsProps {
 
 function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'> & { kanji: Kanji }) {
   const [revealed, setRevealed] = useState(false)
-  const showDetails = !practiceMode || revealed
+  const known = study.knownKanji.has(kanji.character)
+  const showDetails = !practiceMode || revealed || known
+  const level = jlptLevelOf(kanji.character)
   return (
-    <li className="kanji-card">
+    <li className={known ? 'kanji-card known' : 'kanji-card'}>
       <div className="kanji-side">
         <span className="kanji-character" lang="ja">
           {kanji.character}
+        </span>
+        <span className="jlpt-badge" title={level ? `Nivel JLPT ${level}` : 'No está en las listas JLPT'}>
+          {level ?? '—'}
         </span>
         <SaveCardButton
           saved={study.savedIds.has(kanjiCardId(kanji))}
@@ -54,6 +60,14 @@ function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'
             Revelar
           </button>
         )}
+        <label className="known-toggle">
+          <input
+            type="checkbox"
+            checked={known}
+            onChange={(e) => study.setKanjiKnown(kanji.character, e.target.checked)}
+          />
+          Lo sé
+        </label>
       </div>
     </li>
   )
@@ -61,9 +75,15 @@ function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'
 
 export function KanjiCards({ kanji, practiceMode, study }: KanjiCardsProps) {
   if (kanji.length === 0) return null
+  const knownCount = kanji.filter((entry) => study.knownKanji.has(entry.character)).length
   return (
     <section className="kanji-section">
-      <h2>Kanji en pantalla</h2>
+      <h2>
+        Kanji en pantalla{' '}
+        <span className="muted">
+          {knownCount}/{kanji.length} conocidos
+        </span>
+      </h2>
       <ul className="kanji-cards">
         {kanji.map((entry) => (
           <KanjiCard key={entry.character} kanji={entry} practiceMode={practiceMode} study={study} />

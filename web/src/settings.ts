@@ -36,3 +36,23 @@ export function loadPracticeMode(): boolean {
 export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
 }
+
+const WANIKANI_TOKEN_KEY = 'jappi.wanikaniToken'
+const WANIKANI_SYNCED_AT_KEY = 'jappi.wanikaniSyncedAt'
+
+export function loadWanikaniToken(): string {
+  return readSetting(WANIKANI_TOKEN_KEY) ?? ''
+}
+
+export function storeWanikaniToken(token: string) {
+  writeSetting(WANIKANI_TOKEN_KEY, token)
+}
+
+export function loadWanikaniSyncedAt(): number | null {
+  const stored = Number(readSetting(WANIKANI_SYNCED_AT_KEY))
+  return stored > 0 ? stored : null
+}
+
+export function storeWanikaniSyncedAt(syncedAt: number) {
+  writeSetting(WANIKANI_SYNCED_AT_KEY, String(syncedAt))
+}

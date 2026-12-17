@@ -258,3 +258,32 @@
   padding: 0 3px;
   font-size: 0.7rem;
 }
+
+.kanji-card.known {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.jlpt-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.known-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.kanji-section h2 .muted {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
