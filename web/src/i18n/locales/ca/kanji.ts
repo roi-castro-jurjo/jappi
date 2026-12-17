@@ -60,6 +60,12 @@ export const kanji: Messages['kanji'] = {
     settings: 'Configuració',
     synced: (count) => `${count} kanji sincronitzats.`,
     lastSync: (date) => `Última sincronització: ${date}`,
+    autoSync: {
+      done: 'Sincronització automàtica d’estadístiques amb WaniKani completada',
+      failed: 'Sincronització d’estadístiques amb WaniKani fallida',
+      failedDetail: 'No s’han pogut actualitzar les estadístiques i poden estar desactualitzades.',
+      showMore: 'Mostra’n més',
+    },
   },
   browser: {
     title: 'Els teus kanji',

@@ -60,6 +60,12 @@ export const kanji: Messages['kanji'] = {
     settings: 'Ezarpenak',
     synced: (count) => `${count} kanji sinkronizatuta.`,
     lastSync: (date) => `Azken sinkronizazioa: ${date}`,
+    autoSync: {
+      done: 'Estatistiken sinkronizazio automatikoa WaniKanirekin osatuta',
+      failed: 'Estatistiken sinkronizazioak WaniKanirekin huts egin du',
+      failedDetail: 'Ezin izan dira estatistikak eguneratu eta zaharkituta egon daitezke.',
+      showMore: 'Ikusi gehiago',
+    },
   },
   browser: {
     title: 'Zure kanjiak',
