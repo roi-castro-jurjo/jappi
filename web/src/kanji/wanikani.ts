@@ -1,5 +1,7 @@
 import { AppError } from '../i18n/errors'
+import { storeWanikaniSyncedAt } from '../settings/localSettings'
 import type { WanikaniProgress } from './progressStore'
+import type { KanjiProgressTracker } from './useKanjiProgress'
 
 const API_URL = 'https://api.wanikani.com/v2'
 const API_REVISION = '20170710'
@@ -72,4 +74,11 @@ export async function fetchWanikaniProgress(token: string): Promise<Map<string, 
     })
   }
   return progress
+}
+
+export async function syncWanikaniProgress(token: string, tracker: KanjiProgressTracker): Promise<number> {
+  const progress = await fetchWanikaniProgress(token)
+  await tracker.applyWanikani(progress)
+  storeWanikaniSyncedAt(Date.now())
+  return progress.size
 }

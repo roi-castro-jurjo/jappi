@@ -32,6 +32,7 @@ import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
+import { useWanikaniAutoSync } from './kanji/useWanikaniAutoSync'
 import {
   forgetWanikaniSyncedAt,
   loadEmulatorSound,
@@ -146,6 +147,7 @@ export default function App() {
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
+  useWanikaniAutoSync(kanjiProgress)
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {

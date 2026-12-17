@@ -18,6 +18,7 @@ export interface SeenScreen {
 
 export interface KanjiProgressTracker {
   progress: Map<string, KanjiProgress>
+  ready: boolean
   knownKanji: Set<string>
   recordScreens: (screens: SeenScreen[]) => Promise<number>
   setKnown: (character: string, known: boolean) => Promise<void>
@@ -44,12 +45,14 @@ function recordScreen(entry: KanjiProgress, screen: SeenScreen, now: number): Ka
 
 export function useKanjiProgress(): KanjiProgressTracker {
   const [progress, setProgress] = useState(new Map<string, KanjiProgress>())
+  const [ready, setReady] = useState(false)
   const latest = useRef(progress)
 
   useEffect(() => {
     void loadKanjiProgress().then((records) => {
       latest.current = new Map(records.map((record) => [record.character, record]))
       setProgress(latest.current)
+      setReady(true)
     })
   }, [])
 
@@ -104,5 +107,5 @@ export function useKanjiProgress(): KanjiProgressTracker {
     setProgress(latest.current)
   }
 
-  return { progress, knownKanji, recordScreens, setKnown, applyWanikani, reset }
+  return { progress, ready, knownKanji, recordScreens, setKnown, applyWanikani, reset }
 }
