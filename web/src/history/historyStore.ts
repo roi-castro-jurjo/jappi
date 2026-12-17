@@ -1,4 +1,4 @@
-import { deleteRecord, getAllRecords, putRecord } from '../storage/database'
+import { clearStore, deleteRecord, getAllRecords, putRecord } from '../storage/database'
 import type { HistoryRecord } from './types'
 
 export async function loadHistory(): Promise<HistoryRecord[]> {
@@ -12,4 +12,8 @@ export function storeHistoryRecord(record: HistoryRecord): Promise<void> {
 
 export function removeHistoryRecord(id: string): Promise<void> {
   return deleteRecord('history', id)
+}
+
+export function clearHistory(): Promise<void> {
+  return clearStore('history')
 }

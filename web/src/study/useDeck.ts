@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadDeck, removeCard, storeCard } from './deck'
+import { clearDeck, loadDeck, removeCard, storeCard } from './deck'
 import { scheduleReview } from './scheduler'
 import type { Grade, StudyCard } from './types'
 
@@ -9,6 +9,7 @@ export interface Deck {
   addCard: (card: StudyCard) => Promise<void>
   deleteCard: (id: string) => Promise<void>
   gradeCard: (card: StudyCard, grade: Grade) => Promise<void>
+  clear: () => Promise<void>
 }
 
 export function useDeck(): Deck {
@@ -37,5 +38,10 @@ export function useDeck(): Deck {
     setCards((current) => current.map((existing) => (existing.id === card.id ? graded : existing)))
   }
 
-  return { cards, savedIds, addCard, deleteCard, gradeCard }
+  async function clear() {
+    await clearDeck()
+    setCards([])
+  }
+
+  return { cards, savedIds, addCard, deleteCard, gradeCard, clear }
 }
