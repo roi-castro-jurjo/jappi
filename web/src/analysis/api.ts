@@ -1,7 +1,5 @@
 import type { AnalyzeResponse } from './types'
 
-const UPSCALE_FACTOR = 4
-
 async function upscalePixelated(png: Blob, factor: number): Promise<Blob> {
   const frame = await createImageBitmap(png)
   const canvas = new OffscreenCanvas(frame.width * factor, frame.height * factor)
@@ -21,8 +19,8 @@ function toBase64(blob: Blob): Promise<string> {
   })
 }
 
-export async function requestScreenAnalysis(framePng: Blob): Promise<AnalyzeResponse> {
-  const image = await toBase64(await upscalePixelated(framePng, UPSCALE_FACTOR))
+export async function requestScreenAnalysis(framePng: Blob, upscaleFactor: number): Promise<AnalyzeResponse> {
+  const image = await toBase64(await upscalePixelated(framePng, upscaleFactor))
   const response = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

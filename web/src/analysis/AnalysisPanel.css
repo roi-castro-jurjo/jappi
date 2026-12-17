@@ -6,7 +6,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  max-height: calc(160px * 3);
+  max-height: 768px;
   overflow-y: auto;
 }
 
