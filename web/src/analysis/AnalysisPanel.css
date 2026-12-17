@@ -38,6 +38,7 @@
 
 .japanese {
   font-size: 1.35rem;
+  line-height: 2.2;
 }
 
 .translation {
@@ -84,4 +85,107 @@
 .grammar li {
   padding-left: 8px;
   border-left: 3px solid var(--accent);
+}
+
+.practice-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.japanese rt {
+  font-size: 0.55em;
+  color: var(--muted);
+}
+
+.japanese rt.hidden-reading {
+  visibility: hidden;
+}
+
+.reveal {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.word-reading {
+  color: var(--muted);
+}
+
+.kanji-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.kanji-section h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.kanji-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.kanji-card {
+  display: flex;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.kanji-character {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.kanji-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.kanji-usages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 0.95rem;
+}
+
+.kanji-usage-reading {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.kanji-meaning {
+  font-weight: 600;
+}
+
+.kanji-label {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
 }

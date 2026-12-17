@@ -14,15 +14,35 @@ export interface GrammarPoint {
   explanation: string
 }
 
+export interface FuriganaSegment {
+  text: string
+  reading: string | null
+}
+
 export interface Line {
   text: string
+  furigana: FuriganaSegment[]
   translation: string
   words: Word[]
   grammar: GrammarPoint[]
 }
 
+export interface KanjiUsage {
+  word: string
+  reading: string
+}
+
+export interface Kanji {
+  character: string
+  meaning: string
+  onyomi: string[]
+  kunyomi: string[]
+  usages: KanjiUsage[]
+}
+
 export interface ScreenAnalysis {
   lines: Line[]
+  kanji: Kanji[]
   context: string
 }
 
