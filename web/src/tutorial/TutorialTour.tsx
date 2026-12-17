@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { useI18n } from '../i18n/useI18n'
-import { TUTORIAL_STEPS } from './steps'
+import { TUTORIAL_STEPS, type TutorialStep } from './steps'
 import { useTargetRect, type TargetRect } from './useTargetRect'
 import './Tutorial.css'
 
@@ -39,35 +39,44 @@ function spotlightStyle(rect: TargetRect): CSSProperties {
   }
 }
 
-export function TutorialTour({ onExit }: { onExit: () => void }) {
+interface TutorialTourProps {
+  step: TutorialStep
+  onStepChange: (step: TutorialStep) => void
+  onExit: () => void
+}
+
+function stepAt(index: number): TutorialStep {
+  return TUTORIAL_STEPS[Math.min(Math.max(index, 0), TUTORIAL_STEPS.length - 1)]
+}
+
+export function TutorialTour({ step, onStepChange, onExit }: TutorialTourProps) {
   const { t } = useI18n()
-  const [index, setIndex] = useState(0)
-  const step = TUTORIAL_STEPS[index]
+  const index = TUTORIAL_STEPS.indexOf(step)
   const rect = useTargetRect(step)
   const isLast = index === TUTORIAL_STEPS.length - 1
   const copy = t.tutorial.steps[step]
 
   function next() {
     if (isLast) onExit()
-    else setIndex(index + 1)
+    else onStepChange(stepAt(index + 1))
   }
 
   function previous() {
-    setIndex(Math.max(0, index - 1))
+    onStepChange(stepAt(index - 1))
   }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') onExit()
-      else if (event.key === 'ArrowRight') setIndex((current) => Math.min(current + 1, TUTORIAL_STEPS.length - 1))
-      else if (event.key === 'ArrowLeft') setIndex((current) => Math.max(current - 1, 0))
+      else if (event.key === 'ArrowRight') onStepChange(stepAt(index + 1))
+      else if (event.key === 'ArrowLeft') onStepChange(stepAt(index - 1))
       else return
       event.preventDefault()
       event.stopPropagation()
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [onExit])
+  }, [index, onStepChange, onExit])
 
   return (
     <div className="tutorial-layer">

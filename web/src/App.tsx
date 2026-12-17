@@ -49,6 +49,8 @@ import { errorText } from './i18n/errors'
 import { useI18n } from './i18n/useI18n'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
+import { sampleAnalysis, sampleDeck, sampleStudyActions } from './tutorial/sample'
+import { TUTORIAL_STEPS, type TutorialStep } from './tutorial/steps'
 import { TutorialTour } from './tutorial/TutorialTour'
 import { TutorialWelcome } from './tutorial/TutorialWelcome'
 import { ModalDialog } from './ui/ModalDialog'
@@ -126,6 +128,7 @@ export default function App() {
   const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
   const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
   const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
+  const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
   const appearance = useAppearance()
   const deck = useDeck()
@@ -140,6 +143,14 @@ export default function App() {
     knownKanji: kanjiProgress.knownKanji,
     setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
   }
+  const tourSample = tutorial === 'tour' && (tourStep === 'analysis' || tourStep === 'review') ? tourStep : null
+  const shownTab: SidePanelTab = tourSample ?? sidePanelTab
+  const shownAnalysis: AnalysisState =
+    tourSample === 'analysis'
+      ? { kind: 'done', id: 'tutorial-sample', response: sampleAnalysis(t.tutorial.sample), origin: null }
+      : analysis
+  const shownDeck = tourSample === 'review' ? sampleDeck(t.tutorial.sample) : deck
+  const shownStudy = tourSample ? sampleStudyActions(canSpeak) : study
 
   const loadLibrary = useEffectEvent(() => library.load())
 
@@ -319,14 +330,15 @@ export default function App() {
     setStatus(t.app.status.loadedState(name))
   }
 
+  function startTutorial() {
+    setControlsOpen(false)
+    setTourStep(TUTORIAL_STEPS[0])
+    setTutorial('tour')
+  }
+
   function closeTutorial() {
     storeTutorialSeen()
     setTutorial(null)
-  }
-
-  function replayTutorial() {
-    setControlsOpen(false)
-    setTutorial('tour')
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -426,13 +438,13 @@ export default function App() {
             <dt>{t.app.controls.gamepad}</dt>
             <dd>{t.app.controls.gamepadDetail}</dd>
           </dl>
-          <button className="button" onClick={replayTutorial}>
+          <button className="button" onClick={startTutorial}>
             {t.tutorial.replay}
           </button>
         </ModalDialog>
       )}
-      {tutorial === 'welcome' && <TutorialWelcome onStart={() => setTutorial('tour')} onSkip={closeTutorial} />}
-      {tutorial === 'tour' && <TutorialTour onExit={closeTutorial} />}
+      {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
+      {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog
@@ -495,7 +507,7 @@ export default function App() {
               </span>
               {t.app.menu.controls}
             </button>
-            <button data-tutorial="appearance" onClick={() => setAppearanceOpen(true)}>
+            <button onClick={() => setAppearanceOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-red')}>
                 ◐
               </span>
@@ -531,30 +543,30 @@ export default function App() {
               <button
                 key={tab}
                 data-tutorial={tab === 'review' ? 'review' : undefined}
-                className={sidePanelTab === tab ? 'active' : undefined}
+                className={shownTab === tab ? 'active' : undefined}
                 onClick={() => setSidePanelTab(tab)}
               >
                 {t.app.tabs[tab]}
-                {tab === 'review' && <span className="tab-count">{deck.cards.length}</span>}
+                {tab === 'review' && <span className="tab-count">{shownDeck.cards.length}</span>}
               </button>
             ))}
           </nav>
           <div className="panel-body">
-            {sidePanelTab === 'analysis' && (
+            {shownTab === 'analysis' && (
               <AnalysisPanel
-                state={analysis}
+                state={shownAnalysis}
                 practiceMode={practiceMode}
                 onPracticeModeChange={changePracticeMode}
-                study={study}
+                study={shownStudy}
               />
             )}
-            {sidePanelTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
-            {sidePanelTab === 'review' && <ReviewPanel deck={deck} canSpeak={canSpeak} />}
+            {shownTab === 'history' && <HistoryPanel history={analysisHistory} onOpen={openHistoryEntry} />}
+            {shownTab === 'review' && <ReviewPanel key={tourSample ?? 'deck'} deck={shownDeck} canSpeak={canSpeak} />}
           </div>
           <footer className="panel-footer">
             <button
               data-tutorial="history"
-              className={sidePanelTab === 'history' ? 'active' : undefined}
+              className={shownTab === 'history' ? 'active' : undefined}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >
               <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}

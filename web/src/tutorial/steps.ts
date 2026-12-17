@@ -7,7 +7,6 @@ export const TUTORIAL_STEPS = [
   'history',
   'stats',
   'saveStates',
-  'appearance',
   'controls',
 ] as const
 
