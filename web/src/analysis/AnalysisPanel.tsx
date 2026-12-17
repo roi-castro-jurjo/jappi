@@ -1,4 +1,5 @@
 import { formatSavedAt } from '../history/format'
+import { ZoomableCapture } from '../history/ZoomableCapture'
 import type { StudyActions } from '../study/StudyButtons'
 import { KanjiCards } from './KanjiCards'
 import { LineCard } from './LineCard'
@@ -46,7 +47,7 @@ export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study
 function HistoryOriginHeader({ origin }: { origin: HistoryOrigin }) {
   return (
     <div className="history-origin">
-      <img src={origin.frameUrl} alt="Captura analizada" />
+      <ZoomableCapture src={origin.frameUrl} alt="Captura analizada" />
       <span>Del historial · {formatSavedAt(origin.savedAt)}</span>
     </div>
   )

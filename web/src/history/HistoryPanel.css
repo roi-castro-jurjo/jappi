@@ -70,10 +70,3 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
-
-.history-origin img {
-  width: 128px;
-  height: 192px;
-  image-rendering: pixelated;
-  border-radius: 4px;
-}
