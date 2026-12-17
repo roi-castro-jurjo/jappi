@@ -16,6 +16,16 @@ export function kanjiCountInLevel(level: JlptLevel): number {
   return [...kanjiByLevel[level]].length
 }
 
+const joyoKanji = new Set(kanjiByLevel.joyo)
+
+export const JOYO_KANJI_COUNT = joyoKanji.size
+
+export const JLPT_KANJI_COUNT = levelByKanji.size
+
+export function isJoyo(character: string): boolean {
+  return joyoKanji.has(character)
+}
+
 const KANJI_PATTERN = /\p{Script=Han}/gu
 
 export function extractKanji(text: string): string[] {
