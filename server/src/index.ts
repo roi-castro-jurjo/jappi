@@ -5,7 +5,7 @@ import { analyzeScreen, type AnalysisResult } from './analysis/analyze.ts'
 import { LruCache, hashImage } from './analysis/cache.ts'
 import { describeAnalysisFailure } from './analysis/errors.ts'
 import { saveCapture } from './captures.ts'
-import { startVoicevox, synthesizeSpeech } from './speech/voicevox.ts'
+import { ensureVoicevox, synthesizeSpeech } from './speech/voicevox.ts'
 
 const MAX_IMAGE_BASE64_LENGTH = 4_000_000
 
@@ -28,7 +28,6 @@ const options = {
 const port = Number(process.env.PORT ?? 8787)
 const cache = new LruCache<AnalysisResult>(500)
 const speechCache = new LruCache<ArrayBuffer>(300)
-const voicevoxAvailable = startVoicevox()
 
 const app = new Hono()
 
@@ -56,10 +55,10 @@ app.post('/api/analyze', async (c) => {
   }
 })
 
-app.get('/api/speech/status', async (c) => c.json({ available: await voicevoxAvailable }))
+app.get('/api/speech/status', async (c) => c.json({ available: await ensureVoicevox() }))
 
 app.post('/api/speech', async (c) => {
-  if (!(await voicevoxAvailable)) return c.json({ error: 'VOICEVOX no está disponible' }, 503)
+  if (!(await ensureVoicevox())) return c.json({ error: 'VOICEVOX no está disponible' }, 503)
 
   const request = SpeechRequestSchema.safeParse(await c.req.json().catch(() => null))
   if (!request.success) return c.json({ error: 'Petición no válida' }, 400)
@@ -75,7 +74,7 @@ app.post('/api/speech', async (c) => {
   }
 })
 
-void voicevoxAvailable.then((available) =>
+void ensureVoicevox().then((available) =>
   console.log(available ? 'VOICEVOX listo: voz activada' : 'VOICEVOX no encontrado: voz desactivada'),
 )
 

@@ -1,14 +1,14 @@
 const audioUrls = new Map<string, string>()
 let currentAudio: HTMLAudioElement | null = null
 
-export async function isVoiceAvailable(): Promise<boolean> {
+export async function checkVoiceAvailability(): Promise<boolean | null> {
   try {
     const response = await fetch('/api/speech/status')
-    if (!response.ok) return false
+    if (!response.ok) return null
     const { available } = (await response.json()) as { available: boolean }
     return available
   } catch {
-    return false
+    return null
   }
 }
 

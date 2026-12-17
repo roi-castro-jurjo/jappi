@@ -67,12 +67,21 @@ function launchEngine(enginePath: string): Promise<boolean> {
   })
 }
 
-export async function startVoicevox(): Promise<boolean> {
-  if (await isEngineRunning()) return true
+async function startEngine(): Promise<boolean> {
   const enginePath = findEnginePath()
   if (!enginePath) return false
   if (!(await launchEngine(enginePath))) return false
   return waitForEngine()
+}
+
+let pendingStartup: Promise<boolean> | null = null
+
+export async function ensureVoicevox(): Promise<boolean> {
+  if (await isEngineRunning()) return true
+  pendingStartup ??= startEngine().finally(() => {
+    pendingStartup = null
+  })
+  return pendingStartup
 }
 
 export async function synthesizeSpeech(text: string): Promise<ArrayBuffer> {
