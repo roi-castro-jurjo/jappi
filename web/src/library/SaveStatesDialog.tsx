@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatSavedAt } from '../history/format'
 import {
   defaultSlotName,
@@ -8,6 +8,7 @@ import {
   storeSaveSlot,
   type SaveSlot,
 } from '../storage/saveStates'
+import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
 type PendingAction = { slot: number; kind: 'overwrite' | 'delete' } | null
@@ -19,15 +20,6 @@ interface SaveStatesDialogProps {
   onLoadState: (state: Uint8Array, name: string) => void
   onSlotsChanged: () => void
   onClose: () => void
-}
-
-function useObjectUrl(blob: Blob | null): string | null {
-  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob])
-  useEffect(() => {
-    if (!url) return
-    return () => URL.revokeObjectURL(url)
-  }, [url])
-  return url
 }
 
 export function SaveStatesDialog({

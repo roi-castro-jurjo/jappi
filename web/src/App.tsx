@@ -34,6 +34,7 @@ import {
 import { fetchServerSettings } from './settings/serverSettings'
 import { SettingsDialog } from './settings/SettingsDialog'
 import { loadRom } from './storage/romLibrary'
+import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
@@ -46,19 +47,27 @@ const DISPLAY_SCALE = 2
 const ANALYSIS_UPSCALE = 3
 const ANALYZE_KEY = 't'
 const ROM_PARAM = 'rom'
+const SLOT_PARAM = 'slot'
 const SERVER_RETRY_MS = 2_000
 
 function romFromUrl(): string | null {
   return new URLSearchParams(location.search).get(ROM_PARAM)
 }
 
-function urlForRom(name: string): string {
-  return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
+function slotFromUrl(): number | undefined {
+  const slot = Number(new URLSearchParams(location.search).get(SLOT_PARAM))
+  return slot > 0 ? slot : undefined
+}
+
+function urlForRom(name: string, slot?: number): string {
+  const params = new URLSearchParams({ [ROM_PARAM]: name })
+  if (slot) params.set(SLOT_PARAM, String(slot))
+  return `?${params}`
 }
 
 type SidePanelTab = 'analysis' | 'history' | 'review' | 'stats'
 
-type PendingRestart = { kind: 'rom'; name: string } | { kind: 'core'; core: DsCore }
+type PendingRestart = { kind: 'rom'; name: string; slot?: number } | { kind: 'core'; core: DsCore }
 
 interface SaveStatesSession {
   thumbnail: Blob | null
@@ -114,7 +123,7 @@ export default function App() {
   const startInitialRom = useEffectEvent((available: string[]) => {
     const requested = romFromUrl()
     const rom = requested ?? loadLastRom()
-    if (rom && available.includes(rom)) void start(rom)
+    if (rom && available.includes(rom)) void start(rom, requested ? slotFromUrl() : undefined)
     else if (requested) setStatus(`${requested} ya no está en la carpeta de ROMs`)
   })
 
@@ -142,16 +151,24 @@ export default function App() {
     return measureFramesPerSecond(emulator, setFps)
   }, [emulator])
 
-  async function start(name: string) {
+  async function loadSlot(started: DsEmulator, name: string, slot: number) {
+    const saved = (await loadSaveSlots(name))[slot - 1]
+    if (!saved) return setStatus(`La ranura ${slot} de ${name} está vacía`)
+    loadState(started, saved.state, saved.name)
+  }
+
+  async function start(name: string, slot?: number) {
     setStarting(true)
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(`No se encontró ${name} en la carpeta de ROMs`)
-      setEmulator(await startDsEmulator(`#${PLAYER_ID}`, rom, core))
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
+      setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
       setStatus(`Jugando: ${name}`)
       history.replaceState(null, '', urlForRom(name))
+      if (slot) await loadSlot(started, name, slot)
     } catch (e) {
       setStatus(`No se pudo arrancar el emulador: ${errorMessage(e)}`)
     } finally {
@@ -159,20 +176,14 @@ export default function App() {
     }
   }
 
-  function selectRom(name: string) {
+  function selectRom(name: string, slot?: number) {
     setLibraryOpen(false)
-    if (name === currentRom) return
-    if (emulator) setPendingRestart({ kind: 'rom', name })
-    else void start(name)
-  }
-
-  async function addRom(rom: File) {
-    try {
-      await library.upload(rom)
-      selectRom(rom.name)
-    } catch (e) {
-      setStatus(errorMessage(e))
+    if (emulator && name === currentRom) {
+      if (slot) void loadSlot(emulator, name, slot)
+      return
     }
+    if (emulator) setPendingRestart({ kind: 'rom', name, slot })
+    else void start(name, slot)
   }
 
   function changeCore(newCore: DsCore) {
@@ -193,7 +204,7 @@ export default function App() {
       location.reload()
     } else {
       library.markPlayed(pending.name)
-      location.search = urlForRom(pending.name)
+      location.search = urlForRom(pending.name, pending.slot)
     }
   }
 
@@ -264,9 +275,10 @@ export default function App() {
     setSaveStates(null)
   }
 
-  function loadState(state: Uint8Array, name: string) {
-    emulator?.gameManager.loadState(state)
-    resume()
+  function loadState(target: DsEmulator, state: Uint8Array, name: string) {
+    target.gameManager.loadState(state)
+    target.play()
+    setPaused(false)
     setStatus(`Cargado: ${name}`)
   }
 
@@ -294,13 +306,9 @@ export default function App() {
       </header>
       {libraryOpen && (
         <LibraryDialog
-          folder={library.folder}
-          error={library.error}
+          library={library}
           currentRom={currentRom}
-          playedAt={library.playedAt}
-          slotCounts={library.slotCounts}
-          onSelect={selectRom}
-          onUpload={(rom) => void addRom(rom)}
+          onPlay={selectRom}
           onClose={() => setLibraryOpen(false)}
         />
       )}
@@ -327,7 +335,7 @@ export default function App() {
           rom={currentRom}
           thumbnail={saveStates.thumbnail}
           captureState={() => emulator.gameManager.getState()}
-          onLoadState={loadState}
+          onLoadState={(state, name) => loadState(emulator, state, name)}
           onSlotsChanged={() => void library.refreshSlotCounts()}
           onClose={closeSaveStates}
         />
@@ -352,15 +360,7 @@ export default function App() {
               <div className="overlay">Arrancando…</div>
             ) : (
               <div className="overlay library-overlay">
-                <RomLibrary
-                  folder={library.folder}
-                  error={library.error}
-                  currentRom={currentRom}
-                  playedAt={library.playedAt}
-                  slotCounts={library.slotCounts}
-                  onSelect={selectRom}
-                  onUpload={(rom) => void addRom(rom)}
-                />
+                <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
               </div>
             ))}
           {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
@@ -417,7 +417,7 @@ export default function App() {
 
       <section className="toolbar">
         <button onClick={() => setLibraryOpen(true)} disabled={starting}>
-          Cambiar juego
+          Biblioteca
         </button>
         <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
           Analizar (T)

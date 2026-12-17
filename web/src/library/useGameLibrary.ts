@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { loadRomPlayedAt, recordRomPlayed } from '../settings/localSettings'
-import { listRomFolder, moveBrowserRomsToFolder, uploadRom, type RomFolder } from '../storage/romLibrary'
+import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { countSaveSlotsByRom } from '../storage/saveStates'
 
 const SERVER_RETRY_MS = 2_000
@@ -11,7 +11,7 @@ export interface GameLibrary {
   playedAt: Record<string, number>
   slotCounts: Map<string, number>
   load: () => Promise<RomFolder>
-  upload: (rom: File) => Promise<void>
+  refresh: () => Promise<void>
   markPlayed: (name: string) => void
   refreshSlotCounts: () => Promise<void>
 }
@@ -41,7 +41,6 @@ export function useGameLibrary(): GameLibrary {
     void refreshSlotCounts()
     for (;;) {
       try {
-        await moveBrowserRomsToFolder()
         return await readFolder()
       } catch {
         setError('Esperando al servidor de Jappi…')
@@ -50,9 +49,8 @@ export function useGameLibrary(): GameLibrary {
     }
   }
 
-  async function upload(rom: File) {
-    await uploadRom(rom, rom.name)
-    await readFolder()
+  async function refresh() {
+    await Promise.all([readFolder().catch((e: Error) => setError(e.message)), refreshSlotCounts()])
   }
 
   function markPlayed(name: string) {
@@ -60,5 +58,5 @@ export function useGameLibrary(): GameLibrary {
     setPlayedAt(loadRomPlayedAt())
   }
 
-  return { folder, error, playedAt, slotCounts, load, upload, markPlayed, refreshSlotCounts }
+  return { folder, error, playedAt, slotCounts, load, refresh, markPlayed, refreshSlotCounts }
 }
