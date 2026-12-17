@@ -25,6 +25,7 @@ export const study = {
   addToDeck: 'Añadir al mazo',
   voiceNotice: {
     beforeInstallCommand: 'La voz está desactivada porque VOICEVOX no está instalado. Instálalo con',
+    beforeDownloadLink: 'La voz está desactivada porque VOICEVOX no está instalado. Descárgalo de',
     beforeRestartCommand: 'y reinicia',
     afterRestartCommand: '.',
   },

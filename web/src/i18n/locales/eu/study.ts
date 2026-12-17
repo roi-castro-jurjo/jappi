@@ -27,6 +27,7 @@ export const study: Messages['study'] = {
   addToDeck: 'Gehitu sortara',
   voiceNotice: {
     beforeInstallCommand: 'Ahotsa desaktibatuta dago, VOICEVOX ez dagoelako instalatuta. Instalatu honekin:',
+    beforeDownloadLink: 'Ahotsa desaktibatuta dago, VOICEVOX ez dagoelako instalatuta. Deskargatu hemendik:',
     beforeRestartCommand: 'eta berrabiarazi',
     afterRestartCommand: '.',
   },

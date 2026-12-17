@@ -36,6 +36,7 @@ export const settings = {
     speaker: 'Voz de VOICEVOX',
     test: '🔊 Probar',
     missingBefore: 'VOICEVOX no está instalado. Instálalo con ',
+    missingDownloadBefore: 'VOICEVOX no está instalado. Descárgalo de ',
     missingAfter: ' para escuchar la pronunciación.',
   },
   wanikani: {

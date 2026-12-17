@@ -27,6 +27,7 @@ export const study: Messages['study'] = {
   addToDeck: 'Afegeix a la baralla',
   voiceNotice: {
     beforeInstallCommand: 'La veu està desactivada perquè VOICEVOX no està instal·lat. Instal·la’l amb',
+    beforeDownloadLink: 'La veu està desactivada perquè VOICEVOX no està instal·lat. Baixa’l de',
     beforeRestartCommand: 'i reinicia',
     afterRestartCommand: '.',
   },

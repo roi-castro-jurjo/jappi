@@ -38,6 +38,7 @@ export const settings: Messages['settings'] = {
     speaker: 'VOICEVOX ahotsa',
     test: '🔊 Probatu',
     missingBefore: 'VOICEVOX ez dago instalatuta. Ahoskera entzuteko, instalatu honekin: ',
+    missingDownloadBefore: 'VOICEVOX ez dago instalatuta. Ahoskera entzuteko, deskargatu hemendik: ',
     missingAfter: '.',
   },
   wanikani: {

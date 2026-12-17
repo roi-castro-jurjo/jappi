@@ -38,6 +38,7 @@ export const settings: Messages['settings'] = {
     speaker: 'VOICEVOX voice',
     test: '🔊 Test',
     missingBefore: 'VOICEVOX is not installed. Install it with ',
+    missingDownloadBefore: 'VOICEVOX is not installed. Download it from ',
     missingAfter: ' to hear the pronunciation.',
   },
   wanikani: {
