@@ -1,19 +1,24 @@
-import { createReadStream, createWriteStream } from 'node:fs'
-import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { createReadStream } from 'node:fs'
+import { mkdir, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { Readable } from 'node:stream'
-import { pipeline } from 'node:stream/promises'
-import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 import { fileURLToPath } from 'node:url'
 import { Hono } from 'hono'
 
 export const ROMS_DIR = process.env.JAPPI_ROMS_DIR ?? fileURLToPath(new URL('../../roms', import.meta.url))
 
-const ROM_NAME_PATTERN = /^[^\\/:*?"<>|]+\.nds$/i
-const UPLOAD_SUFFIX = '.uploading'
+const ROM_NAME_PATTERN = /^[^\\/:*?"<>|]+\.(nds|zip|7z)$/i
+
+const FILE_MANAGER: Partial<Record<NodeJS.Platform, string>> = {
+  win32: 'explorer',
+  darwin: 'open',
+  linux: 'xdg-open',
+}
 
 interface RomFile {
   name: string
+  path: string
   size: number
   modifiedAt: number
 }
@@ -24,8 +29,9 @@ function romPath(name: string): string | null {
 }
 
 async function describeRom(name: string): Promise<RomFile> {
-  const info = await stat(path.join(ROMS_DIR, name))
-  return { name, size: info.size, modifiedAt: info.mtimeMs }
+  const file = path.join(ROMS_DIR, name)
+  const info = await stat(file)
+  return { name, path: file, size: info.size, modifiedAt: info.mtimeMs }
 }
 
 async function listRoms(): Promise<RomFile[]> {
@@ -46,30 +52,18 @@ export const romRoutes = new Hono()
 
 romRoutes.get('/', async (c) => c.json({ directory: ROMS_DIR, roms: await listRoms() }))
 
+romRoutes.post('/open-folder', async (c) => {
+  const command = FILE_MANAGER[process.platform]
+  if (!command) return c.json({ error: 'No sé abrir carpetas en este sistema' }, 501)
+  await mkdir(ROMS_DIR, { recursive: true })
+  spawn(command, [ROMS_DIR], { detached: true, stdio: 'ignore' }).unref()
+  return c.body(null, 204)
+})
+
 romRoutes.get('/:name', async (c) => {
   const file = romPath(c.req.param('name'))
   if (!file || !(await exists(file))) return c.json({ error: 'No existe esa ROM' }, 404)
   const { size } = await stat(file)
   const body = Readable.toWeb(createReadStream(file)) as ReadableStream
   return c.body(body, 200, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(size) })
-})
-
-romRoutes.put('/:name', async (c) => {
-  const name = c.req.param('name')
-  const file = romPath(name)
-  if (!file) return c.json({ error: 'El archivo debe ser una ROM .nds' }, 400)
-  if (await exists(file)) return c.json({ error: 'Ya hay una ROM con ese nombre' }, 409)
-  const body = c.req.raw.body
-  if (!body) return c.json({ error: 'Falta el archivo' }, 400)
-
-  await mkdir(ROMS_DIR, { recursive: true })
-  const temporary = `${file}${UPLOAD_SUFFIX}`
-  try {
-    await pipeline(Readable.fromWeb(body as WebReadableStream), createWriteStream(temporary))
-    await rename(temporary, file)
-  } catch (error) {
-    await rm(temporary, { force: true })
-    throw error
-  }
-  return c.json(await describeRom(name), 201)
 })

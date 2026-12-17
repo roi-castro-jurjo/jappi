@@ -1,7 +1,6 @@
-import { deleteRecord, getRecord, listKeys } from './database'
-
 export interface RomFile {
   name: string
+  path: string
   size: number
   modifiedAt: number
 }
@@ -10,10 +9,6 @@ export interface RomFolder {
   directory: string
   roms: RomFile[]
 }
-
-const CONFLICT = 409
-
-export class RomAlreadyExistsError extends Error {}
 
 function romUrl(name: string): string {
   return `/api/roms/${encodeURIComponent(name)}`
@@ -32,23 +27,7 @@ export async function loadRom(name: string): Promise<File | null> {
   return new File([await response.blob()], name)
 }
 
-export async function uploadRom(rom: Blob, name: string): Promise<void> {
-  const response = await fetch(romUrl(name), { method: 'PUT', body: rom })
-  if (response.status === CONFLICT) throw new RomAlreadyExistsError(`Ya hay una ROM llamada ${name} en la carpeta`)
-  if (!response.ok) throw new Error(`No se pudo copiar ${name} a la carpeta (${response.status})`)
-}
-
-export async function moveBrowserRomsToFolder(): Promise<number> {
-  const names = await listKeys('roms')
-  for (const name of names) {
-    const rom = await getRecord<Blob>('roms', name)
-    if (!rom) continue
-    try {
-      await uploadRom(rom, name)
-    } catch (error) {
-      if (!(error instanceof RomAlreadyExistsError)) throw error
-    }
-    await deleteRecord('roms', name)
-  }
-  return names.length
+export async function openRomFolder(): Promise<void> {
+  const response = await fetch('/api/roms/open-folder', { method: 'POST' })
+  if (!response.ok) throw new Error(`No se pudo abrir la carpeta (${response.status})`)
 }
