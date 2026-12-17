@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { loadWanikaniSyncedAt, loadWanikaniToken } from '../settings/localSettings'
-import type { KanjiProgressTracker } from './useKanjiProgress'
+import type { KanjiProgressTracker, WanikaniSyncSummary } from './useKanjiProgress'
 import { syncWanikaniProgress } from './wanikani'
 
-export type WanikaniAutoSyncResult = { kind: 'done'; count: number } | { kind: 'error'; error: unknown }
+export type WanikaniAutoSyncResult = { kind: 'done'; summary: WanikaniSyncSummary } | { kind: 'error'; error: unknown }
 
 export function useWanikaniAutoSync(tracker: KanjiProgressTracker) {
   const attempted = useRef(false)
@@ -13,7 +13,7 @@ export function useWanikaniAutoSync(tracker: KanjiProgressTracker) {
     const token = loadWanikaniToken()
     if (!token || loadWanikaniSyncedAt() === null) return
     syncWanikaniProgress(token, tracker)
-      .then((count) => setResult({ kind: 'done', count }))
+      .then((summary) => setResult({ kind: 'done', summary }))
       .catch((error: unknown) => {
         console.warn('WaniKani auto-sync failed', error)
         setResult({ kind: 'error', error })

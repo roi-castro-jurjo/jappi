@@ -3,10 +3,14 @@ import { errorText } from '../i18n/errors'
 import { formatDateTime } from '../i18n/format'
 import { useI18n } from '../i18n/useI18n'
 import { loadWanikaniSyncedAt, loadWanikaniToken } from '../settings/localSettings'
-import type { KanjiProgressTracker } from './useKanjiProgress'
+import type { KanjiProgressTracker, WanikaniSyncSummary } from './useKanjiProgress'
 import { syncWanikaniProgress } from './wanikani'
 
-type SyncState = { kind: 'idle' } | { kind: 'syncing' } | { kind: 'done'; count: number } | { kind: 'error'; message: string }
+type SyncState =
+  | { kind: 'idle' }
+  | { kind: 'syncing' }
+  | { kind: 'done'; summary: WanikaniSyncSummary }
+  | { kind: 'error'; message: string }
 
 interface WanikaniSyncProps {
   tracker: KanjiProgressTracker
@@ -23,9 +27,9 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
   async function sync() {
     setState({ kind: 'syncing' })
     try {
-      const count = await syncWanikaniProgress(token, tracker)
+      const summary = await syncWanikaniProgress(token, tracker)
       setSyncedAt(loadWanikaniSyncedAt())
-      setState({ kind: 'done', count })
+      setState({ kind: 'done', summary })
     } catch (error) {
       setState({ kind: 'error', message: errorText(error) })
     }
@@ -49,7 +53,7 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
           .
         </p>
       )}
-      {state.kind === 'done' && <p>{text.synced(state.count)}</p>}
+      {state.kind === 'done' && <p>{text.synced(state.summary)}</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
       {syncedAt && state.kind !== 'syncing' && <p className="muted">{text.lastSync(formatDateTime(syncedAt))}</p>}
     </section>

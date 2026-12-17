@@ -19,7 +19,7 @@ export function WanikaniSyncToast({ result, onClose }: WanikaniSyncToastProps) {
   if (result.kind === 'done') {
     return (
       <Toast tone="success" title={text.done} autoHideMs={SUCCESS_VISIBLE_MS} onClose={onClose}>
-        <p>{t.kanji.wanikani.synced(result.count)}</p>
+        <p>{t.kanji.wanikani.synced(result.summary)}</p>
       </Toast>
     )
   }

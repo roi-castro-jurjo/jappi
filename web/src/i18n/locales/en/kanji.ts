@@ -58,7 +58,8 @@ export const kanji: Messages['kanji'] = {
     sync: 'Sync with WaniKani',
     connectBefore: 'Bring your WaniKani progress here by adding your token in',
     settings: 'Settings',
-    synced: (count) => `${count} kanji synced.`,
+    synced: ({ total, added, updated }) =>
+      added + updated > 0 ? `${total} kanji synced: ${added} added and ${updated} updated.` : `${total} kanji synced. Everything was up to date.`,
     lastSync: (date) => `Last sync: ${date}`,
     autoSync: {
       done: 'Automatic stats sync with WaniKani completed',

@@ -58,7 +58,8 @@ export const kanji: Messages['kanji'] = {
     sync: 'Sincronizar con WaniKani',
     connectBefore: 'Trae aquí o teu progreso de WaniKani engadindo o teu token en',
     settings: 'Axustes',
-    synced: (count) => `${count} kanji sincronizados.`,
+    synced: ({ total, added, updated }) =>
+      added + updated > 0 ? `${total} kanji sincronizados: ${added} novos e ${updated} actualizados.` : `${total} kanji sincronizados. Todo estaba ao día.`,
     lastSync: (date) => `Última sincronización: ${date}`,
     autoSync: {
       done: 'Sincronización automática de stats con WaniKani completada',

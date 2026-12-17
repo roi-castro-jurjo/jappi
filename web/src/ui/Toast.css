@@ -14,10 +14,21 @@
   animation: toast-in 0.2s ease-out;
 }
 
+.toast-leaving[popover] {
+  animation: toast-out 0.6s ease-in forwards;
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(-8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 
