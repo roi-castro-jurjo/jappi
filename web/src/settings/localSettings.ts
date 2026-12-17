@@ -2,6 +2,8 @@ import { DS_CORES, type DsCore } from '../emulator/ds'
 
 const CORE_KEY = 'jappi.core'
 const PRACTICE_MODE_KEY = 'jappi.practiceMode'
+const VOLUME_KEY = 'jappi.volume'
+const DEFAULT_VOLUME = 0.5
 const DEFAULT_CORE: DsCore = 'melonds'
 
 function readSetting(key: string): string | null {
@@ -35,6 +37,15 @@ export function loadPracticeMode(): boolean {
 
 export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
+}
+
+export function loadEmulatorVolume(): number {
+  const stored = Number(readSetting(VOLUME_KEY))
+  return stored > 0 && stored <= 1 ? stored : DEFAULT_VOLUME
+}
+
+export function storeEmulatorVolume(volume: number) {
+  writeSetting(VOLUME_KEY, String(volume))
 }
 
 const TUTORIAL_SEEN_KEY = 'jappi.tutorialSeen'

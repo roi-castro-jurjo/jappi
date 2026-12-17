@@ -2,12 +2,12 @@ import { useState, type ReactNode } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import {
   enterEmulatorFullscreen,
-  openGamepadSettings,
   setEmulatorMuted,
   setEmulatorVolume,
   toggleEmulatorSettings,
   type DsEmulator,
 } from './ds'
+import { loadEmulatorVolume, storeEmulatorVolume } from '../settings/localSettings'
 import './EmulatorToolbar.css'
 
 interface EmulatorToolbarProps {
@@ -18,7 +18,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
   const { t } = useI18n()
   const labels = t.app.emulatorToolbar
   const [muted, setMuted] = useState(false)
-  const [volume, setVolume] = useState(0.5)
+  const [volume, setVolume] = useState(loadEmulatorVolume)
   const [syncedEmulator, setSyncedEmulator] = useState<DsEmulator | null>(null)
 
   if (emulator !== syncedEmulator) {
@@ -41,42 +41,39 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
     setEmulatorVolume(emulator, value)
     setVolume(value)
     setMuted(value === 0)
+    if (value > 0) storeEmulatorVolume(value)
   }
+
+  const shownVolume = muted ? 0 : volume
+  const muteLabel = muted ? labels.unmute : labels.mute
 
   return (
     <nav className="emulator-toolbar box" aria-label={labels.title}>
       <button
-        title={muted ? labels.unmute : labels.mute}
-        aria-label={muted ? labels.unmute : labels.mute}
+        data-tooltip={muteLabel}
+        aria-label={muteLabel}
         aria-pressed={muted}
         onClick={toggleMuted}
         disabled={!emulator}
       >
         {muted ? <MutedIcon /> : <SpeakerIcon />}
       </button>
-      <input
-        className="volume-slider"
-        type="range"
-        min={0}
-        max={1}
-        step={0.05}
-        value={muted ? 0 : volume}
-        title={labels.volume}
-        aria-label={labels.volume}
-        onChange={(e) => changeVolume(Number(e.target.value))}
-        disabled={!emulator}
-      />
+      <span className="volume-control" data-tooltip={labels.volumeLevel(Math.round(shownVolume * 100))}>
+        <input
+          className="volume-slider"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={shownVolume}
+          aria-label={labels.volume}
+          onChange={(e) => changeVolume(Number(e.target.value))}
+          disabled={!emulator}
+        />
+      </span>
       <span className="toolbar-divider" aria-hidden="true" />
       <button
-        title={labels.gamepad}
-        aria-label={labels.gamepad}
-        onClick={() => emulator && openGamepadSettings(emulator)}
-        disabled={!emulator}
-      >
-        <GamepadIcon />
-      </button>
-      <button
-        title={labels.settings}
+        data-tooltip={labels.settings}
         aria-label={labels.settings}
         onClick={() => emulator && toggleEmulatorSettings(emulator)}
         disabled={!emulator}
@@ -84,7 +81,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
         <GearIcon />
       </button>
       <button
-        title={labels.fullscreen}
+        data-tooltip={labels.fullscreen}
         aria-label={labels.fullscreen}
         onClick={() => emulator && enterEmulatorFullscreen(emulator)}
         disabled={!emulator}
@@ -127,17 +124,6 @@ function MutedIcon() {
     <Icon>
       <path d="M4 9h4l5-4v14l-5-4H4z" />
       <path d="M17 9l5 6M22 9l-5 6" />
-    </Icon>
-  )
-}
-
-function GamepadIcon() {
-  return (
-    <Icon>
-      <rect x="2" y="7" width="20" height="11" rx="5" />
-      <path d="M7 10.5v4M5 12.5h4" />
-      <circle cx="16" cy="11" r="0.6" fill="currentColor" />
-      <circle cx="18" cy="13.5" r="0.6" fill="currentColor" />
     </Icon>
   )
 }

@@ -67,6 +67,7 @@ const EMULATORJS_PATH = '/emulatorjs/'
 const SCREENSHOT_TIMEOUT_MS = 3000
 const SAVE_INTERVAL_SECONDS = '30'
 const DEFAULT_VOLUME = 0.5
+const EMULATORJS_SETTINGS_KEY = 'ejs-settings'
 
 const ABSOLUTE_TOUCH_OPTION: Record<DsCore, [option: string, value: string]> = {
   melonds: ['melonds_touch_mode', 'Touch'],
@@ -93,13 +94,14 @@ const BUTTONS_REPLACED_BY_JAPPI = [
 
 let runningSession: Promise<DsEmulator> | null = null
 
-export function startDsEmulator(playerSelector: string, rom: File, core: DsCore): Promise<DsEmulator> {
-  runningSession ??= launchEmulatorJs(playerSelector, rom, core)
+export function startDsEmulator(playerSelector: string, rom: File, core: DsCore, volume: number): Promise<DsEmulator> {
+  runningSession ??= launchEmulatorJs(playerSelector, rom, core, volume)
   return runningSession
 }
 
-function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Promise<DsEmulator> {
+function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, volume: number): Promise<DsEmulator> {
   return new Promise((resolve, reject) => {
+    startUnmutedAt(volume)
     const [touchOption, touchValue] = ABSOLUTE_TOUCH_OPTION[core]
     window.EJS_player = playerSelector
     window.EJS_core = core
@@ -130,6 +132,14 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Prom
     loader.onerror = () => reject(new AppError('emulator-missing'))
     document.body.appendChild(loader)
   })
+}
+
+function startUnmutedAt(volume: number) {
+  try {
+    localStorage.setItem(EMULATORJS_SETTINGS_KEY, JSON.stringify({ volume, muted: false }))
+  } catch {
+    return
+  }
 }
 
 function detachSettingsMenu(emulator: DsEmulator) {
