@@ -43,13 +43,22 @@ export const app: Messages['app'] = {
     unsavedWarning:
       'Perdràs el que hagis avançat des de l’última vegada que vas desar. Les partides desades dins del joc es conserven; si vols poder tornar a aquest moment exacte, cancel·la i crea abans un estat.',
   },
+  emulatorToolbar: {
+    title: 'Emulador',
+    mute: 'Silencia',
+    unmute: 'Activa el so',
+    volume: 'Volum',
+    gamepad: 'Comandaments i tecles',
+    settings: 'Opcions de l’emulador',
+    fullscreen: 'Pantalla completa',
+  },
   controls: {
     title: 'Controls',
     analyzeKey: 'Analitza la pantalla; torna-la a prémer per continuar jugant',
     mouse: 'Ratolí',
     mouseDetail: 'Sobre la pantalla inferior fa de llapis tàctil',
     gamepad: 'Comandament i teclat',
-    gamepadDetail: 'Es configuren des de la icona del comandament de la barra de l’emulador',
+    gamepadDetail: 'Es configuren des del botó del comandament de la barra que hi ha al costat de la pantalla',
   },
   dialog: {
     close: 'Tanca',

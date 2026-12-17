@@ -41,13 +41,22 @@ export const app = {
     unsavedWarning:
       'Lo que hayas avanzado desde tu último guardado se perderá. Las partidas guardadas dentro del juego se conservan; si quieres poder volver a este momento exacto, cancela y crea antes un estado.',
   },
+  emulatorToolbar: {
+    title: 'Emulador',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    volume: 'Volumen',
+    gamepad: 'Mandos y teclas',
+    settings: 'Opciones del emulador',
+    fullscreen: 'Pantalla completa',
+  },
   controls: {
     title: 'Controles',
     analyzeKey: 'Analiza la pantalla; púlsala otra vez para seguir jugando',
     mouse: 'Ratón',
     mouseDetail: 'Sobre la pantalla inferior actúa como el lápiz táctil',
     gamepad: 'Mando y teclado',
-    gamepadDetail: 'Se configuran desde el icono de mando de la barra del emulador',
+    gamepadDetail: 'Se configuran desde el botón de mando de la barra que hay junto a la pantalla',
   },
   dialog: {
     close: 'Cerrar',

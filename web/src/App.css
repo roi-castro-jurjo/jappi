@@ -96,11 +96,18 @@
   --console-width: calc((var(--console-height) - 2 * var(--bezel)) * var(--ds-ratio) + 2 * var(--bezel));
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, var(--console-width)) minmax(380px, 1fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(0, var(--console-width)) minmax(380px, 1fr);
   gap: var(--gap);
 }
 
 .side-column {
+  min-height: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.side-menus {
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -407,7 +414,8 @@
     grid-template-columns: 1fr;
   }
 
-  .side-column {
+  .side-column,
+  .side-menus {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;

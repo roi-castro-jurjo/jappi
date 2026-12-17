@@ -31,8 +31,18 @@ export interface DsEmulator {
   gameManager: EmulatorJsGameManager
   paused: boolean
   enableMouseLock: boolean
+  volume: number
+  muted: boolean
+  settingsMenuOpen: boolean
+  settingsMenu: HTMLElement
+  controlMenu: HTMLElement
+  elements: { parent: HTMLElement }
   pause(): void
   play(): void
+  setVolume(volume: number): void
+  closeSettingsMenu(): void
+  handleSettingsResize(): void
+  toggleFullscreen(fullscreen: boolean): void
 }
 
 declare global {
@@ -56,6 +66,7 @@ declare global {
 const EMULATORJS_PATH = '/emulatorjs/'
 const SCREENSHOT_TIMEOUT_MS = 3000
 const SAVE_INTERVAL_SECONDS = '30'
+const DEFAULT_VOLUME = 0.5
 
 const ABSOLUTE_TOUCH_OPTION: Record<DsCore, [option: string, value: string]> = {
   melonds: ['melonds_touch_mode', 'Touch'],
@@ -108,6 +119,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Prom
     window.EJS_onGameStart = () => {
       const emulator = window.EJS_emulator!
       useAbsoluteTouchWithFreeCursor(emulator, core)
+      detachSettingsMenu(emulator)
       flushSavesWhenPageHides(emulator)
       resolve(emulator)
     }
@@ -118,6 +130,45 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore): Prom
     loader.onerror = () => reject(new AppError('emulator-missing'))
     document.body.appendChild(loader)
   })
+}
+
+function detachSettingsMenu(emulator: DsEmulator) {
+  emulator.settingsMenu.classList.add('jappi-settings-menu')
+  emulator.elements.parent.appendChild(emulator.settingsMenu)
+}
+
+export function toggleEmulatorSettings(emulator: DsEmulator) {
+  if (emulator.settingsMenuOpen) {
+    emulator.closeSettingsMenu()
+    return
+  }
+  emulator.settingsMenuOpen = true
+  emulator.handleSettingsResize()
+  emulator.settingsMenu.style.display = ''
+}
+
+export function openGamepadSettings(emulator: DsEmulator) {
+  emulator.closeSettingsMenu()
+  emulator.controlMenu.style.display = ''
+}
+
+export function setEmulatorVolume(emulator: DsEmulator, volume: number) {
+  emulator.volume = volume
+  emulator.setVolume(volume)
+}
+
+export function setEmulatorMuted(emulator: DsEmulator, muted: boolean) {
+  if (muted) {
+    emulator.setVolume(0)
+    return
+  }
+  if (emulator.volume === 0) emulator.volume = DEFAULT_VOLUME
+  emulator.setVolume(emulator.volume)
+}
+
+export function enterEmulatorFullscreen(emulator: DsEmulator) {
+  emulator.closeSettingsMenu()
+  emulator.toggleFullscreen(true)
 }
 
 function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {

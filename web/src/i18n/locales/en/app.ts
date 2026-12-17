@@ -43,13 +43,22 @@ export const app: Messages['app'] = {
     unsavedWarning:
       'Any progress since your last save will be lost. In-game saves are kept; if you want to come back to this exact moment, cancel and create a state first.',
   },
+  emulatorToolbar: {
+    title: 'Emulator',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    volume: 'Volume',
+    gamepad: 'Gamepads and keys',
+    settings: 'Emulator options',
+    fullscreen: 'Full screen',
+  },
   controls: {
     title: 'Controls',
     analyzeKey: 'Analyzes the screen; press it again to keep playing',
     mouse: 'Mouse',
     mouseDetail: 'Acts as the stylus over the bottom screen',
     gamepad: 'Gamepad and keyboard',
-    gamepadDetail: 'Set them up from the gamepad icon in the emulator bar',
+    gamepadDetail: 'Set them up from the gamepad button in the bar next to the screen',
   },
   dialog: {
     close: 'Close',

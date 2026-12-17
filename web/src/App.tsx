@@ -14,6 +14,7 @@ import {
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
+import { EmulatorToolbar } from './emulator/EmulatorToolbar'
 import { isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
@@ -473,66 +474,69 @@ export default function App() {
 
       <div className="workspace" style={WORKSPACE_STYLE}>
         <div className="side-column">
-          <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
-            <button
-              className="battle-button big"
-              data-tutorial="analyze"
-              style={tone('--tone-red')}
-              onClick={() => void analyzeScreen()}
-              disabled={!emulator || analysis.kind === 'loading'}
-            >
-              {t.app.menu.analyze} <kbd>T</kbd>
-            </button>
-            <div className="battle-row">
+          <div className="side-menus">
+            <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
               <button
-                className="battle-button"
-                style={tone('--tone-blue')}
-                onClick={paused ? resume : pause}
-                disabled={!emulator}
+                className="battle-button big"
+                data-tutorial="analyze"
+                style={tone('--tone-red')}
+                onClick={() => void analyzeScreen()}
+                disabled={!emulator || analysis.kind === 'loading'}
               >
-                {paused ? t.app.menu.resume : t.app.menu.pause}
+                {t.app.menu.analyze} <kbd>T</kbd>
               </button>
-              <button
-                className="battle-button"
-                data-tutorial="saveStates"
-                style={tone('--tone-green')}
-                onClick={() => void openSaveStates()}
-                disabled={!emulator}
-              >
-                {t.app.menu.saveStates}
+              <div className="battle-row">
+                <button
+                  className="battle-button"
+                  style={tone('--tone-blue')}
+                  onClick={paused ? resume : pause}
+                  disabled={!emulator}
+                >
+                  {paused ? t.app.menu.resume : t.app.menu.pause}
+                </button>
+                <button
+                  className="battle-button"
+                  data-tutorial="saveStates"
+                  style={tone('--tone-green')}
+                  onClick={() => void openSaveStates()}
+                  disabled={!emulator}
+                >
+                  {t.app.menu.saveStates}
+                </button>
+              </div>
+            </nav>
+            <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
+              <button data-tutorial="library" onClick={() => setLibraryOpen(true)} disabled={starting}>
+                <span aria-hidden="true" style={tone('--tone-yellow')}>
+                  ▤
+                </span>
+                {t.app.menu.library}
               </button>
-            </div>
-          </nav>
-          <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
-            <button data-tutorial="library" onClick={() => setLibraryOpen(true)} disabled={starting}>
-              <span aria-hidden="true" style={tone('--tone-yellow')}>
-                ▤
-              </span>
-              {t.app.menu.library}
-            </button>
-            <button data-tutorial="stats" onClick={() => setStatsOpen(true)}>
-              <span aria-hidden="true" style={tone('--tone-green')}>
-                ▥
-              </span>
-              {t.app.menu.stats}
-            </button>
-            <button data-tutorial="controls" onClick={() => setControlsOpen(true)}>
-              <span aria-hidden="true" style={tone('--tone-blue')}>
-                ✥
-              </span>
-              {t.app.menu.controls}
-            </button>
-            <button onClick={() => setAppearanceOpen(true)}>
-              <span aria-hidden="true" style={tone('--tone-red')}>
-                ◐
-              </span>
-              {t.app.menu.appearance}
-            </button>
-            <button data-tutorial="settings" onClick={() => setSettingsOpen(true)}>
-              <span aria-hidden="true">⚙</span>
-              {t.app.menu.settings}
-            </button>
-          </nav>
+              <button data-tutorial="stats" onClick={() => setStatsOpen(true)}>
+                <span aria-hidden="true" style={tone('--tone-green')}>
+                  ▥
+                </span>
+                {t.app.menu.stats}
+              </button>
+              <button data-tutorial="controls" onClick={() => setControlsOpen(true)}>
+                <span aria-hidden="true" style={tone('--tone-blue')}>
+                  ✥
+                </span>
+                {t.app.menu.controls}
+              </button>
+              <button onClick={() => setAppearanceOpen(true)}>
+                <span aria-hidden="true" style={tone('--tone-red')}>
+                  ◐
+                </span>
+                {t.app.menu.appearance}
+              </button>
+              <button data-tutorial="settings" onClick={() => setSettingsOpen(true)}>
+                <span aria-hidden="true">⚙</span>
+                {t.app.menu.settings}
+              </button>
+            </nav>
+          </div>
+          <EmulatorToolbar emulator={emulator} />
         </div>
 
         <section className="stage">

@@ -43,13 +43,22 @@ export const app: Messages['app'] = {
     unsavedWarning:
       'O que avanzases desde o teu último gardado perderase. As partidas gardadas dentro do xogo consérvanse; se queres poder volver a este momento exacto, cancela e crea antes un estado.',
   },
+  emulatorToolbar: {
+    title: 'Emulador',
+    mute: 'Silenciar',
+    unmute: 'Activar o son',
+    volume: 'Volume',
+    gamepad: 'Mandos e teclas',
+    settings: 'Opcións do emulador',
+    fullscreen: 'Pantalla completa',
+  },
   controls: {
     title: 'Controis',
     analyzeKey: 'Analiza a pantalla; prémea outra vez para seguir xogando',
     mouse: 'Rato',
     mouseDetail: 'Sobre a pantalla inferior actúa como o lapis táctil',
     gamepad: 'Mando e teclado',
-    gamepadDetail: 'Configúranse desde a icona do mando da barra do emulador',
+    gamepadDetail: 'Configúranse desde o botón do mando da barra que hai xunto á pantalla',
   },
   dialog: {
     close: 'Pechar',

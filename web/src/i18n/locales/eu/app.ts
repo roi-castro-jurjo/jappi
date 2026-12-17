@@ -43,13 +43,22 @@ export const app: Messages['app'] = {
     unsavedWarning:
       'Azken gordetzetik aurrera egindakoa galdu egingo da. Jokoaren barruan gordetako partidak mantentzen dira; une zehatz honetara itzuli nahi baduzu, utzi eta sortu egoera bat lehenago.',
   },
+  emulatorToolbar: {
+    title: 'Emuladorea',
+    mute: 'Isilarazi',
+    unmute: 'Soinua aktibatu',
+    volume: 'Bolumena',
+    gamepad: 'Komandoak eta teklak',
+    settings: 'Emuladorearen aukerak',
+    fullscreen: 'Pantaila osoa',
+  },
   controls: {
     title: 'Kontrolak',
     analyzeKey: 'Pantaila aztertzen du; sakatu berriro jokatzen jarraitzeko',
     mouse: 'Sagua',
     mouseDetail: 'Beheko pantailaren gainean arkatz ukitzailearen lana egiten du',
     gamepad: 'Kontrolagailua eta teklatua',
-    gamepadDetail: 'Emuladorearen barrako kontrolagailuaren ikonotik konfiguratzen dira',
+    gamepadDetail: 'Pantailaren ondoko barrako kontrolagailuaren botoitik konfiguratzen dira',
   },
   dialog: {
     close: 'Itxi',
