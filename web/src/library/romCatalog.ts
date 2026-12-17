@@ -3,16 +3,28 @@ import { messages } from '../i18n/store'
 export const TAG_CODE_PATTERN = /^[A-Z0-9]{1,4}$/
 export const TAG_CODE_MAX_LENGTH = 4
 export const VISIBLE_TAGS = 3
+export const TAG_COLORS = [
+  '#e0483e',
+  '#f08030',
+  '#e2ad1f',
+  '#45a64a',
+  '#2a9d8f',
+  '#3f7fd6',
+  '#7b5cd6',
+  '#d6589f',
+  '#6b7280',
+]
 
 export interface RomTag {
   id: string
   code: string
   name: string
   description: string
+  color?: string
   createdAt: number
 }
 
-export type TagFields = Pick<RomTag, 'code' | 'name' | 'description'>
+export type TagFields = Pick<RomTag, 'code' | 'name' | 'description'> & { color: string }
 
 export interface RomEntry {
   tagIds: string[]
@@ -33,7 +45,7 @@ const EMPTY_ENTRY: RomEntry = { tagIds: [], description: '' }
 function starterCatalog(): RomCatalog {
   const { starterTag } = messages().library.tags
   return {
-    tags: [{ id: crypto.randomUUID(), code: 'PKM', ...starterTag, createdAt: Date.now() }],
+    tags: [{ id: crypto.randomUUID(), code: 'PKM', ...starterTag, color: TAG_COLORS[0], createdAt: Date.now() }],
     roms: {},
   }
 }
@@ -128,5 +140,10 @@ export function describeRom(catalog: RomCatalog, name: string, description: stri
 }
 
 function cleanFields(fields: TagFields): TagFields {
-  return { code: fields.code, name: fields.name.trim(), description: fields.description.trim() }
+  return {
+    code: fields.code,
+    name: fields.name.trim(),
+    description: fields.description.trim(),
+    color: fields.color,
+  }
 }

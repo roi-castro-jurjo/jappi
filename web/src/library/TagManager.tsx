@@ -6,6 +6,7 @@ import {
   deleteTag,
   normalizeTagCode,
   TAG_CODE_MAX_LENGTH,
+  TAG_COLORS,
   tagProblem,
   tagUsage,
   updateTag,
@@ -15,7 +16,8 @@ import {
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
 
-const EMPTY_FIELDS: TagFields = { code: '', name: '', description: '' }
+const EMPTY_FIELDS: TagFields = { code: '', name: '', description: '', color: '' }
+const DEFAULT_PICKER_COLOR = '#3f7fd6'
 
 export function TagManager({ library, onBack }: { library: GameLibrary; onBack: () => void }) {
   const { t } = useI18n()
@@ -103,7 +105,7 @@ export function TagManager({ library, onBack }: { library: GameLibrary; onBack: 
 }
 
 interface TagFormProps {
-  initial: TagFields
+  initial: Pick<RomTag, 'code' | 'name' | 'description' | 'color'>
   problemOf: (fields: TagFields) => ReturnType<typeof tagProblem>
   onSave: (fields: TagFields) => void
   onCancel: () => void
@@ -116,6 +118,7 @@ function TagForm({ initial, problemOf, onSave, onCancel }: TagFormProps) {
     code: initial.code,
     name: initial.name,
     description: initial.description,
+    color: initial.color ?? '',
   })
   const [touched, setTouched] = useState(false)
   const problem = problemOf(fields)
@@ -153,6 +156,38 @@ function TagForm({ initial, problemOf, onSave, onCancel }: TagFormProps) {
           onChange={(e) => setFields({ ...fields, description: e.target.value })}
         />
       </label>
+      <fieldset className="tag-form-colors">
+        <legend>{text.color}</legend>
+        <button
+          type="button"
+          className={fields.color === '' ? 'tag-swatch default selected' : 'tag-swatch default'}
+          title={text.themeColor}
+          aria-pressed={fields.color === ''}
+          onClick={() => setFields({ ...fields, color: '' })}
+        />
+        {TAG_COLORS.map((color) => (
+          <button
+            key={color}
+            type="button"
+            className={fields.color === color ? 'tag-swatch selected' : 'tag-swatch'}
+            style={{ background: color }}
+            title={color}
+            aria-pressed={fields.color === color}
+            onClick={() => setFields({ ...fields, color })}
+          />
+        ))}
+        <label className="tag-swatch-custom" title={text.customColor}>
+          <input
+            type="color"
+            value={fields.color || DEFAULT_PICKER_COLOR}
+            aria-label={text.customColor}
+            onChange={(e) => setFields({ ...fields, color: e.target.value })}
+          />
+        </label>
+        <span className="tag-form-preview">
+          <TagBadge tag={{ ...fields, code: fields.code || 'PKM', name: fields.name }} />
+        </span>
+      </fieldset>
       {touched && problem && (
         <p className="error">
           {problem === 'codeFormat' ? text.problems.codeFormat(TAG_CODE_MAX_LENGTH) : text.problems[problem]}
