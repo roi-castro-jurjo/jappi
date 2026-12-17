@@ -537,12 +537,11 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="analysis-panel box" lang={language} data-tutorial="analysis">
+        <aside className="analysis-panel box" lang={language} data-tutorial="side-panel">
           <nav className="panel-tabs">
             {SIDE_PANEL_TABS.map((tab) => (
               <button
                 key={tab}
-                data-tutorial={tab === 'review' ? 'review' : undefined}
                 className={shownTab === tab ? 'active' : undefined}
                 onClick={() => setSidePanelTab(tab)}
               >

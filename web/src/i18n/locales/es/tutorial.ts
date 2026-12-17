@@ -12,7 +12,7 @@ export const tutorial = {
   previous: 'Anterior',
   next: 'Siguiente',
   finish: 'Terminar',
-  replay: 'Ver el tutorial',
+  replay: 'Hacer el tutorial',
   sample: {
     context: 'Un personaje te recibe en un laboratorio y te pregunta cómo te llamas.',
     translations: {

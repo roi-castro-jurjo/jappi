@@ -14,7 +14,7 @@ export const tutorial: Messages['tutorial'] = {
   previous: 'Back',
   next: 'Next',
   finish: 'Finish',
-  replay: 'Watch the tutorial',
+  replay: 'Do the tutorial',
   sample: {
     context: 'A character greets you in a laboratory and asks for your name.',
     translations: {
