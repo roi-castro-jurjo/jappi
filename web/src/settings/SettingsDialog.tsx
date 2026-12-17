@@ -192,7 +192,7 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
         <small className="muted">
           {settings.apiKey ? claude.savedKey(settings.apiKey) : claude.noSavedKey}
           {claude.apiKeyHintBefore}
-          <code>server/.env</code>
+          <code>{settings.settingsFile}</code>
           {claude.apiKeyHintAfter}
         </small>
         {check && (

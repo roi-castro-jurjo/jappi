@@ -12,6 +12,7 @@ export interface ServerSettings {
   voicevoxSpeaker: string
   models: ModelOption[]
   efforts: string[]
+  settingsFile: string
 }
 
 export interface ServerSettingsChanges {

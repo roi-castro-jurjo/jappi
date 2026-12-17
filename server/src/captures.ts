@@ -1,8 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-export const CAPTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'captures')
+import { CAPTURES_DIR } from './paths.ts'
 
 export async function saveCapture(imageHash: string, pngBase64: string) {
   await mkdir(CAPTURES_DIR, { recursive: true })

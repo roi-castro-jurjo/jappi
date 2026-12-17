@@ -4,6 +4,7 @@ import { clientFor } from './analysis/analyze.ts'
 import { describeAnalysisFailure } from './analysis/errors.ts'
 import { PRICES } from './analysis/pricing.ts'
 import { EFFORTS, EffortSchema, getConfig, MODELS, ModelSchema, updateConfig, type ServerConfig } from './config.ts'
+import { SETTINGS_FILE } from './paths.ts'
 import { ensureVoicevox, listVoices } from './speech/voicevox.ts'
 
 const VISIBLE_KEY_CHARACTERS = 4
@@ -32,6 +33,7 @@ function publicSettings(config: ServerConfig) {
     voicevoxSpeaker: config.voicevoxSpeaker,
     models: MODELS.map((id) => ({ id, price: PRICES[id] })),
     efforts: EFFORTS,
+    settingsFile: SETTINGS_FILE,
   }
 }
 

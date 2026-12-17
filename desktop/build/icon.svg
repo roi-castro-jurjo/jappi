@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f86de" />
+      <stop offset="1" stop-color="#2f4f8f" />
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#background)" />
+  <rect x="212" y="110" width="600" height="804" rx="72" fill="#f4f7fb" stroke="#283048" stroke-width="24" />
+  <rect x="212" y="500" width="600" height="24" fill="#283048" />
+  <rect x="276" y="176" width="472" height="292" rx="26" fill="#cfe3f7" stroke="#283048" stroke-width="16" />
+  <rect x="427" y="221" width="170" height="202" fill="none" stroke="#e0483e" stroke-width="26" />
+  <rect x="427" y="309" width="170" height="26" fill="#e0483e" />
+  <rect x="276" y="556" width="472" height="292" rx="26" fill="#e8eef7" stroke="#283048" stroke-width="16" />
+  <rect x="324" y="610" width="300" height="30" rx="15" fill="#8fb3e0" />
+  <rect x="324" y="672" width="376" height="30" rx="15" fill="#8fb3e0" />
+  <rect x="324" y="734" width="236" height="30" rx="15" fill="#8fb3e0" />
+  <path d="M640 772 L700 772 L670 812 Z" fill="#f08030" />
+</svg>
