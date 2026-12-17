@@ -12,6 +12,4 @@ export default defineConfig({
   plugins: [react()],
   server: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
   preview: { headers: crossOriginIsolationHeaders, proxy: apiProxy },
-  optimizeDeps: { exclude: ['@thenick775/mgba-wasm'] },
-  worker: { format: 'es' },
 })
