@@ -10,7 +10,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 10px 6px;
+  padding: 10px 9px;
 }
 
 .speed-toolbar {
@@ -21,21 +21,41 @@
 .emulator-toolbar button {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 2px solid transparent;
+  border: 2px solid var(--frame);
   border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 0 var(--button-shadow);
+  color: var(--text);
   cursor: pointer;
+  transition: transform 60ms;
 }
 
-.emulator-toolbar button:hover:not(:disabled),
-.emulator-toolbar button[aria-pressed='true'] {
+.emulator-toolbar button:hover:not(:disabled) {
   border-color: var(--select);
-  background: var(--surface);
-  color: var(--text);
+}
+
+.emulator-toolbar button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.emulator-toolbar button[aria-pressed='true'],
+.emulator-toolbar button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--text) 75%, var(--frame));
+  background: linear-gradient(
+    color-mix(in oklab, var(--text) 80%, var(--surface)),
+    color-mix(in oklab, var(--text) 92%, var(--surface))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 2px 0 var(--button-shadow);
+  color: var(--surface);
+  outline: none;
 }
 
 .emulator-toolbar button:disabled {
@@ -86,7 +106,7 @@
   width: 22px;
   height: 96px;
   margin: 0;
-  accent-color: var(--select);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
