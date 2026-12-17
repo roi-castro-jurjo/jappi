@@ -375,16 +375,18 @@ export default function App() {
       )}
       {statsOpen && (
         <ModalDialog title="Estadísticas" className="stats-dialog" onClose={() => setStatsOpen(false)}>
-          <StatsPanel
-            tracker={kanjiProgress}
-            deck={deck}
-            history={analysisHistory}
-            onOpenScreen={openHistoryEntry}
-            onOpenSettings={() => {
-              setStatsOpen(false)
-              setSettingsOpen(true)
-            }}
-          />
+          <div className="stats-layout">
+            <StatsPanel
+              tracker={kanjiProgress}
+              deck={deck}
+              history={analysisHistory}
+              onOpenScreen={openHistoryEntry}
+              onOpenSettings={() => {
+                setStatsOpen(false)
+                setSettingsOpen(true)
+              }}
+            />
+          </div>
         </ModalDialog>
       )}
       {controlsOpen && (
