@@ -1,3 +1,6 @@
+import { readServerError, serverErrorMessage, type ServerErrorBody } from '../i18n/serverErrors'
+import { messages } from '../i18n/store'
+
 export interface ModelOption {
   id: string
   price: { input: number; output: number }
@@ -29,8 +32,13 @@ export interface Voice {
   name: string
 }
 
+interface ApiKeyCheckResponse extends ServerErrorBody {
+  ok: boolean
+  model?: string
+}
+
 async function readJson<T>(response: Response): Promise<T> {
-  if (!response.ok) throw new Error(`El servidor respondió ${response.status}`)
+  if (!response.ok) throw new Error(await readServerError(response))
   return response.json()
 }
 
@@ -47,7 +55,9 @@ export async function saveServerSettings(changes: ServerSettingsChanges): Promis
 }
 
 export async function checkApiKey(apiKey: string): Promise<ApiKeyCheck> {
-  return readJson(await sendJson('/api/settings/check-api-key', 'POST', { apiKey }))
+  const result = await readJson<ApiKeyCheckResponse>(await sendJson('/api/settings/check-api-key', 'POST', { apiKey }))
+  if (result.ok) return { ok: true, message: messages().server.apiKeyWorks(result.model ?? '') }
+  return { ok: false, message: serverErrorMessage(result, 200) }
 }
 
 export async function fetchVoices(): Promise<Voice[]> {

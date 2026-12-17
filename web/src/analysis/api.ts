@@ -1,3 +1,5 @@
+import { readServerError } from '../i18n/serverErrors'
+import { getLanguage } from '../i18n/store'
 import type { AnalyzeResponse } from './types'
 
 async function upscalePixelated(png: Blob, factor: number): Promise<Blob> {
@@ -24,9 +26,8 @@ export async function requestScreenAnalysis(framePng: Blob, upscaleFactor: numbe
   const response = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image }),
+    body: JSON.stringify({ image, language: getLanguage() }),
   })
-  const body = await response.json().catch(() => ({ error: 'El servidor no responde' }))
-  if (!response.ok) throw new Error(body.error ?? `Error ${response.status}`)
-  return body as AnalyzeResponse
+  if (!response.ok) throw new Error(await readServerError(response))
+  return response.json()
 }

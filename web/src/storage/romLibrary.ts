@@ -1,3 +1,5 @@
+import { readServerError } from '../i18n/serverErrors'
+
 export interface RomFile {
   name: string
   path: string
@@ -16,18 +18,18 @@ function romUrl(name: string): string {
 
 export async function listRomFolder(): Promise<RomFolder> {
   const response = await fetch('/api/roms')
-  if (!response.ok) throw new Error(`No se pudo leer la carpeta de ROMs (${response.status})`)
+  if (!response.ok) throw new Error(await readServerError(response))
   return response.json()
 }
 
 export async function loadRom(name: string): Promise<File | null> {
   const response = await fetch(romUrl(name))
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(`No se pudo leer ${name} (${response.status})`)
+  if (!response.ok) throw new Error(await readServerError(response))
   return new File([await response.blob()], name)
 }
 
 export async function openRomFolder(): Promise<void> {
   const response = await fetch('/api/roms/open-folder', { method: 'POST' })
-  if (!response.ok) throw new Error(`No se pudo abrir la carpeta (${response.status})`)
+  if (!response.ok) throw new Error(await readServerError(response))
 }
