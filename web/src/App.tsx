@@ -1,28 +1,35 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
 import { requestScreenAnalysis } from './analysis/api'
 import {
-  CONTROLS_HELP,
-  GBA_HEIGHT,
-  GBA_WIDTH,
+  DS_CORES,
+  DS_SCREEN_HEIGHT,
+  DS_SCREEN_WIDTH,
   captureFrameAsPng,
-  getEmulator,
-  listRomNames,
-  romPath,
-  uploadRom,
-  type Emulator,
-} from './emulator/mgba'
+  measureFramesPerSecond,
+  startDsEmulator,
+  type DsCore,
+  type DsEmulator,
+} from './emulator/ds'
+import { isPlainKeyPress } from './emulator/keyboard'
+import { loadPreferredCore, storePreferredCore } from './settings'
+import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
+import { loadSaveState, storeSaveState } from './storage/saveStates'
 import './App.css'
 
-const SCALE = 3
-const ANALYSIS_UPSCALE = 4
-const STATE_SLOT = 1
+const PLAYER_ID = 'ds-player'
+const DISPLAY_SCALE = 2
+const ANALYSIS_UPSCALE = 3
 const ANALYZE_KEY = 't'
+const STATE_SLOT = 1
+const ROM_PARAM = 'rom'
 
-function isAnalyzeShortcut(event: KeyboardEvent): boolean {
-  const typingInForm = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement
-  const hasModifier = event.ctrlKey || event.altKey || event.metaKey
-  return event.key.toLowerCase() === ANALYZE_KEY && !event.repeat && !hasModifier && !typingInForm
+function romFromUrl(): string | null {
+  return new URLSearchParams(location.search).get(ROM_PARAM)
+}
+
+function urlForRom(name: string): string {
+  return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
 }
 
 function errorMessage(error: unknown): string {
@@ -30,30 +37,103 @@ function errorMessage(error: unknown): string {
 }
 
 export default function App() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [emu, setEmu] = useState<Emulator | null>(null)
-  const [error, setError] = useState<string | null>(() =>
-    crossOriginIsolated ? null : 'La página no está aislada (COOP/COEP); el emulador no puede arrancar.',
-  )
+  const [core, setCore] = useState<DsCore>(loadPreferredCore)
   const [roms, setRoms] = useState<string[]>([])
+  const [emulator, setEmulator] = useState<DsEmulator | null>(null)
   const [currentRom, setCurrentRom] = useState<string | null>(null)
+  const [starting, setStarting] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
 
+  const startFromUrl = useEffectEvent(() => {
+    const rom = romFromUrl()
+    if (rom) void start(rom)
+  })
+
   useEffect(() => {
-    if (!crossOriginIsolated) return
-    getEmulator(canvasRef.current!)
-      .then((e) => {
-        setEmu(e)
-        setRoms(listRomNames(e))
-      })
-      .catch((e: unknown) => setError(`No se pudo iniciar mGBA: ${errorMessage(e)}`))
+    void listRomNames().then(setRoms)
+    startFromUrl()
   }, [])
 
+  useEffect(() => {
+    if (!emulator) return
+    return measureFramesPerSecond(emulator, setFps)
+  }, [emulator])
+
+  async function start(name: string) {
+    setStarting(true)
+    try {
+      const rom = await loadRom(name)
+      if (!rom) return setStatus(`No se encontró ${name} en la biblioteca`)
+      setEmulator(await startDsEmulator(`#${PLAYER_ID}`, rom, core))
+      setCurrentRom(name)
+      setStatus(`Jugando: ${name}`)
+      history.replaceState(null, '', urlForRom(name))
+    } catch (e) {
+      setStatus(`No se pudo arrancar el emulador: ${errorMessage(e)}`)
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  function selectRom(name: string) {
+    if (emulator) location.search = urlForRom(name)
+    else void start(name)
+  }
+
+  async function onRomUploaded(rom: File | undefined) {
+    if (!rom) return
+    await storeRom(rom)
+    setRoms(await listRomNames())
+    selectRom(rom.name)
+  }
+
+  function changeCore(newCore: DsCore) {
+    storePreferredCore(newCore)
+    if (emulator) location.reload()
+    else setCore(newCore)
+  }
+
+  function pause() {
+    emulator?.pause()
+    setPaused(true)
+  }
+
+  function resume() {
+    emulator?.play()
+    setPaused(false)
+  }
+
+  async function analyzeScreen() {
+    if (!emulator || analysis.kind === 'loading') return
+    setAnalysis({ kind: 'loading' })
+    try {
+      const frame = await captureFrameAsPng(emulator)
+      pause()
+      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame, ANALYSIS_UPSCALE) })
+    } catch (e) {
+      setAnalysis({ kind: 'error', message: errorMessage(e) })
+    }
+  }
+
+  async function saveState() {
+    if (!emulator || !currentRom) return
+    await storeSaveState(currentRom, STATE_SLOT, emulator.gameManager.getState())
+    setStatus('Estado guardado')
+  }
+
+  async function loadState() {
+    if (!emulator || !currentRom) return
+    const state = await loadSaveState(currentRom, STATE_SLOT)
+    if (!state) return setStatus('No hay estado guardado')
+    emulator.gameManager.loadState(state)
+    setStatus('Estado cargado')
+  }
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isAnalyzeShortcut(event)) return
-    event.preventDefault()
+    if (!isPlainKeyPress(event, ANALYZE_KEY)) return
     if (paused) resume()
     else void analyzeScreen()
   })
@@ -63,77 +143,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  function start(name: string) {
-    if (!emu) return
-    if (!emu.loadGame(romPath(emu, name))) {
-      setStatus(`No se pudo cargar ${name}`)
-      return
-    }
-    setCurrentRom(name)
-    setPaused(false)
-    setStatus(`Jugando: ${name}`)
-  }
-
-  async function onRomSelected(file: File | undefined) {
-    if (!emu || !file) return
-    await uploadRom(emu, file)
-    await emu.FSSync()
-    setRoms(listRomNames(emu))
-    start(file.name)
-  }
-
-  function pause() {
-    emu?.pauseGame()
-    setPaused(true)
-  }
-
-  function resume() {
-    emu?.resumeGame()
-    setPaused(false)
-  }
-
-  async function analyzeScreen() {
-    if (!emu || !currentRom || analysis.kind === 'loading') return
-    pause()
-    const frame = captureFrameAsPng(emu)
-    if (!frame) return setAnalysis({ kind: 'error', message: 'No se pudo capturar la pantalla' })
-    setAnalysis({ kind: 'loading' })
-    try {
-      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame, ANALYSIS_UPSCALE) })
-    } catch (e) {
-      setAnalysis({ kind: 'error', message: errorMessage(e) })
-    }
-  }
-
-  async function saveState() {
-    if (!emu?.saveState(STATE_SLOT)) return setStatus('No se pudo guardar el estado')
-    await emu.FSSync()
-    setStatus('Estado guardado')
-  }
-
-  function loadState() {
-    setStatus(emu?.loadState(STATE_SLOT) ? 'Estado cargado' : 'No hay estado guardado')
-  }
-
   return (
     <main className="app">
       <header>
         <h1>Jappi</h1>
-        <span className="status">{error ?? status}</span>
+        <span className="status">{status}</span>
+        {emulator && <span className={fps !== null && fps < 58 ? 'fps slow' : 'fps'}>{fps ?? '–'} FPS</span>}
       </header>
 
       <div className="workspace">
-        <section className="emulator">
-          <canvas
-            ref={canvasRef}
-            id="canvas"
-            width={GBA_WIDTH}
-            height={GBA_HEIGHT}
-            style={{ width: GBA_WIDTH * SCALE, height: GBA_HEIGHT * SCALE }}
-            onContextMenu={(e) => e.preventDefault()}
-          />
-          {!currentRom && <div className="overlay">Carga una ROM para empezar</div>}
-          {currentRom && paused && <div className="overlay paused-badge">Pausa</div>}
+        <section
+          className="emulator"
+          style={{ width: DS_SCREEN_WIDTH * DISPLAY_SCALE, height: DS_SCREEN_HEIGHT * 2 * DISPLAY_SCALE }}
+        >
+          <div id={PLAYER_ID} />
+          {!emulator && (
+            <div className="overlay">{starting ? 'Arrancando…' : 'Elige o carga una ROM para empezar'}</div>
+          )}
+          {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
         </section>
 
         <AnalysisPanel state={analysis} />
@@ -142,50 +169,51 @@ export default function App() {
       <section className="toolbar">
         <label className="button">
           Cargar ROM
-          <input
-            type="file"
-            accept=".gba,.gb,.gbc,.zip,.7z"
-            hidden
-            disabled={!emu}
-            onChange={(e) => void onRomSelected(e.target.files?.[0])}
-          />
+          <input type="file" accept=".nds" hidden onChange={(e) => void onRomUploaded(e.target.files?.[0])} />
         </label>
         {roms.length > 0 && (
-          <select value={currentRom ?? ''} onChange={(e) => start(e.target.value)} disabled={!emu}>
+          <select value={currentRom ?? ''} onChange={(e) => selectRom(e.target.value)} disabled={starting}>
             <option value="" disabled>
               ROMs guardadas…
             </option>
-            {roms.map((r) => (
-              <option key={r} value={r}>
-                {r}
+            {roms.map((rom) => (
+              <option key={rom} value={rom}>
+                {rom}
               </option>
             ))}
           </select>
         )}
-        <button onClick={() => void analyzeScreen()} disabled={!currentRom || analysis.kind === 'loading'}>
+        <label>
+          Núcleo{' '}
+          <select value={core} onChange={(e) => changeCore(e.target.value as DsCore)}>
+            {DS_CORES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => void analyzeScreen()} disabled={!emulator || analysis.kind === 'loading'}>
           Analizar (T)
         </button>
-        <button onClick={paused ? resume : pause} disabled={!currentRom}>
+        <button onClick={paused ? resume : pause} disabled={!emulator}>
           {paused ? 'Reanudar' : 'Pausa'}
         </button>
-        <button onClick={() => void saveState()} disabled={!currentRom}>
+        <button onClick={() => void saveState()} disabled={!emulator}>
           Guardar estado
         </button>
-        <button onClick={loadState} disabled={!currentRom}>
+        <button onClick={() => void loadState()} disabled={!emulator}>
           Cargar estado
         </button>
       </section>
 
-      <section className="controls">
-        {CONTROLS_HELP.map(([key, action]) => (
-          <span key={key}>
-            <kbd>{key}</kbd> {action}
-          </span>
-        ))}
+      <p className="controls">
         <span>
           <kbd>T</kbd> Analizar / seguir
         </span>
-      </section>
+        <span>Ratón sobre la pantalla inferior: táctil</span>
+        <span>Controles del juego: icono de mando en la barra del emulador</span>
+      </p>
     </main>
   )
 }
