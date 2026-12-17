@@ -17,6 +17,9 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-size: 1.6rem;
   color: var(--accent);
@@ -24,8 +27,15 @@
   white-space: nowrap;
 }
 
+.brand-logo {
+  height: 30px;
+  image-rendering: pixelated;
+}
+
 .brand span {
-  margin-left: 6px;
+  margin-left: -4px;
+  align-self: flex-end;
+  margin-bottom: 4px;
   font-size: 0.85rem;
   color: var(--muted);
   text-shadow: none;

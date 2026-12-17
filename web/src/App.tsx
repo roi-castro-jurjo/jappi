@@ -77,6 +77,7 @@ import { TutorialTour } from './tutorial/TutorialTour'
 import { TutorialWelcome } from './tutorial/TutorialWelcome'
 import { FloatingWindow } from './ui/FloatingWindow'
 import { ModalDialog } from './ui/ModalDialog'
+import logo from './assets/logo.png'
 import './App.css'
 
 const PLAYER_ID = 'ds-player'
@@ -432,6 +433,7 @@ export default function App() {
       {voice === 'unavailable' && <VoiceNotice />}
       <header className="topbar box">
         <h1 className="brand">
+          <img className="brand-logo" src={logo} alt="" />
           Jappi <span lang="ja">ジャッピ</span>
         </h1>
         <div className="now-playing">
