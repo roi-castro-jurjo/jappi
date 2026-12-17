@@ -54,6 +54,9 @@ export const app: Messages['app'] = {
     fastForward: 'Fast-forward',
     stopFastForward: 'Stop fast-forward',
     fastForwardSpeed: (ratio: string) => `Fast-forward speed: ${ratio}`,
+    measuredSpeed: (speed: string) => `real ×${speed}`,
+    measuredSpeedHint:
+      'Speed the emulator actually reaches. If it is lower than the one you chose, your computer can’t go any faster.',
   },
   controls: {
     title: 'Controls',

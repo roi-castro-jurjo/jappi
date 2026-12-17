@@ -11,6 +11,7 @@ import {
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
   disableSpeedControls,
+  setFastForwardMode,
   measureFramesPerSecond,
   startDsEmulator,
   type DsCore,
@@ -34,6 +35,7 @@ import { useKanjiProgress } from './kanji/useKanjiProgress'
 import {
   forgetWanikaniSyncedAt,
   loadEmulatorSound,
+  loadFastForwardMode,
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
@@ -205,6 +207,7 @@ export default function App() {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
       const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
+      setFastForwardMode(loadFastForwardMode())
       if (!speedControls) disableSpeedControls(started)
       setEmulator(started)
       setCurrentRom(name)
@@ -546,7 +549,7 @@ export default function App() {
         <section className="stage">
           <div className="console-frame">
             <EmulatorToolbar emulator={emulator} />
-            {speedControls && <SpeedToolbar emulator={emulator} />}
+            {speedControls && <SpeedToolbar emulator={emulator} fps={fps} />}
             <div className="ds-console">
               <div className="emulator">
                 <div id={PLAYER_ID} />

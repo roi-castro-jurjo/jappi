@@ -54,6 +54,9 @@ export const app: Messages['app'] = {
     fastForward: 'Avance rápido',
     stopFastForward: 'Parar o avance rápido',
     fastForwardSpeed: (ratio: string) => `Velocidade do avance rápido: ${ratio}`,
+    measuredSpeed: (speed: string) => `real ×${speed}`,
+    measuredSpeedHint:
+      'Velocidade que de verdade acada o emulador. Se é menor ca escollida, o teu equipo non dá para máis.',
   },
   controls: {
     title: 'Controis',

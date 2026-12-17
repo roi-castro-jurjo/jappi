@@ -19,6 +19,7 @@ export const DS_SCREEN_WIDTH = 256
 export const DS_SCREEN_HEIGHT = 192
 
 interface EmulatorJsGameManager {
+  simulateInput(player: number, index: number, value: number): void
   toggleFastForward(active: number): void
   toggleSlowMotion(active: number): void
   screenshot(): Promise<Uint8Array>
@@ -79,6 +80,15 @@ export const EMULATOR_OPTION_DEFAULTS: Record<EmulatorOption, string> = {
 export const FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0', '8.0', 'unlimited']
 export const QUICK_FAST_FORWARD_RATIOS = ['1.5', '2.0', '3.0', '4.0']
 export const FAST_FORWARD_HOTKEY = 27
+export const DS_FRAMES_PER_SECOND = 60
+
+export type FastForwardMode = 'hold' | 'toggle'
+
+let fastForwardMode: FastForwardMode = 'hold'
+
+export function setFastForwardMode(mode: FastForwardMode) {
+  fastForwardMode = mode
+}
 export const SLOW_MOTION_RATIOS = ['1.5', '2.0', '3.0', '4.0', '5.0']
 
 const SHADER_NAMES: Record<string, string> = {
@@ -220,6 +230,7 @@ function launchEmulatorJs(playerSelector: string, rom: File, core: DsCore, sound
       const emulator = window.EJS_emulator!
       useAbsoluteTouchWithFreeCursor(emulator, core)
       detachSettingsMenu(emulator)
+      routeFastForwardKey(emulator)
       flushSavesWhenPageHides(emulator)
       resolve(emulator)
     }
@@ -237,6 +248,18 @@ function startWithSound(sound: EmulatorSound) {
     localStorage.setItem(EMULATORJS_SETTINGS_KEY, JSON.stringify(sound))
   } catch {
     return
+  }
+}
+
+function routeFastForwardKey(emulator: DsEmulator) {
+  const gameManager = emulator.gameManager
+  const simulateInput = gameManager.simulateInput.bind(gameManager)
+  gameManager.simulateInput = (player, index, value) => {
+    if (index !== FAST_FORWARD_HOTKEY || fastForwardMode === 'hold') {
+      simulateInput(player, index, value)
+      return
+    }
+    if (value) setFastForward(emulator, !emulator.isFastForward)
   }
 }
 

@@ -12,9 +12,12 @@ import {
   shaderName,
   type DsCore,
   type DsEmulator,
+  setFastForwardMode,
   type EmulatorOption,
+  type FastForwardMode,
 } from '../emulator/ds'
 import { useI18n } from '../i18n/useI18n'
+import { loadFastForwardMode, storeFastForwardMode } from './localSettings'
 
 const ENABLED = 'enabled'
 const DISABLED = 'disabled'
@@ -115,6 +118,13 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
   const [fastForwardRatio, setFastForwardRatio] = useEmulatorOption(emulator, 'ff-ratio')
   const [slowMotionRatio, setSlowMotionRatio] = useEmulatorOption(emulator, 'sm-ratio')
   const [rewind, setRewind] = useEmulatorOption(emulator, 'rewindEnabled')
+  const [mode, setMode] = useState(loadFastForwardMode)
+
+  function changeMode(next: FastForwardMode) {
+    storeFastForwardMode(next)
+    setFastForwardMode(next)
+    setMode(next)
+  }
 
   return (
     <div className="speed-options">
@@ -132,7 +142,10 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
         <span>{labels.fastForwardKey}</span>
         <div className="speed-key">
           <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
-          <small className="muted">{labels.fastForwardKeyHint}</small>
+          <select value={mode} onChange={(e) => changeMode(e.target.value as FastForwardMode)}>
+            <option value="hold">{labels.fastForwardHold}</option>
+            <option value="toggle">{labels.fastForwardToggle}</option>
+          </select>
         </div>
         {capture.warning && <p className="error">{capture.warning}</p>}
       </div>

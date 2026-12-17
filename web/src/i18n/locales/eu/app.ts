@@ -54,6 +54,9 @@ export const app: Messages['app'] = {
     fastForward: 'Aurrera azkar',
     stopFastForward: 'Gelditu aurrera azkarra',
     fastForwardSpeed: (ratio: string) => `Aurrera azkarraren abiadura: ${ratio}`,
+    measuredSpeed: (speed: string) => `benetan ×${speed}`,
+    measuredSpeedHint:
+      'Emuladoreak benetan lortzen duen abiadura. Aukeratutakoa baino txikiagoa bada, zure ordenagailuak ez du gehiago ematen.',
   },
   controls: {
     title: 'Kontrolak',
