@@ -1,0 +1,107 @@
+import type { CSSProperties } from 'react'
+import { ModalDialog } from '../ui/ModalDialog'
+import { colorsOf, CUSTOM_PALETTE_ID, PATTERNS } from './appearance'
+import { COLOR_ROLES, paletteById, PALETTES, type ColorRole, type PaletteColors } from './palettes'
+import type { AppearanceControls } from './useAppearance'
+import './AppearanceDialog.css'
+
+function previewStyle(colors: PaletteColors): CSSProperties {
+  return Object.fromEntries(COLOR_ROLES.map(({ key }) => [`--p-${key}`, colors[key]])) as CSSProperties
+}
+
+function PalettePreview({ name, colors, selected, onSelect }: {
+  name: string
+  colors: PaletteColors
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <button className={selected ? 'palette-card selected' : 'palette-card'} onClick={onSelect}>
+      <span className="palette-preview" style={previewStyle(colors)}>
+        <span className="palette-preview-console" />
+        <span className="palette-preview-box">
+          <span className="palette-preview-accent" />
+          <span className="palette-preview-line" />
+          <span className="palette-preview-line short" />
+        </span>
+      </span>
+      <span className="palette-name">{name}</span>
+    </button>
+  )
+}
+
+export function AppearanceDialog({ controls, onClose }: { controls: AppearanceControls; onClose: () => void }) {
+  const { appearance, update } = controls
+  const { mode, paletteId, pattern } = appearance
+  const current = colorsOf(appearance)
+
+  function changeColor(role: ColorRole, value: string) {
+    const base =
+      paletteId === CUSTOM_PALETTE_ID ? appearance.custom : structuredClone(paletteById(paletteId).colors)
+    update({ paletteId: CUSTOM_PALETTE_ID, custom: { ...base, [mode]: { ...base[mode], [role]: value } } })
+  }
+
+  return (
+    <ModalDialog title="Personalizar" className="appearance-dialog" onClose={onClose}>
+      <section className="appearance-section">
+        <h3>Modo</h3>
+        <div className="segmented">
+          <button className={mode === 'light' ? 'active' : undefined} onClick={() => update({ mode: 'light' })}>
+            ☀ Claro
+          </button>
+          <button className={mode === 'dark' ? 'active' : undefined} onClick={() => update({ mode: 'dark' })}>
+            ☾ Oscuro
+          </button>
+        </div>
+      </section>
+
+      <section className="appearance-section">
+        <h3>Paleta</h3>
+        <div className="palette-grid">
+          {PALETTES.map((palette) => (
+            <PalettePreview
+              key={palette.id}
+              name={palette.name}
+              colors={palette.colors[mode]}
+              selected={palette.id === paletteId}
+              onSelect={() => update({ paletteId: palette.id })}
+            />
+          ))}
+          <PalettePreview
+            name="Personalizada"
+            colors={appearance.custom[mode]}
+            selected={paletteId === CUSTOM_PALETTE_ID}
+            onSelect={() => update({ paletteId: CUSTOM_PALETTE_ID })}
+          />
+        </div>
+      </section>
+
+      <section className="appearance-section">
+        <h3>Fondo</h3>
+        <div className="segmented">
+          {PATTERNS.map(({ id, label }) => (
+            <button key={id} className={pattern === id ? 'active' : undefined} onClick={() => update({ pattern: id })}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="appearance-section">
+        <h3>Colores</h3>
+        <p className="muted">
+          Cambia cualquier color para crear tu paleta personalizada a partir de la actual. Se guarda por separado
+          para el modo claro y el oscuro.
+        </p>
+        <div className="color-grid">
+          {COLOR_ROLES.map(({ key, label }) => (
+            <label key={key} className="color-field">
+              <input type="color" value={current[key]} onChange={(e) => changeColor(key, e.target.value)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+    </ModalDialog>
+  )
+}

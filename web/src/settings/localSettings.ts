@@ -76,17 +76,3 @@ export function recordRomPlayed(name: string) {
   writeSetting(LAST_ROM_KEY, name)
   writeSetting(PLAYED_AT_KEY, JSON.stringify({ ...loadRomPlayedAt(), [name]: Date.now() }))
 }
-
-export type Theme = 'light' | 'dark'
-
-const THEME_KEY = 'jappi.theme'
-
-export function loadTheme(): Theme {
-  const stored = readSetting(THEME_KEY)
-  if (stored === 'light' || stored === 'dark') return stored
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-export function storeTheme(theme: Theme) {
-  writeSetting(THEME_KEY, theme)
-}

@@ -3,10 +3,9 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource/dotgothic16'
 import './index.css'
 import App from './App.tsx'
-import { loadTheme } from './settings/localSettings'
-import { applyTheme } from './settings/theme'
+import { applyAppearance, loadAppearance } from './appearance/appearance'
 
-applyTheme(loadTheme())
+applyAppearance(loadAppearance())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
