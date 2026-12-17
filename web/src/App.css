@@ -96,7 +96,7 @@
   --console-width: calc((var(--console-height) - 2 * var(--bezel)) * var(--ds-ratio) + 2 * var(--bezel));
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, var(--console-width)) minmax(380px, 1fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(0, var(--console-width)) minmax(380px, 1fr);
   gap: var(--gap);
 }
 
@@ -120,9 +120,21 @@
     var(--surface);
 }
 
+.stable-label {
+  display: inline-grid;
+}
+
+.stable-label > * {
+  grid-area: 1 / 1;
+}
+
+.stable-label > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
 .battle-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto 1fr;
   gap: 10px;
 }
 
@@ -169,6 +181,11 @@
 
 .battle-button:hover:not(:disabled) {
   filter: brightness(1.08) saturate(1.1);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    inset 0 -3px 0 color-mix(in oklab, var(--tone) 78%, black),
+    0 0 0 3px color-mix(in oklab, var(--select) 55%, transparent),
+    0 4px 0 var(--tone-dark);
 }
 
 .battle-button:active:not(:disabled) {

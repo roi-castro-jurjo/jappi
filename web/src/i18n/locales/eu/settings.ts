@@ -61,6 +61,21 @@ export const settings: Messages['settings'] = {
     title: 'Emuladorea',
     core: 'Nintendo DSren nukleoa',
     coreHint: 'Partida bat irekita dagoela aldatzen bada, orria berriro kargatzen da.',
+    needsGame: 'Ireki joko bat pantaila-iragazkia aldatzeko.',
+    shader: 'Pantaila-iragazkia',
+    noShader: 'Bat ere ez',
+    shaderHint:
+      'Pantailen itxura aldatzen du, adibidez monitore zahar bat (CRT) imitatuz edo pixelak leunduz.',
+    speedTitle: 'Aurrera azkar',
+    speedControls: 'Baimendu aurrera azkar (×2)',
+    speedDiscouraged:
+      'Ez da gomendagarria: jokoa azkartzeak testuak saltatzera bultzatzen du. Osorik irakurtzea da ikasten eta istorioan murgiltzen gehien laguntzen dizuna.',
+    fastForwardKey: 'Aurrera azkarraren tekla',
+    fastForwardHold: 'Eutsi sakatuta',
+    fastForwardToggle: 'Sakatu aktibatzeko edo desaktibatzeko',
+    advancedWarning:
+      '⚠ Aukera aurreratuek EmulatorJS-ren menu osorako sarbidea ematen dute. Batzuek arkatz ukimena, T bidezko azterketa edo gordetzea hautsi ditzakete. Zure ardurapean aldatu.',
+    advanced: 'Emuladorearen aukera aurreratuak',
   },
   danger: {
     title: '⚠ Arrisku-eremua! ⚠',

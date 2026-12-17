@@ -1,7 +1,12 @@
-import { DS_CORES, type DsCore } from '../emulator/ds'
+import { DS_CORES, type DsCore, type EmulatorSound, type FastForwardMode } from '../emulator/ds'
 
 const CORE_KEY = 'jappi.core'
 const PRACTICE_MODE_KEY = 'jappi.practiceMode'
+const VOLUME_KEY = 'jappi.volume'
+const MUTED_KEY = 'jappi.muted'
+const SPEED_CONTROLS_KEY = 'jappi.speedControls'
+const FAST_FORWARD_MODE_KEY = 'jappi.fastForwardMode'
+const DEFAULT_VOLUME = 0.5
 const DEFAULT_CORE: DsCore = 'melonds'
 
 function readSetting(key: string): string | null {
@@ -35,6 +40,38 @@ export function loadPracticeMode(): boolean {
 
 export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
+}
+
+export function loadEmulatorSound(): EmulatorSound {
+  const volume = Number(readSetting(VOLUME_KEY))
+  return {
+    volume: volume > 0 && volume <= 1 ? volume : DEFAULT_VOLUME,
+    muted: readSetting(MUTED_KEY) === 'true',
+  }
+}
+
+export function storeEmulatorVolume(volume: number) {
+  writeSetting(VOLUME_KEY, String(volume))
+}
+
+export function storeEmulatorMuted(muted: boolean) {
+  writeSetting(MUTED_KEY, String(muted))
+}
+
+export function loadSpeedControls(): boolean {
+  return readSetting(SPEED_CONTROLS_KEY) === 'true'
+}
+
+export function storeSpeedControls(enabled: boolean) {
+  writeSetting(SPEED_CONTROLS_KEY, String(enabled))
+}
+
+export function loadFastForwardMode(): FastForwardMode {
+  return readSetting(FAST_FORWARD_MODE_KEY) === 'toggle' ? 'toggle' : 'hold'
+}
+
+export function storeFastForwardMode(mode: FastForwardMode) {
+  writeSetting(FAST_FORWARD_MODE_KEY, mode)
 }
 
 const TUTORIAL_SEEN_KEY = 'jappi.tutorialSeen'

@@ -3,18 +3,23 @@ import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
 import { AppearanceDialog } from './appearance/AppearanceDialog'
 import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
+import { ControlsDialog } from './controls/ControlsDialog'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
   DS_SCREEN_HEIGHT,
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
+  disableSpeedControls,
+  setFastForwardMode,
   measureFramesPerSecond,
   startDsEmulator,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
-import { isPlainKeyPress } from './emulator/keyboard'
+import { EmulatorToolbar } from './emulator/EmulatorToolbar'
+import { SpeedToolbar } from './emulator/SpeedToolbar'
+import { ANALYZE_KEY, isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
@@ -29,12 +34,16 @@ import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
 import {
   forgetWanikaniSyncedAt,
+  loadEmulatorSound,
+  loadFastForwardMode,
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
+  loadSpeedControls,
   loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
+  storeSpeedControls,
   storeTutorialSeen,
 } from './settings/localSettings'
 import { ApiKeyNotice } from './settings/ApiKeyNotice'
@@ -59,7 +68,6 @@ import './App.css'
 
 const PLAYER_ID = 'ds-player'
 const ANALYSIS_UPSCALE = 3
-const ANALYZE_KEY = 't'
 const ROM_PARAM = 'rom'
 const SLOT_PARAM = 'slot'
 const SERVER_RETRY_MS = 2_000
@@ -119,6 +127,7 @@ export default function App() {
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
+  const [speedControls, setSpeedControls] = useState(loadSpeedControls)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -197,7 +206,9 @@ export default function App() {
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
-      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
+      setFastForwardMode(loadFastForwardMode())
+      if (!speedControls) disableSpeedControls(started)
       setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
@@ -269,6 +280,12 @@ export default function App() {
   function changePracticeMode(enabled: boolean) {
     storePracticeMode(enabled)
     setPracticeMode(enabled)
+  }
+
+  function changeSpeedControls(enabled: boolean) {
+    storeSpeedControls(enabled)
+    setSpeedControls(enabled)
+    if (!enabled && emulator) disableSpeedControls(emulator)
   }
 
   function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
@@ -428,21 +445,12 @@ export default function App() {
         </ModalDialog>
       )}
       {controlsOpen && (
-        <ModalDialog title={t.app.controls.title} className="controls-dialog" onClose={() => setControlsOpen(false)}>
-          <dl className="controls-list">
-            <dt>
-              <kbd>T</kbd>
-            </dt>
-            <dd>{t.app.controls.analyzeKey}</dd>
-            <dt>{t.app.controls.mouse}</dt>
-            <dd>{t.app.controls.mouseDetail}</dd>
-            <dt>{t.app.controls.gamepad}</dt>
-            <dd>{t.app.controls.gamepadDetail}</dd>
-          </dl>
-          <button className="button" onClick={startTutorial}>
-            {t.tutorial.replay}
-          </button>
-        </ModalDialog>
+        <ControlsDialog
+          emulator={emulator}
+          speedControls={speedControls}
+          onStartTutorial={startTutorial}
+          onClose={() => setControlsOpen(false)}
+        />
       )}
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
@@ -460,7 +468,10 @@ export default function App() {
       {settingsOpen && (
         <SettingsDialog
           core={core}
+          emulator={emulator}
           focusApiKey={focusApiKey}
+          speedControls={speedControls}
+          onSpeedControlsChange={changeSpeedControls}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
           onResetProgress={resetProgress}
@@ -490,7 +501,10 @@ export default function App() {
                 onClick={paused ? resume : pause}
                 disabled={!emulator}
               >
-                {paused ? t.app.menu.resume : t.app.menu.pause}
+                <span className="stable-label">
+                  <span aria-hidden={paused}>{t.app.menu.pause}</span>
+                  <span aria-hidden={!paused}>{t.app.menu.resume}</span>
+                </span>
               </button>
               <button
                 className="battle-button"
@@ -536,18 +550,22 @@ export default function App() {
         </div>
 
         <section className="stage">
-          <div className="ds-console">
-            <div className="emulator">
-              <div id={PLAYER_ID} />
-              {!emulator &&
-                (starting ? (
-                  <div className="overlay">{t.app.starting}</div>
-                ) : (
-                  <div className="overlay library-overlay">
-                    <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
-                  </div>
-                ))}
-              {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+          <div className="console-frame">
+            <EmulatorToolbar emulator={emulator} />
+            {speedControls && <SpeedToolbar emulator={emulator} />}
+            <div className="ds-console">
+              <div className="emulator">
+                <div id={PLAYER_ID} />
+                {!emulator &&
+                  (starting ? (
+                    <div className="overlay">{t.app.starting}</div>
+                  ) : (
+                    <div className="overlay library-overlay">
+                      <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+                    </div>
+                  ))}
+                {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+              </div>
             </div>
           </div>
         </section>

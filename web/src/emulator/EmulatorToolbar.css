@@ -1,0 +1,175 @@
+.console-frame {
+  position: relative;
+}
+
+.emulator-toolbar {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--gap));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 9px;
+}
+
+.speed-toolbar {
+  top: auto;
+  bottom: 0;
+  padding: 0 11px 2px;
+}
+
+.emulator-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--frame);
+  border-radius: 10px;
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 0 var(--button-shadow);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 60ms;
+}
+
+.emulator-toolbar button:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--select) 70%, var(--text));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 0 2px color-mix(in oklab, var(--select) 45%, transparent),
+    0 2px 0 var(--button-shadow);
+}
+
+.emulator-toolbar button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.emulator-toolbar button[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--text) 75%, var(--frame));
+  background: linear-gradient(
+    color-mix(in oklab, var(--text) 80%, var(--surface)),
+    color-mix(in oklab, var(--text) 92%, var(--surface))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 2px 0 var(--button-shadow);
+  color: var(--surface);
+  outline: none;
+}
+
+.emulator-toolbar button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--select) 70%, var(--text));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 0 0 2px color-mix(in oklab, var(--select) 45%, transparent),
+    0 2px 0 var(--button-shadow);
+}
+
+.emulator-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.emulator-toolbar [data-tooltip] {
+  position: relative;
+}
+
+.emulator-toolbar [data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  z-index: 20;
+  padding: 5px 10px;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--box-shadow);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+
+.emulator-toolbar [data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.volume-control {
+  display: grid;
+  place-items: center;
+}
+
+.volume-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 96px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.volume-slider:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toolbar-divider {
+  width: 24px;
+  height: 2px;
+  margin: 4px 0;
+  border-radius: 1px;
+  background: var(--frame);
+}
+
+@media (max-width: 1100px) {
+  .console-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .emulator-toolbar {
+    position: static;
+    flex-direction: row;
+    padding: 6px 10px;
+  }
+
+  .emulator-toolbar [data-tooltip]::after {
+    top: calc(100% + 10px);
+    right: auto;
+    left: 50%;
+    transform: translate(-50%, -4px);
+  }
+
+  .emulator-toolbar [data-tooltip]:hover::after {
+    transform: translate(-50%, 0);
+  }
+
+  .volume-slider {
+    writing-mode: horizontal-tb;
+    direction: ltr;
+    width: 96px;
+    height: 22px;
+  }
+
+  .toolbar-divider {
+    width: 2px;
+    height: 24px;
+    margin: 0 4px;
+  }
+}

@@ -59,6 +59,21 @@ export const settings = {
     title: 'Emulador',
     core: 'Núcleo de Nintendo DS',
     coreHint: 'Cambiarlo con una partida abierta recarga la página.',
+    needsGame: 'Abre un juego para cambiar el filtro de pantalla.',
+    shader: 'Filtro de pantalla',
+    noShader: 'Ninguno',
+    shaderHint:
+      'Cambia cómo se ven las pantallas, por ejemplo imitando un monitor antiguo (CRT) o suavizando los píxeles.',
+    speedTitle: 'Avance rápido',
+    speedControls: 'Permitir avance rápido (×2)',
+    speedDiscouraged:
+      'No recomendado: acelerar el juego invita a saltarse textos. Leerlos enteros es lo que más te ayuda a aprender y a meterte en la historia.',
+    fastForwardKey: 'Tecla de avance rápido',
+    fastForwardHold: 'Mantener pulsada',
+    fastForwardToggle: 'Pulsar para activar o desactivar',
+    advancedWarning:
+      '⚠ Las opciones avanzadas dan acceso a todo el menú de EmulatorJS. Algunas pueden romper el lápiz táctil, el análisis con T o el guardado. Tócalas bajo tu propia responsabilidad.',
+    advanced: 'Opciones avanzadas del emulador',
   },
   danger: {
     title: '⚠ ¡Zona de peligro! ⚠',
