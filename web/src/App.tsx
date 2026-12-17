@@ -386,6 +386,10 @@ export default function App() {
   const saveStatesKey = hotkeyName(emulator, 'saveStates')
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (saveStates && emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'saveStates'))) {
+      closeSaveStates()
+      return
+    }
     if (isDialogOpen() || tutorial) return
     if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'fullscreen'))) {
       toggleFullscreen()
