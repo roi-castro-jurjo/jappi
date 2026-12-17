@@ -335,6 +335,22 @@ export function bindKey(emulator: DsEmulator, buttonId: number, keyCode: number)
   applyBindings(emulator)
 }
 
+function jappiBindings(emulator: DsEmulator) {
+  const bindings = emulator.controls[KEYBOARD_PLAYER] ?? {}
+  return [...DS_BUTTONS.map((button) => button.id), FAST_FORWARD_HOTKEY].map((id) => bindings[id])
+}
+
+export function isKeyBound(emulator: DsEmulator, keyCode: number): boolean {
+  return jappiBindings(emulator).some((binding) => binding && Number(binding.value) === keyCode)
+}
+
+export function releaseKey(emulator: DsEmulator, keyCode: number) {
+  for (const binding of jappiBindings(emulator)) {
+    if (binding && Number(binding.value) === keyCode) binding.value = UNBOUND_KEY
+  }
+  applyBindings(emulator)
+}
+
 export function resetKeyBindings(emulator: DsEmulator) {
   const bindings = (emulator.controls[KEYBOARD_PLAYER] ??= {})
   const defaults = emulator.defaultControllers[KEYBOARD_PLAYER] ?? {}
@@ -382,9 +398,9 @@ export function shaderName(shader: string): string {
   return SHADER_NAMES[shader] ?? shader
 }
 
-export function enterEmulatorFullscreen(emulator: DsEmulator) {
+export function toggleEmulatorFullscreen(emulator: DsEmulator) {
   emulator.closeSettingsMenu()
-  emulator.toggleFullscreen(true)
+  emulator.toggleFullscreen(document.fullscreenElement === null)
 }
 
 function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {

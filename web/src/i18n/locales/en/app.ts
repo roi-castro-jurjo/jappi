@@ -68,7 +68,7 @@ export const app: Messages['app'] = {
       pressKey: 'Press a key…',
       unbound: 'Unassigned',
       reset: 'Reset keys',
-      hotkeysTitle: 'Fast-forward',
+      hotkeysTitle: 'Hotkeys',
       fastForward: 'Fast-forward key',
       hotkeysHint: 'Fast-forward runs at ×2. To use it, turn it on in Settings › Emulator.',
       hotkeysDisabled: 'Turn on fast-forward in Settings › Emulator to assign it a key.',

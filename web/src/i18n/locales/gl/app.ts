@@ -68,7 +68,7 @@ export const app: Messages['app'] = {
       pressKey: 'Preme unha tecla…',
       unbound: 'Sen asignar',
       reset: 'Restablecer teclas',
-      hotkeysTitle: 'Avance rápido',
+      hotkeysTitle: 'Teclas rápidas',
       fastForward: 'Tecla de avance rápido',
       hotkeysHint: 'O avance rápido vai a ×2. Para usalo, actívao en Axustes › Emulador.',
       hotkeysDisabled: 'Activa o avance rápido en Axustes › Emulador para asignarlle unha tecla.',

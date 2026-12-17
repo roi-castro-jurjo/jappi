@@ -131,3 +131,24 @@ export function recordRomPlayed(name: string) {
   writeSetting(LAST_ROM_KEY, name)
   writeSetting(PLAYED_AT_KEY, JSON.stringify({ ...loadRomPlayedAt(), [name]: Date.now() }))
 }
+
+const FULLSCREEN_KEY = 'jappi.fullscreenKey'
+
+export function loadFullscreenKey(): number | null {
+  const stored = readSetting(FULLSCREEN_KEY)
+  if (stored === null) return null
+  const keyCode = Number(stored)
+  return Number.isInteger(keyCode) && keyCode >= 0 ? keyCode : null
+}
+
+export function storeFullscreenKey(keyCode: number) {
+  writeSetting(FULLSCREEN_KEY, String(keyCode))
+}
+
+export function forgetFullscreenKey() {
+  try {
+    localStorage.removeItem(FULLSCREEN_KEY)
+  } catch {
+    return
+  }
+}

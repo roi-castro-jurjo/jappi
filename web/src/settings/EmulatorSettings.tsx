@@ -117,7 +117,7 @@ function SpeedOptions({ emulator }: { emulator: DsEmulator }) {
       <div className="settings-field">
         <span>{labels.fastForwardKey}</span>
         <div className="speed-key">
-          <KeyChip capture={capture} buttonId={FAST_FORWARD_HOTKEY} />
+          <KeyChip capture={capture} target={FAST_FORWARD_HOTKEY} />
           <select value={mode} onChange={(e) => changeMode(e.target.value as FastForwardMode)}>
             <option value="hold">{labels.fastForwardHold}</option>
             <option value="toggle">{labels.fastForwardToggle}</option>

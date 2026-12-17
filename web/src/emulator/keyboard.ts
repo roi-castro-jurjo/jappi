@@ -21,7 +21,15 @@ export function keepBrowserShortcutsAwayFromEmulator() {
   window.addEventListener('keyup', stopBeforeEmulator, { capture: true })
 }
 
-export function isPlainKeyPress(event: KeyboardEvent, key: string): boolean {
+function isPlainPress(event: KeyboardEvent): boolean {
   const hasModifier = event.ctrlKey || event.altKey || event.metaKey
-  return event.key.toLowerCase() === key && !event.repeat && !hasModifier && !isTypingInForm(event.target)
+  return !event.repeat && !hasModifier && !isTypingInForm(event.target)
+}
+
+export function isPlainKeyPress(event: KeyboardEvent, key: string): boolean {
+  return event.key.toLowerCase() === key && isPlainPress(event)
+}
+
+export function isPlainKeyCodePress(event: KeyboardEvent, keyCode: number): boolean {
+  return keyCode > 0 && event.keyCode === keyCode && isPlainPress(event)
 }

@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react'
-import { bindKey, isKnownKey, type DsEmulator } from '../emulator/ds'
+import { bindKey, isKnownKey, releaseKey, type DsEmulator } from '../emulator/ds'
 import { ANALYZE_KEY } from '../emulator/keyboard'
 import { useI18n } from '../i18n/useI18n'
+import { storeFullscreenKey } from '../settings/localSettings'
+import { FULLSCREEN_TARGET, fullscreenKey } from './fullscreenKey'
+
+export type KeyTarget = number | typeof FULLSCREEN_TARGET
 
 export interface KeyCapture {
   emulator: DsEmulator
-  listening: number | null
+  listening: KeyTarget | null
   warning: string | null
-  toggle: (buttonId: number) => void
+  toggle: (target: KeyTarget) => void
   refresh: () => void
 }
 
 export function useKeyCapture(emulator: DsEmulator): KeyCapture {
   const { t } = useI18n()
   const keyboard = t.app.controls.keyboard
-  const [listening, setListening] = useState<number | null>(null)
+  const [listening, setListening] = useState<KeyTarget | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
   const [, setRevision] = useState(0)
 
   useEffect(() => {
     if (listening === null) return
-    const buttonId = listening
+    const target = listening
 
     function captureKey(event: KeyboardEvent) {
       event.preventDefault()
@@ -39,7 +43,13 @@ export function useKeyCapture(emulator: DsEmulator): KeyCapture {
         setWarning(keyboard.unsupported)
         return
       }
-      bindKey(emulator, buttonId, event.keyCode)
+      if (target === FULLSCREEN_TARGET) {
+        releaseKey(emulator, event.keyCode)
+        storeFullscreenKey(event.keyCode)
+      } else {
+        if (event.keyCode === fullscreenKey(emulator)) storeFullscreenKey(0)
+        bindKey(emulator, target, event.keyCode)
+      }
       setListening(null)
       setWarning(null)
     }
@@ -52,9 +62,9 @@ export function useKeyCapture(emulator: DsEmulator): KeyCapture {
     emulator,
     listening,
     warning,
-    toggle: (buttonId) => {
+    toggle: (target) => {
       setWarning(null)
-      setListening(listening === buttonId ? null : buttonId)
+      setListening(listening === target ? null : target)
     },
     refresh: () => {
       setListening(null)

@@ -4,6 +4,7 @@ import { AppearanceDialog } from './appearance/AppearanceDialog'
 import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
 import { ControlsDialog } from './controls/ControlsDialog'
+import { fullscreenKey } from './controls/fullscreenKey'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
@@ -14,12 +15,13 @@ import {
   setFastForwardMode,
   measureFramesPerSecond,
   startDsEmulator,
+  toggleEmulatorFullscreen,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
 import { EmulatorToolbar } from './emulator/EmulatorToolbar'
 import { SpeedToolbar } from './emulator/SpeedToolbar'
-import { ANALYZE_KEY, isPlainKeyPress } from './emulator/keyboard'
+import { ANALYZE_KEY, isPlainKeyCodePress, isPlainKeyPress } from './emulator/keyboard'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
@@ -363,7 +365,12 @@ export default function App() {
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen() || tutorial) return
+    if (isDialogOpen() || tutorial) return
+    if (emulator && isPlainKeyCodePress(event, fullscreenKey(emulator))) {
+      toggleEmulatorFullscreen(emulator)
+      return
+    }
+    if (!isPlainKeyPress(event, ANALYZE_KEY)) return
     if (paused) resume()
     else void analyzeScreen()
   })

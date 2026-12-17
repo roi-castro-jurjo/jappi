@@ -68,7 +68,7 @@ export const app: Messages['app'] = {
       pressKey: 'Prem una tecla…',
       unbound: 'Sense assignar',
       reset: 'Restableix les tecles',
-      hotkeysTitle: 'Avançament ràpid',
+      hotkeysTitle: 'Tecles ràpides',
       fastForward: 'Tecla d’avançament ràpid',
       hotkeysHint: 'L’avançament ràpid va a ×2. Per fer-lo servir, activa’l a Configuració › Emulador.',
       hotkeysDisabled: 'Activa l’avançament ràpid a Configuració › Emulador per assignar-li una tecla.',

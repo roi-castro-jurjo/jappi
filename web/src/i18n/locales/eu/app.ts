@@ -68,7 +68,7 @@ export const app: Messages['app'] = {
       pressKey: 'Sakatu tekla bat…',
       unbound: 'Esleitu gabe',
       reset: 'Berrezarri teklak',
-      hotkeysTitle: 'Aurrera azkar',
+      hotkeysTitle: 'Laster-teklak',
       fastForward: 'Aurrera azkarraren tekla',
       hotkeysHint: 'Aurrera azkarrak ×2 abiaduran egiten du. Erabiltzeko, aktibatu Ezarpenak › Emuladorea atalean.',
       hotkeysDisabled: 'Aktibatu aurrera azkar Ezarpenak › Emuladorea atalean tekla bat esleitzeko.',

@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import {
-  enterEmulatorFullscreen,
   setEmulatorMuted,
   setEmulatorVolume,
+  toggleEmulatorFullscreen,
   type DsEmulator,
 } from './ds'
 import { loadEmulatorSound, storeEmulatorMuted, storeEmulatorVolume } from '../settings/localSettings'
@@ -77,7 +77,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
       <button
         data-tooltip={labels.fullscreen}
         aria-label={labels.fullscreen}
-        onClick={() => emulator && enterEmulatorFullscreen(emulator)}
+        onClick={() => emulator && toggleEmulatorFullscreen(emulator)}
         disabled={!emulator}
       >
         <FullscreenIcon />
