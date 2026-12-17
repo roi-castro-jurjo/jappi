@@ -7,7 +7,7 @@ const LEVELS = [5, 4, 3, 2, 1]
 const JOYO_GRADES = [1, 2, 3, 4, 5, 6, 8]
 
 const response = await fetch(SOURCE_URL)
-if (!response.ok) throw new Error(`No se pudo descargar ${SOURCE_URL}: ${response.status}`)
+if (!response.ok) throw new Error(`Could not download ${SOURCE_URL}: ${response.status}`)
 const kanjiData = await response.json()
 
 const kanjiByLevel = Object.fromEntries([...LEVELS.map((level) => [`N${level}`, '']), ['joyo', '']])
