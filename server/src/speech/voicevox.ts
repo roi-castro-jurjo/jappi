@@ -95,7 +95,7 @@ interface VoicevoxSpeaker {
 
 export async function listVoices(): Promise<VoicevoxVoice[]> {
   const response = await fetch(engineUrl('/speakers'))
-  if (!response.ok) throw new Error(`VOICEVOX speakers respondió ${response.status}`)
+  if (!response.ok) throw new Error(`VOICEVOX speakers responded ${response.status}`)
   const speakers = (await response.json()) as VoicevoxSpeaker[]
   return speakers.flatMap((speaker) =>
     speaker.styles.map((style) => ({ id: String(style.id), name: `${speaker.name} (${style.name})` })),
@@ -104,12 +104,12 @@ export async function listVoices(): Promise<VoicevoxVoice[]> {
 
 export async function synthesizeSpeech(text: string, speaker: string): Promise<ArrayBuffer> {
   const query = await fetch(engineUrl('/audio_query', { text, speaker }), { method: 'POST' })
-  if (!query.ok) throw new Error(`VOICEVOX audio_query respondió ${query.status}`)
+  if (!query.ok) throw new Error(`VOICEVOX audio_query responded ${query.status}`)
   const audio = await fetch(engineUrl('/synthesis', { speaker }), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: await query.text(),
   })
-  if (!audio.ok) throw new Error(`VOICEVOX synthesis respondió ${audio.status}`)
+  if (!audio.ok) throw new Error(`VOICEVOX synthesis responded ${audio.status}`)
   return audio.arrayBuffer()
 }

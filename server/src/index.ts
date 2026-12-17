@@ -31,7 +31,7 @@ const speechCache = new LruCache<ArrayBuffer>(300)
 
 const app = new Hono()
 
-const MISSING_API_KEY_WARNING = 'Falta la API key de Claude: añádela en Ajustes (⚙) de la web'
+const MISSING_API_KEY_WARNING = 'Claude API key missing: add it from Settings (⚙) in the web app'
 
 app.route('/api/settings', settingsRoutes)
 app.route('/api/roms', romRoutes)
@@ -81,13 +81,13 @@ app.post('/api/speech', async (c) => {
 })
 
 void ensureVoicevox().then((available) =>
-  console.log(available ? 'VOICEVOX listo: voz activada' : 'VOICEVOX no encontrado: voz desactivada'),
+  console.log(available ? 'VOICEVOX ready: speech enabled' : 'VOICEVOX not found: speech disabled'),
 )
 
 if (!getConfig().anthropicApiKey) console.warn(MISSING_API_KEY_WARNING)
 
 serve({ fetch: app.fetch, port, hostname: LOCAL_HOST }, () => {
   const { model, effort } = getConfig()
-  console.log(`Jappi server en http://${LOCAL_HOST}:${port} (modelo ${model}, esfuerzo ${effort})`)
-  console.log(`Carpeta de ROMs: ${ROMS_DIR}`)
+  console.log(`Jappi server on http://${LOCAL_HOST}:${port} (model ${model}, effort ${effort})`)
+  console.log(`ROMs folder: ${ROMS_DIR}`)
 })
