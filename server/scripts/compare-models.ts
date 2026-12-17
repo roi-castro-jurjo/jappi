@@ -33,7 +33,7 @@ async function compare(models: string[]) {
     for (const model of models) {
       console.log(`${capture} · ${model}`)
       try {
-        const result = await analyzeScreen(image, { apiKey: getConfig().anthropicApiKey, model, effort: 'low' })
+        const result = await analyzeScreen(image, { apiKey: getConfig().anthropicApiKey, model, effort: 'low', language: 'es' })
         costByModel.set(model, costByModel.get(model)! + (result.costUsd ?? 0))
         section.push(`### ${model}\n\n${formatResult(result)}`)
       } catch (error) {

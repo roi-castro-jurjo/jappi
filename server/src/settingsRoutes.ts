@@ -41,21 +41,21 @@ settingsRoutes.get('/', (c) => c.json(publicSettings(getConfig())))
 
 settingsRoutes.put('/', async (c) => {
   const request = SettingsUpdateSchema.safeParse(await c.req.json().catch(() => null))
-  if (!request.success) return c.json({ error: 'Ajustes no válidos' }, 400)
+  if (!request.success) return c.json({ error: 'invalid-settings' }, 400)
   return c.json(publicSettings(await updateConfig(request.data)))
 })
 
 settingsRoutes.post('/check-api-key', async (c) => {
   const request = ApiKeyCheckSchema.safeParse(await c.req.json().catch(() => null))
-  if (!request.success) return c.json({ error: 'Petición no válida' }, 400)
+  if (!request.success) return c.json({ error: 'invalid-request' }, 400)
   const config = getConfig()
   const apiKey = request.data.apiKey || config.anthropicApiKey
-  if (!apiKey) return c.json({ ok: false, message: 'No hay ninguna API key configurada' })
+  if (!apiKey) return c.json({ ok: false, error: 'no-api-key-configured' })
   try {
     const model = await clientFor(apiKey).models.retrieve(config.model)
-    return c.json({ ok: true, message: `La API key funciona y tiene acceso a ${model.display_name}` })
+    return c.json({ ok: true, model: model.display_name })
   } catch (error) {
-    return c.json({ ok: false, message: describeAnalysisFailure(error) })
+    return c.json({ ok: false, ...describeAnalysisFailure(error) })
   }
 })
 

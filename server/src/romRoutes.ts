@@ -54,7 +54,7 @@ romRoutes.get('/', async (c) => c.json({ directory: ROMS_DIR, roms: await listRo
 
 romRoutes.post('/open-folder', async (c) => {
   const command = FILE_MANAGER[process.platform]
-  if (!command) return c.json({ error: 'No sé abrir carpetas en este sistema' }, 501)
+  if (!command) return c.json({ error: 'cannot-open-folder' }, 501)
   await mkdir(ROMS_DIR, { recursive: true })
   spawn(command, [ROMS_DIR], { detached: true, stdio: 'ignore' }).unref()
   return c.body(null, 204)
@@ -62,7 +62,7 @@ romRoutes.post('/open-folder', async (c) => {
 
 romRoutes.get('/:name', async (c) => {
   const file = romPath(c.req.param('name'))
-  if (!file || !(await exists(file))) return c.json({ error: 'No existe esa ROM' }, 404)
+  if (!file || !(await exists(file))) return c.json({ error: 'rom-not-found' }, 404)
   const { size } = await stat(file)
   const body = Readable.toWeb(createReadStream(file)) as ReadableStream
   return c.body(body, 200, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(size) })
