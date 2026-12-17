@@ -169,23 +169,39 @@ function RomRow({ rom, nickname, playing, lastPlayed, slotCount, onPlay, onRenam
       <div className="rom-row-main">
         <div className="rom-row-info">
           {draftName !== null ? (
-            <input
-              className="rom-nickname-input"
-              autoFocus
-              value={draftName}
-              maxLength={80}
-              placeholder={title}
-              aria-label={t.library.nickname}
-              onChange={(e) => setDraftName(e.target.value)}
-              onBlur={commitName}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitName()
-                if (e.key === 'Escape') {
-                  e.preventDefault()
-                  setDraftName(null)
-                }
+            <form
+              className="rom-nickname-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                commitName()
               }}
-            />
+            >
+              <input
+                autoFocus
+                value={draftName}
+                maxLength={80}
+                placeholder={title}
+                aria-label={t.library.nickname}
+                onChange={(e) => setDraftName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault()
+                    setDraftName(null)
+                  }
+                }}
+              />
+              <button type="submit" className="icon-button confirm" title={t.library.saveNickname}>
+                ✓
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                title={t.library.cancelNickname}
+                onClick={() => setDraftName(null)}
+              >
+                ✕
+              </button>
+            </form>
           ) : (
             <strong>
               {nickname ?? title}

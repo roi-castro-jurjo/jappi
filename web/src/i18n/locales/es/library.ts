@@ -26,6 +26,8 @@ export const library = {
   savedEarlier: 'Guardado antes',
   load: 'Cargar',
   nickname: 'Cambiar el nombre que se muestra',
+  saveNickname: 'Guardar',
+  cancelNickname: 'Cancelar',
   saveStates: {
     title: 'Estados guardados',
     intro: 'El juego está en pausa. Guarda la situación actual en una ranura o vuelve a una anterior.',

@@ -28,6 +28,8 @@ export const library: Messages['library'] = {
   savedEarlier: 'Lehenago gordea',
   load: 'Kargatu',
   nickname: 'Aldatu erakusten den izena',
+  saveNickname: 'Gorde',
+  cancelNickname: 'Utzi',
   saveStates: {
     title: 'Gordetako egoerak',
     intro: 'Jokoa pausatuta dago. Gorde uneko egoera zirrikitu batean edo itzuli aurreko batera.',

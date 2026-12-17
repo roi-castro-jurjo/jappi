@@ -28,6 +28,8 @@ export const library: Messages['library'] = {
   savedEarlier: 'Gardado antes',
   load: 'Cargar',
   nickname: 'Cambiar o nome que se amosa',
+  saveNickname: 'Gardar',
+  cancelNickname: 'Cancelar',
   saveStates: {
     title: 'Estados gardados',
     intro: 'O xogo está en pausa. Garda a situación actual nunha rañura ou volve a unha anterior.',

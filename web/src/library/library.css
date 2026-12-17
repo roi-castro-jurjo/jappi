@@ -296,7 +296,20 @@
   white-space: nowrap;
 }
 
-.rom-nickname-input {
+.rom-nickname-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rom-nickname-form .icon-button.confirm {
+  color: var(--tone-green);
+  font-weight: 700;
+}
+
+.rom-nickname-form input {
+  flex: 1;
+  min-width: 0;
   font: inherit;
   font-weight: 700;
   padding: 4px 8px;
