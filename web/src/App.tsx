@@ -37,6 +37,7 @@ import {
   storePreferredCore,
   storeTutorialSeen,
 } from './settings/localSettings'
+import { ApiKeyNotice } from './settings/ApiKeyNotice'
 import { fetchServerSettings } from './settings/serverSettings'
 import type { ProgressReset } from './settings/DangerZone'
 import { SettingsDialog } from './settings/SettingsDialog'
@@ -121,6 +122,8 @@ export default function App() {
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [focusApiKey, setFocusApiKey] = useState(false)
+  const [apiKeyNotice, setApiKeyNotice] = useState(false)
   const [statsOpen, setStatsOpen] = useState(false)
   const [controlsOpen, setControlsOpen] = useState(false)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
@@ -167,16 +170,14 @@ export default function App() {
 
   useEffect(() => {
     let retry: ReturnType<typeof setTimeout> | undefined
-    function openSettingsWithoutApiKey() {
+    function checkApiKey() {
       fetchServerSettings()
-        .then((settings) => {
-          if (!settings.apiKey) setSettingsOpen(true)
-        })
+        .then((settings) => setApiKeyNotice(!settings.apiKey))
         .catch(() => {
-          retry = setTimeout(openSettingsWithoutApiKey, SERVER_RETRY_MS)
+          retry = setTimeout(checkApiKey, SERVER_RETRY_MS)
         })
     }
-    openSettingsWithoutApiKey()
+    checkApiKey()
     return () => clearTimeout(retry)
   }, [])
 
@@ -446,13 +447,27 @@ export default function App() {
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
+      {apiKeyNotice && tutorial === null && !settingsOpen && (
+        <ApiKeyNotice
+          onOpenSettings={() => {
+            setApiKeyNotice(false)
+            setFocusApiKey(true)
+            setSettingsOpen(true)
+          }}
+          onDismiss={() => setApiKeyNotice(false)}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           core={core}
+          focusApiKey={focusApiKey}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
           onResetProgress={resetProgress}
-          onClose={() => setSettingsOpen(false)}
+          onClose={() => {
+            setSettingsOpen(false)
+            setFocusApiKey(false)
+          }}
         />
       )}
 

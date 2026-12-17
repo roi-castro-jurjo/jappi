@@ -9,6 +9,16 @@ export const settings: Messages['settings'] = {
     label: 'Interfazearen hizkuntza',
     hint: 'Claudek ere hizkuntza honetan azaltzen ditu pantailak. Aurreko azterketak egin ziren hizkuntzan geratzen dira.',
   },
+  apiKeyNotice: {
+    title: 'Claude-ren API gakoa falta da',
+    intro:
+      'Jappik Claude erabiltzen du jokoaren pantaila irakurri eta kanjiak azaltzeko, eta horretarako Anthropic-en API gako bat behar du.',
+    consequence:
+      'Gakorik gabe jolastu, zure txartelak errepasatu eta historia kontsultatu dezakezu, baina Aztertu botoiak (eta T teklak) ez du funtzionatuko.',
+    howTo: 'Sortu console.anthropic.com › API Keys atalean, itsatsi Ezarpenak › Claude bidezko azterketa atalean eta sakatu Gorde.',
+    later: 'Geroago',
+    openSettings: 'Joan Ezarpenetara',
+  },
   claude: {
     title: 'Claude bidezko azterketa',
     apiKey: 'Anthropic-en API gakoa',

@@ -1,0 +1,10 @@
+.api-key-notice {
+  width: min(460px, 94vw);
+}
+
+.api-key-notice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

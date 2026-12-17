@@ -9,6 +9,16 @@ export const settings: Messages['settings'] = {
     label: 'Interface language',
     hint: 'Claude also explains screens in this language. Earlier analyses stay in the language they were made in.',
   },
+  apiKeyNotice: {
+    title: 'Claude API key missing',
+    intro:
+      'Jappi uses Claude to read the game screen and explain the kanji, and it needs an Anthropic API key to do so.',
+    consequence:
+      'Without one you can still play, review your cards and browse your history, but the Analyze button (and the T key) won\'t work.',
+    howTo: 'Create one at console.anthropic.com › API Keys, paste it in Settings › Analysis with Claude and click Save.',
+    later: 'Later',
+    openSettings: 'Go to Settings',
+  },
   claude: {
     title: 'Analysis with Claude',
     apiKey: 'Anthropic API key',
