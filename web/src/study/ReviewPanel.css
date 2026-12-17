@@ -16,13 +16,15 @@
   align-items: center;
   gap: 12px;
   padding: 24px 18px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background:
     radial-gradient(color-mix(in oklab, var(--frame-inner) 30%, transparent) 1.5px, transparent 2px) 0 0 / 12px 12px,
     var(--surface);
   box-shadow: var(--box-shadow);
   text-align: center;
+  background-clip: padding-box;
 }
 
 .review-kind {

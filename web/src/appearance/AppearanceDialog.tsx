@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import { ModalDialog } from '../ui/ModalDialog'
 import { colorsOf, CUSTOM_PALETTE_ID, PATTERNS } from './appearance'
+import { FRAME_STYLES, frameVariables } from './frames'
 import { COLOR_ROLES, paletteById, PALETTES, type ColorRole, type PaletteColors } from './palettes'
 import type { AppearanceControls } from './useAppearance'
 import './AppearanceDialog.css'
@@ -34,7 +35,7 @@ function PalettePreview({ name, colors, selected, onSelect }: {
 export function AppearanceDialog({ controls, onClose }: { controls: AppearanceControls; onClose: () => void }) {
   const { t } = useI18n()
   const { appearance, update } = controls
-  const { mode, paletteId, pattern } = appearance
+  const { mode, paletteId, pattern, frame } = appearance
   const current = colorsOf(appearance)
 
   function changeColor(role: ColorRole, value: string) {
@@ -75,6 +76,25 @@ export function AppearanceDialog({ controls, onClose }: { controls: AppearanceCo
             selected={paletteId === CUSTOM_PALETTE_ID}
             onSelect={() => update({ paletteId: CUSTOM_PALETTE_ID })}
           />
+        </div>
+      </section>
+
+      <section className="appearance-section">
+        <h3>{t.appearance.frame}</h3>
+        <div className="frame-grid">
+          {FRAME_STYLES.map((style) => (
+            <button
+              key={style}
+              className={style === frame ? 'frame-card selected' : 'frame-card'}
+              aria-pressed={style === frame}
+              onClick={() => update({ frame: style })}
+            >
+              <span className="frame-preview" style={frameVariables(style, current) as CSSProperties}>
+                <span lang="ja">あ</span>
+              </span>
+              <span className="palette-name">{t.appearance.frames[style]}</span>
+            </button>
+          ))}
         </div>
       </section>
 

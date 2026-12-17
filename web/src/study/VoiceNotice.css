@@ -8,11 +8,13 @@
   gap: 12px;
   max-width: 360px;
   padding: 12px 14px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   font-size: 0.9rem;
+  background-clip: padding-box;
 }
 
 .voice-notice p {

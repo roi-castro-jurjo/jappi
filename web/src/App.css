@@ -140,6 +140,7 @@
     radial-gradient(color-mix(in oklab, var(--frame-inner) 35%, transparent) 1.5px, transparent 2px) 0 0 / 10px
       10px,
     var(--surface);
+  background-clip: padding-box;
 }
 
 .stable-label {
@@ -422,28 +423,20 @@
   display: flex;
   justify-content: flex-end;
   margin: 0 6px 6px;
-  padding: 4px 6px;
+  padding: 8px 0 6px;
   border-top: 2px dashed var(--border);
 }
 
-.panel-footer button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.panel-footer .button {
   padding: 3px 12px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-display);
   font-size: 0.85rem;
-  cursor: pointer;
 }
 
-.panel-footer button:hover,
-.panel-footer button.active {
+.panel-footer .button.active {
+  background: linear-gradient(var(--button-bottom) 0 50%, var(--button-top) 50% 100%);
+  box-shadow: 0 0 0 2px var(--select);
   border-color: var(--select);
-  color: var(--text);
+  transform: translateY(3px);
 }
 
 @media (max-width: 1100px) {
