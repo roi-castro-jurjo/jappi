@@ -54,6 +54,11 @@ export const app: Messages['app'] = {
     fastForward: 'Avançament ràpid',
     stopFastForward: 'Atura l’avançament ràpid',
   },
+  fullscreen: {
+    hints: 'Dreceres de pantalla completa',
+    exit: 'Surt',
+    closeAnalysis: 'Tanca i continua jugant',
+  },
   controls: {
     title: 'Controls',
     shortcuts: {
@@ -70,6 +75,7 @@ export const app: Messages['app'] = {
       reset: 'Restableix les tecles',
       hotkeysTitle: 'Tecles ràpides',
       fastForward: 'Tecla d’avançament ràpid',
+      pause: 'Pausa / continua',
       hotkeysHint: 'L’avançament ràpid va a ×2. Per fer-lo servir, activa’l a Configuració › Emulador.',
       hotkeysDisabled: 'Activa l’avançament ràpid a Configuració › Emulador per assignar-li una tecla.',
       reserved: (key: string) => `La ${key} està reservada per a Analitza.`,

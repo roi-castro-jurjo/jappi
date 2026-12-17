@@ -54,6 +54,11 @@ export const app: Messages['app'] = {
     fastForward: 'Aurrera azkar',
     stopFastForward: 'Gelditu aurrera azkarra',
   },
+  fullscreen: {
+    hints: 'Pantaila osoko lasterbideak',
+    exit: 'Irten',
+    closeAnalysis: 'Itxi eta jokatzen jarraitu',
+  },
   controls: {
     title: 'Kontrolak',
     shortcuts: {
@@ -70,6 +75,7 @@ export const app: Messages['app'] = {
       reset: 'Berrezarri teklak',
       hotkeysTitle: 'Laster-teklak',
       fastForward: 'Aurrera azkarraren tekla',
+      pause: 'Pausatu / jarraitu',
       hotkeysHint: 'Aurrera azkarrak ×2 abiaduran egiten du. Erabiltzeko, aktibatu Ezarpenak › Emuladorea atalean.',
       hotkeysDisabled: 'Aktibatu aurrera azkar Ezarpenak › Emuladorea atalean tekla bat esleitzeko.',
       reserved: (key: string) => `${key} tekla Aztertu ekintzarako gordeta dago.`,

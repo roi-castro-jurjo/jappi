@@ -1,6 +1,6 @@
 import { boundKey, keyName } from '../emulator/ds'
 import { useI18n } from '../i18n/useI18n'
-import { FULLSCREEN_TARGET, fullscreenKey } from './fullscreenKey'
+import { hotkeyCode, isJappiHotkey } from './jappiHotkeys'
 import type { KeyCapture, KeyTarget } from './useKeyCapture'
 import './ControlsDialog.css'
 
@@ -12,7 +12,7 @@ interface KeyChipProps {
 export function KeyChip({ capture, target }: KeyChipProps) {
   const { t } = useI18n()
   const keyboard = t.app.controls.keyboard
-  const key = target === FULLSCREEN_TARGET ? fullscreenKey(capture.emulator) : boundKey(capture.emulator, target)
+  const key = isJappiHotkey(target) ? hotkeyCode(capture.emulator, target) : boundKey(capture.emulator, target)
   const active = capture.listening === target
 
   return (

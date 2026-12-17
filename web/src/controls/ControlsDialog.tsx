@@ -8,9 +8,8 @@ import {
 } from '../emulator/ds'
 import { ANALYZE_KEY } from '../emulator/keyboard'
 import { useI18n } from '../i18n/useI18n'
-import { forgetFullscreenKey } from '../settings/localSettings'
 import { ModalDialog } from '../ui/ModalDialog'
-import { FULLSCREEN_TARGET } from './fullscreenKey'
+import { resetHotkeys } from './jappiHotkeys'
 import { KeyChip } from './KeyChip'
 import { useKeyCapture } from './useKeyCapture'
 import './ControlsDialog.css'
@@ -76,7 +75,7 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
 
   function reset() {
     resetKeyBindings(emulator)
-    forgetFullscreenKey()
+    resetHotkeys()
     if (!speedControls) disableSpeedControls(emulator)
     capture.refresh()
   }
@@ -96,7 +95,11 @@ function KeyBindings({ emulator, speedControls }: { emulator: DsEmulator; speedC
       <div className="key-bindings">
         <div className="key-binding">
           <span className="hotkey-name">{t.app.emulatorToolbar.fullscreen}</span>
-          <KeyChip capture={capture} target={FULLSCREEN_TARGET} />
+          <KeyChip capture={capture} target="fullscreen" />
+        </div>
+        <div className="key-binding">
+          <span className="hotkey-name">{keyboard.pause}</span>
+          <KeyChip capture={capture} target="pause" />
         </div>
         {speedControls && (
           <div className="key-binding">

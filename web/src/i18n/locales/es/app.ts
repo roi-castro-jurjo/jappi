@@ -52,6 +52,11 @@ export const app = {
     fastForward: 'Avance rápido',
     stopFastForward: 'Parar el avance rápido',
   },
+  fullscreen: {
+    hints: 'Atajos de pantalla completa',
+    exit: 'Salir',
+    closeAnalysis: 'Cerrar y seguir jugando',
+  },
   controls: {
     title: 'Controles',
     shortcuts: {
@@ -68,6 +73,7 @@ export const app = {
       reset: 'Restablecer teclas',
       hotkeysTitle: 'Teclas rápidas',
       fastForward: 'Tecla de avance rápido',
+      pause: 'Pausar / seguir',
       hotkeysHint: 'El avance rápido va a ×2. Para usarlo, actívalo en Ajustes › Emulador.',
       hotkeysDisabled: 'Activa el avance rápido en Ajustes › Emulador para asignarle una tecla.',
       reserved: (key: string) => `La ${key} está reservada para Analizar.`,

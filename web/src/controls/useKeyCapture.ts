@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { bindKey, isKnownKey, releaseKey, type DsEmulator } from '../emulator/ds'
+import { bindKey, isKnownKey, type DsEmulator } from '../emulator/ds'
 import { ANALYZE_KEY } from '../emulator/keyboard'
 import { useI18n } from '../i18n/useI18n'
-import { storeFullscreenKey } from '../settings/localSettings'
-import { FULLSCREEN_TARGET, fullscreenKey } from './fullscreenKey'
+import { bindHotkey, isJappiHotkey, releaseHotkeys, type JappiHotkey } from './jappiHotkeys'
 
-export type KeyTarget = number | typeof FULLSCREEN_TARGET
+export type KeyTarget = number | JappiHotkey
 
 export interface KeyCapture {
   emulator: DsEmulator
@@ -43,11 +42,10 @@ export function useKeyCapture(emulator: DsEmulator): KeyCapture {
         setWarning(keyboard.unsupported)
         return
       }
-      if (target === FULLSCREEN_TARGET) {
-        releaseKey(emulator, event.keyCode)
-        storeFullscreenKey(event.keyCode)
+      if (isJappiHotkey(target)) {
+        bindHotkey(emulator, target, event.keyCode)
       } else {
-        if (event.keyCode === fullscreenKey(emulator)) storeFullscreenKey(0)
+        releaseHotkeys(emulator, event.keyCode)
         bindKey(emulator, target, event.keyCode)
       }
       setListening(null)

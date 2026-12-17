@@ -4,24 +4,26 @@ import { AppearanceDialog } from './appearance/AppearanceDialog'
 import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
 import { ControlsDialog } from './controls/ControlsDialog'
-import { fullscreenKey } from './controls/fullscreenKey'
+import { hotkeyCode, hotkeyName } from './controls/jappiHotkeys'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
   DS_SCREEN_HEIGHT,
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
+  closeEmulatorSettings,
   disableSpeedControls,
   setFastForwardMode,
   measureFramesPerSecond,
   startDsEmulator,
-  toggleEmulatorFullscreen,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
 import { EmulatorToolbar } from './emulator/EmulatorToolbar'
 import { SpeedToolbar } from './emulator/SpeedToolbar'
+import { FullscreenHints } from './emulator/FullscreenHints'
 import { ANALYZE_KEY, isPlainKeyCodePress, isPlainKeyPress } from './emulator/keyboard'
+import { useFullscreen } from './emulator/useFullscreen'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
@@ -67,6 +69,7 @@ import { sampleAnalysis, sampleDeck, sampleStudyActions } from './tutorial/sampl
 import { TUTORIAL_STEPS, type TutorialStep } from './tutorial/steps'
 import { TutorialTour } from './tutorial/TutorialTour'
 import { TutorialWelcome } from './tutorial/TutorialWelcome'
+import { FloatingWindow } from './ui/FloatingWindow'
 import { ModalDialog } from './ui/ModalDialog'
 import './App.css'
 
@@ -127,6 +130,8 @@ export default function App() {
   const [currentRom, setCurrentRom] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [floatingAnalysis, setFloatingAnalysis] = useState(false)
+  const fullscreen = useFullscreen<HTMLDivElement>()
   const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
@@ -280,6 +285,18 @@ export default function App() {
   function resume() {
     emulator?.play()
     setPaused(false)
+    setFloatingAnalysis(false)
+  }
+
+  function togglePause() {
+    if (paused) resume()
+    else pause()
+  }
+
+  function toggleFullscreen() {
+    if (!emulator) return
+    closeEmulatorSettings(emulator)
+    fullscreen.toggle()
   }
 
   function changePracticeMode(enabled: boolean) {
@@ -314,6 +331,7 @@ export default function App() {
     if (!emulator || analysis.kind === 'loading') return
     setSidePanelTab('analysis')
     setAnalysis({ kind: 'loading' })
+    setFloatingAnalysis(true)
     try {
       const frame = await captureFrameAsPng(emulator)
       pause()
@@ -366,8 +384,12 @@ export default function App() {
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (isDialogOpen() || tutorial) return
-    if (emulator && isPlainKeyCodePress(event, fullscreenKey(emulator))) {
-      toggleEmulatorFullscreen(emulator)
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'fullscreen'))) {
+      toggleFullscreen()
+      return
+    }
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'pause'))) {
+      togglePause()
       return
     }
     if (!isPlainKeyPress(event, ANALYZE_KEY)) return
@@ -511,7 +533,7 @@ export default function App() {
               <button
                 className="battle-button"
                 style={tone('--tone-blue')}
-                onClick={paused ? resume : pause}
+                onClick={togglePause}
                 disabled={!emulator}
               >
                 <span className="stable-label">
@@ -564,10 +586,14 @@ export default function App() {
 
         <section className="stage">
           <div className="console-frame">
-            <EmulatorToolbar emulator={emulator} />
+            <EmulatorToolbar
+              emulator={emulator}
+              fullscreenKey={emulator && hotkeyName(emulator, 'fullscreen')}
+              onToggleFullscreen={toggleFullscreen}
+            />
             {speedControls && <SpeedToolbar emulator={emulator} />}
             <div className="ds-console">
-              <div className="emulator">
+              <div className="emulator" ref={fullscreen.ref}>
                 <div id={PLAYER_ID} />
                 {!emulator &&
                   (starting ? (
@@ -578,6 +604,25 @@ export default function App() {
                     </div>
                   ))}
                 {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+                {emulator && fullscreen.active && (
+                  <FullscreenHints
+                    paused={paused}
+                    pauseKey={hotkeyName(emulator, 'pause')}
+                    exitKey={hotkeyName(emulator, 'fullscreen')}
+                  />
+                )}
+                {fullscreen.active && floatingAnalysis && analysis.kind !== 'idle' && (
+                  <FloatingWindow title={t.app.tabs.analysis} closeLabel={t.app.fullscreen.closeAnalysis} onClose={resume}>
+                    <div lang={language}>
+                      <AnalysisPanel
+                        state={analysis}
+                        practiceMode={practiceMode}
+                        onPracticeModeChange={changePracticeMode}
+                        study={study}
+                      />
+                    </div>
+                  </FloatingWindow>
+                )}
               </div>
             </div>
           </div>

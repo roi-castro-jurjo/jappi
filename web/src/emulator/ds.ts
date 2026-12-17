@@ -119,7 +119,6 @@ export interface DsEmulator {
   setVolume(volume: number): void
   closeSettingsMenu(): void
   handleSettingsResize(): void
-  toggleFullscreen(fullscreen: boolean): void
   getElementSize(element: Element): { width: number; height: number }
   getSettingValue(option: string): string | null
   changeSettingOption(option: string, value: string): void
@@ -398,9 +397,8 @@ export function shaderName(shader: string): string {
   return SHADER_NAMES[shader] ?? shader
 }
 
-export function toggleEmulatorFullscreen(emulator: DsEmulator) {
+export function closeEmulatorSettings(emulator: DsEmulator) {
   emulator.closeSettingsMenu()
-  emulator.toggleFullscreen(document.fullscreenElement === null)
 }
 
 function useAbsoluteTouchWithFreeCursor(emulator: DsEmulator, core: DsCore) {

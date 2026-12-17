@@ -3,7 +3,6 @@ import { useI18n } from '../i18n/useI18n'
 import {
   setEmulatorMuted,
   setEmulatorVolume,
-  toggleEmulatorFullscreen,
   type DsEmulator,
 } from './ds'
 import { loadEmulatorSound, storeEmulatorMuted, storeEmulatorVolume } from '../settings/localSettings'
@@ -12,9 +11,11 @@ import './emulatorJsTheme.css'
 
 interface EmulatorToolbarProps {
   emulator: DsEmulator | null
+  fullscreenKey: string | null
+  onToggleFullscreen: () => void
 }
 
-export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
+export function EmulatorToolbar({ emulator, fullscreenKey, onToggleFullscreen }: EmulatorToolbarProps) {
   const { t } = useI18n()
   const labels = t.app.emulatorToolbar
   const [muted, setMuted] = useState(() => loadEmulatorSound().muted)
@@ -48,6 +49,7 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
 
   const shownVolume = muted ? 0 : volume
   const muteLabel = muted ? labels.unmute : labels.mute
+  const fullscreenLabel = fullscreenKey ? `${labels.fullscreen} (${fullscreenKey})` : labels.fullscreen
 
   return (
     <nav className="emulator-toolbar box" aria-label={labels.title}>
@@ -75,9 +77,9 @@ export function EmulatorToolbar({ emulator }: EmulatorToolbarProps) {
       </span>
       <span className="toolbar-divider" aria-hidden="true" />
       <button
-        data-tooltip={labels.fullscreen}
+        data-tooltip={fullscreenLabel}
         aria-label={labels.fullscreen}
-        onClick={() => emulator && toggleEmulatorFullscreen(emulator)}
+        onClick={onToggleFullscreen}
         disabled={!emulator}
       >
         <FullscreenIcon />
