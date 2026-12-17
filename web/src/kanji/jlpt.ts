@@ -22,6 +22,10 @@ export const JOYO_KANJI_COUNT = joyoKanji.size
 
 export const JLPT_KANJI_COUNT = levelByKanji.size
 
+export function allJlptKanji(): string[] {
+  return [...levelByKanji.keys()]
+}
+
 export function isJoyo(character: string): boolean {
   return joyoKanji.has(character)
 }

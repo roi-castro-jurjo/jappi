@@ -7,7 +7,7 @@ import { KanjiBrowser } from './KanjiBrowser'
 import { KanjiDetail } from './KanjiDetail'
 import { percentage } from './percentage'
 import { Coverage } from './Coverage'
-import { buildKanjiRows, isLearned, type KanjiRow } from './kanjiRows'
+import { isLearned, KanjiRowFactory, type KanjiRow } from './kanjiRows'
 import { StageDistribution } from './StageDistribution'
 import { screenFromHistory } from './screens'
 import type { KanjiProgressTracker } from './useKanjiProgress'
@@ -24,8 +24,9 @@ interface StatsPanelProps {
 export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelProps) {
   const [now] = useState(Date.now)
   const [selected, setSelected] = useState<string | null>(null)
-  const rows = buildKanjiRows(tracker.progress, deck.cards, now)
-  const selectedRow = rows.find((row) => row.progress.character === selected)
+  const rowFactory = new KanjiRowFactory(tracker.progress, deck.cards, now)
+  const rows = rowFactory.trackedRows()
+  const selectedRow = selected ? rowFactory.rowFor(selected) : null
 
   function screensOf(row: KanjiRow): HistoryEntry[] {
     const ids = new Set(row.progress.screens)
@@ -40,7 +41,7 @@ export function StatsPanel({ tracker, deck, history, onOpenScreen }: StatsPanelP
       {rows.length > 0 && <JlptTable rows={rows} />}
       <HistoryImport tracker={tracker} history={history} />
       <WanikaniSync tracker={tracker} />
-      {rows.length > 0 && <KanjiBrowser rows={rows} onSelect={setSelected} />}
+      {rows.length > 0 && <KanjiBrowser rows={rows} untrackedRows={() => rowFactory.untrackedJlptRows()} onSelect={setSelected} />}
       {selectedRow && (
         <KanjiDetail
           key={selectedRow.progress.character}

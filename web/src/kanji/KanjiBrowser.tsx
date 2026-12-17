@@ -1,10 +1,17 @@
 import { useState } from 'react'
-import { JLPT_LEVELS } from './jlpt'
-import { sortKanjiRows, type KanjiRow, type KanjiSort } from './kanjiRows'
+import { JLPT_LEVELS, kanjiCountInLevel, type JlptLevel } from './jlpt'
+import { isLearned, sortKanjiRows, type KanjiRow, type KanjiSort } from './kanjiRows'
 import { STAGE_LABELS, STAGES, type Stage } from './mastery'
 
 type SourceFilter = 'all' | 'game' | 'wanikani' | 'deck'
-type JlptFilter = 'all' | 'none' | (typeof JLPT_LEVELS)[number]
+type JlptFilter = 'all' | 'none' | JlptLevel
+
+interface Section {
+  key: string
+  title: string
+  total: number | null
+  rows: KanjiRow[]
+}
 
 const SOURCE_FILTERS: Record<SourceFilter, (row: KanjiRow) => boolean> = {
   all: () => true,
@@ -21,20 +28,44 @@ function matchesQuery(row: KanjiRow, query: string): boolean {
   return haystack.some((text) => text.toLocaleLowerCase('es').includes(needle))
 }
 
+function sectionsByJlpt(rows: KanjiRow[]): Section[] {
+  return [
+    ...JLPT_LEVELS.map((level) => ({
+      key: level,
+      title: level,
+      total: kanjiCountInLevel(level),
+      rows: rows.filter((row) => row.jlpt === level),
+    })),
+    { key: 'none', title: 'Fuera del JLPT', total: null, rows: rows.filter((row) => row.jlpt === null) },
+  ]
+}
+
+function sectionsByStage(rows: KanjiRow[]): Section[] {
+  return STAGES.map((stage) => ({
+    key: stage,
+    title: STAGE_LABELS[stage],
+    total: null,
+    rows: rows.filter((row) => row.mastery.stage === stage),
+  }))
+}
+
 interface KanjiBrowserProps {
   rows: KanjiRow[]
+  untrackedRows: () => KanjiRow[]
   onSelect: (character: string) => void
 }
 
-export function KanjiBrowser({ rows, onSelect }: KanjiBrowserProps) {
+export function KanjiBrowser({ rows, untrackedRows, onSelect }: KanjiBrowserProps) {
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState<Stage | 'all'>('all')
   const [jlpt, setJlpt] = useState<JlptFilter>('all')
   const [source, setSource] = useState<SourceFilter>('all')
   const [sort, setSort] = useState<KanjiSort>('mostSeen')
+  const [includeUntracked, setIncludeUntracked] = useState(false)
 
+  const candidates = includeUntracked ? [...rows, ...untrackedRows()] : rows
   const visible = sortKanjiRows(
-    rows.filter(
+    candidates.filter(
       (row) =>
         matchesQuery(row, query) &&
         (stage === 'all' || row.mastery.stage === stage) &&
@@ -42,6 +73,9 @@ export function KanjiBrowser({ rows, onSelect }: KanjiBrowserProps) {
         SOURCE_FILTERS[source](row),
     ),
     sort,
+  )
+  const sections = (jlpt === 'all' ? sectionsByJlpt(visible) : sectionsByStage(visible)).filter(
+    (section) => section.rows.length > 0,
   )
 
   return (
@@ -84,12 +118,36 @@ export function KanjiBrowser({ rows, onSelect }: KanjiBrowserProps) {
           <option value="jlpt">Por nivel JLPT</option>
         </select>
       </div>
-      <p className="muted">{visible.length} kanji</p>
+      <label className="known-toggle">
+        <input type="checkbox" checked={includeUntracked} onChange={(e) => setIncludeUntracked(e.target.checked)} />
+        Mostrar también los kanji del JLPT que aún no has empezado
+      </label>
+      <p className="muted">
+        {visible.length} kanji · agrupados por {jlpt === 'all' ? 'nivel JLPT' : 'etapa'}
+      </p>
+      {sections.map((section) => (
+        <KanjiSection key={section.key} section={section} onSelect={onSelect} />
+      ))}
+    </section>
+  )
+}
+
+function KanjiSection({ section, onSelect }: { section: Section; onSelect: (character: string) => void }) {
+  const learned = section.rows.filter(isLearned).length
+  return (
+    <details className="kanji-group" open>
+      <summary>
+        <strong>{section.title}</strong>
+        <span className="muted">
+          {section.rows.length} kanji · {learned} aprendidos
+          {section.total !== null && ` · ${section.total} en el nivel`}
+        </span>
+      </summary>
       <ul className="kanji-grid">
-        {visible.map((row) => (
+        {section.rows.map((row) => (
           <li key={row.progress.character}>
             <button
-              className={`kanji-tile stage-${row.mastery.stage}`}
+              className={`kanji-tile stage-${row.mastery.stage}${row.tracked ? '' : ' untracked'}`}
               title={`${row.meaning ?? ''} · ${STAGE_LABELS[row.mastery.stage]} · visto ${row.progress.timesSeen} veces`}
               onClick={() => onSelect(row.progress.character)}
             >
@@ -98,6 +156,6 @@ export function KanjiBrowser({ rows, onSelect }: KanjiBrowserProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   )
 }

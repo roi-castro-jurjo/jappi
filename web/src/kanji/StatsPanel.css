@@ -452,3 +452,24 @@
   min-width: 72px;
   font-size: 1.8rem;
 }
+
+.kanji-group summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.kanji-group summary .muted {
+  font-size: 0.8rem;
+}
+
+.kanji-group .kanji-grid {
+  margin-top: 6px;
+}
+
+.kanji-tile.untracked {
+  opacity: 0.45;
+  border-style: dashed;
+}
