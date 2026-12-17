@@ -211,17 +211,31 @@
   text-align: center;
 }
 
-.fullscreen-fps {
+.screen-status {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   opacity: 0.85;
   pointer-events: none;
 }
 
-.fullscreen-fps ~ .paused-badge {
+.screen-status ~ .paused-badge {
   top: 54px;
   right: 12px;
+}
+
+.fast-forward-badge {
+  min-width: 0;
+  padding: 2px 8px;
+  font-size: 0.85rem;
+  letter-spacing: -2px;
+}
+
+.fast-forward-badge small {
+  letter-spacing: 0;
 }
 

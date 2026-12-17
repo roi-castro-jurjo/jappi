@@ -21,9 +21,11 @@ import {
 } from './emulator/ds'
 import { EmulatorToolbar } from './emulator/EmulatorToolbar'
 import { SpeedToolbar } from './emulator/SpeedToolbar'
+import { FastForwardBadge } from './emulator/FastForwardBadge'
 import { FpsCounter } from './emulator/FpsCounter'
 import { FullscreenHints } from './emulator/FullscreenHints'
 import { ANALYZE_KEY, isPlainKeyCodePress, isPlainKeyPress } from './emulator/keyboard'
+import { useFastForward } from './emulator/useFastForward'
 import { useFullscreen } from './emulator/useFullscreen'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
@@ -136,6 +138,7 @@ export default function App() {
   const [paused, setPaused] = useState(false)
   const [floatingAnalysis, setFloatingAnalysis] = useState(false)
   const fullscreen = useFullscreen<HTMLDivElement>()
+  const fastForward = useFastForward()
   const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
@@ -392,6 +395,7 @@ export default function App() {
     setTutorial(null)
   }
 
+  const showFullscreenFps = fullscreen.active && fpsDisplay.show && !fpsDisplay.hideInFullscreen
   const pauseKey = hotkeyName(emulator, 'pause')
   const saveStatesKey = hotkeyName(emulator, 'saveStates')
 
@@ -623,8 +627,11 @@ export default function App() {
                       <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
                     </div>
                   ))}
-                {emulator && fullscreen.active && fpsDisplay.show && !fpsDisplay.hideInFullscreen && (
-                  <FpsCounter fps={fps} className="fullscreen-fps" />
+                {emulator && (fastForward || showFullscreenFps) && (
+                  <div className="screen-status">
+                    {fastForward && <FastForwardBadge />}
+                    {showFullscreenFps && <FpsCounter fps={fps} />}
+                  </div>
                 )}
                 {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
                 {emulator && fullscreen.active && (
