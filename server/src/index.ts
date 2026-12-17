@@ -5,6 +5,8 @@ import { analyzeScreen, type AnalysisResult } from './analysis/analyze.ts'
 import { LruCache, hashImage } from './analysis/cache.ts'
 import { describeAnalysisFailure } from './analysis/errors.ts'
 import { saveCapture } from './captures.ts'
+import { getConfig } from './config.ts'
+import { settingsRoutes } from './settingsRoutes.ts'
 import { ensureVoicevox, synthesizeSpeech } from './speech/voicevox.ts'
 
 const MAX_IMAGE_BASE64_LENGTH = 4_000_000
@@ -19,35 +21,33 @@ const SpeechRequestSchema = z.object({
   text: z.string().trim().min(1).max(MAX_SPEECH_TEXT_LENGTH),
 })
 
-const EffortSchema = z.enum(['low', 'medium', 'high', 'xhigh', 'max'])
-
-const options = {
-  model: process.env.JAPPI_MODEL ?? 'claude-haiku-5-5',
-  effort: EffortSchema.parse(process.env.JAPPI_EFFORT ?? 'low'),
-}
+const LOCAL_HOST = '127.0.0.1'
 const port = Number(process.env.PORT ?? 8787)
 const cache = new LruCache<AnalysisResult>(500)
 const speechCache = new LruCache<ArrayBuffer>(300)
 
 const app = new Hono()
 
-const MISSING_API_KEY_MESSAGE = 'Falta ANTHROPIC_API_KEY: copia server/.env.example a server/.env y pon tu key'
+const MISSING_API_KEY_MESSAGE = 'Falta la API key de Claude: añádela en Ajustes (⚙)'
+
+app.route('/api/settings', settingsRoutes)
 
 app.post('/api/analyze', async (c) => {
-  if (!process.env.ANTHROPIC_API_KEY) return c.json({ error: MISSING_API_KEY_MESSAGE }, 503)
+  const { anthropicApiKey: apiKey, model, effort } = getConfig()
+  if (!apiKey) return c.json({ error: MISSING_API_KEY_MESSAGE }, 503)
 
   const request = AnalyzeRequestSchema.safeParse(await c.req.json().catch(() => null))
   if (!request.success) return c.json({ error: 'Petición no válida' }, 400)
 
   const { image } = request.data
-  const imageHash = hashImage(image)
+  const imageHash = `${model}:${effort}:${hashImage(image)}`
   const cached = cache.get(imageHash)
   if (cached) return c.json({ ...cached, cached: true })
 
   try {
-    const result = await analyzeScreen(image, options)
+    const result = await analyzeScreen(image, { apiKey, model, effort })
     cache.set(imageHash, result)
-    await saveCapture(imageHash, image)
+    await saveCapture(hashImage(image), image)
     return c.json({ ...result, cached: false })
   } catch (error) {
     console.error(error)
@@ -64,9 +64,11 @@ app.post('/api/speech', async (c) => {
   if (!request.success) return c.json({ error: 'Petición no válida' }, 400)
 
   const { text } = request.data
+  const speaker = getConfig().voicevoxSpeaker
+  const cacheKey = `${speaker}:${text}`
   try {
-    const audio = speechCache.get(text) ?? (await synthesizeSpeech(text))
-    speechCache.set(text, audio)
+    const audio = speechCache.get(cacheKey) ?? (await synthesizeSpeech(text, speaker))
+    speechCache.set(cacheKey, audio)
     return c.body(audio, 200, { 'Content-Type': 'audio/wav' })
   } catch (error) {
     console.error(error)
@@ -78,8 +80,9 @@ void ensureVoicevox().then((available) =>
   console.log(available ? 'VOICEVOX listo: voz activada' : 'VOICEVOX no encontrado: voz desactivada'),
 )
 
-if (!process.env.ANTHROPIC_API_KEY) console.warn(MISSING_API_KEY_MESSAGE)
+if (!getConfig().anthropicApiKey) console.warn(MISSING_API_KEY_MESSAGE)
 
-serve({ fetch: app.fetch, port }, () => {
-  console.log(`Jappi server en http://localhost:${port} (modelo ${options.model}, esfuerzo ${options.effort})`)
+serve({ fetch: app.fetch, port, hostname: LOCAL_HOST }, () => {
+  const { model, effort } = getConfig()
+  console.log(`Jappi server en http://${LOCAL_HOST}:${port} (modelo ${model}, esfuerzo ${effort})`)
 })
