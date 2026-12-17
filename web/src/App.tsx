@@ -1,6 +1,8 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
 import { requestScreenAnalysis } from './analysis/api'
+import { readPixels, showsSameScreen } from './analysis/frameComparison'
+import type { AnalyzeResponse } from './analysis/types'
 import {
   DS_CORES,
   DS_SCREEN_HEIGHT,
@@ -12,7 +14,7 @@ import {
   type DsEmulator,
 } from './emulator/ds'
 import { isPlainKeyPress } from './emulator/keyboard'
-import { loadPreferredCore, storePreferredCore } from './settings'
+import { loadPracticeMode, loadPreferredCore, storePracticeMode, storePreferredCore } from './settings'
 import { listRomNames, loadRom, storeRom } from './storage/romLibrary'
 import { loadSaveState, storeSaveState } from './storage/saveStates'
 import './App.css'
@@ -32,6 +34,12 @@ function urlForRom(name: string): string {
   return `?${new URLSearchParams({ [ROM_PARAM]: name })}`
 }
 
+interface AnalyzedScreen {
+  id: number
+  pixels: ImageData
+  response: AnalyzeResponse
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
@@ -46,6 +54,8 @@ export default function App() {
   const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
+  const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
+  const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
 
   const startFromUrl = useEffectEvent(() => {
     const rom = romFromUrl()
@@ -106,13 +116,29 @@ export default function App() {
     setPaused(false)
   }
 
+  function changePracticeMode(enabled: boolean) {
+    storePracticeMode(enabled)
+    setPracticeMode(enabled)
+  }
+
+  function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
+    setAnalysis({ kind: 'done', id, response })
+  }
+
   async function analyzeScreen() {
     if (!emulator || analysis.kind === 'loading') return
     setAnalysis({ kind: 'loading' })
     try {
       const frame = await captureFrameAsPng(emulator)
       pause()
-      setAnalysis({ kind: 'done', response: await requestScreenAnalysis(frame, ANALYSIS_UPSCALE) })
+      const pixels = await readPixels(frame)
+      const previous = lastAnalyzedScreen.current
+      if (previous && showsSameScreen(previous.pixels, pixels)) {
+        return showAnalyzedScreen({ ...previous, response: { ...previous.response, cached: true } })
+      }
+      const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
+      lastAnalyzedScreen.current = { id: (previous?.id ?? 0) + 1, pixels, response }
+      showAnalyzedScreen(lastAnalyzedScreen.current)
     } catch (e) {
       setAnalysis({ kind: 'error', message: errorMessage(e) })
     }
@@ -163,7 +189,7 @@ export default function App() {
           {emulator && paused && <div className="overlay paused-badge">Pausa</div>}
         </section>
 
-        <AnalysisPanel state={analysis} />
+        <AnalysisPanel state={analysis} practiceMode={practiceMode} onPracticeModeChange={changePracticeMode} />
       </div>
 
       <section className="toolbar">

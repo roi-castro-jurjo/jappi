@@ -1,19 +1,31 @@
-import type { AnalyzeResponse, Line, Word } from './types'
+import { KanjiCards } from './KanjiCards'
+import { LineCard } from './LineCard'
+import type { AnalyzeResponse } from './types'
 import './AnalysisPanel.css'
 
 export type AnalysisState =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'done'; response: AnalyzeResponse }
+  | { kind: 'done'; id: number; response: AnalyzeResponse }
 
-export function AnalysisPanel({ state }: { state: AnalysisState }) {
+interface AnalysisPanelProps {
+  state: AnalysisState
+  practiceMode: boolean
+  onPracticeModeChange: (enabled: boolean) => void
+}
+
+export function AnalysisPanel({ state, practiceMode, onPracticeModeChange }: AnalysisPanelProps) {
   return (
     <aside className="analysis-panel" lang="es">
+      <label className="practice-toggle">
+        <input type="checkbox" checked={practiceMode} onChange={(e) => onPracticeModeChange(e.target.checked)} />
+        Modo práctica (ocultar lecturas y traducción)
+      </label>
       {state.kind === 'idle' && <Hint />}
       {state.kind === 'loading' && <p className="muted">Analizando pantalla…</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
-      {state.kind === 'done' && <Result response={state.response} />}
+      {state.kind === 'done' && <Result key={state.id} response={state.response} practiceMode={practiceMode} />}
     </aside>
   )
 }
@@ -27,69 +39,17 @@ function Hint() {
   )
 }
 
-function Result({ response }: { response: AnalyzeResponse }) {
+function Result({ response, practiceMode }: { response: AnalyzeResponse; practiceMode: boolean }) {
   const { analysis } = response
   return (
     <>
       <p className="context">{analysis.context}</p>
       {analysis.lines.map((line, index) => (
-        <LineCard key={index} line={line} />
+        <LineCard key={index} line={line} practiceMode={practiceMode} />
       ))}
+      <KanjiCards kanji={analysis.kanji} practiceMode={practiceMode} />
       <UsageFooter response={response} />
     </>
-  )
-}
-
-function LineCard({ line }: { line: Line }) {
-  return (
-    <article className="line">
-      <p className="japanese" lang="ja">
-        {line.text}
-      </p>
-      <p className="translation">{line.translation}</p>
-      <ul className="words">
-        {line.words.map((word, index) => (
-          <WordItem key={index} word={word} />
-        ))}
-      </ul>
-      {line.grammar.length > 0 && (
-        <ul className="grammar">
-          {line.grammar.map((point) => (
-            <li key={point.pattern}>
-              <strong lang="ja">{point.pattern}</strong> {point.explanation}
-            </li>
-          ))}
-        </ul>
-      )}
-    </article>
-  )
-}
-
-function WordItem({ word }: { word: Word }) {
-  const showDictionaryForm = word.dictionaryForm !== word.surface
-  return (
-    <li>
-      <span className="word-surface" lang="ja">
-        {word.surface}
-      </span>
-      {word.kanji && (
-        <span className="word-kanji" lang="ja">
-          {word.kanji}
-        </span>
-      )}
-      <span className="word-romaji">{word.romaji}</span>
-      <span className="word-meaning">{word.meaning}</span>
-      <span className="word-pos">
-        {word.partOfSpeech}
-        {showDictionaryForm && (
-          <>
-            {' · '}
-            <span lang="ja">{word.dictionaryForm}</span>
-          </>
-        )}
-      </span>
-      {word.note && <span className="word-note">{word.note}</span>}
-    </li>
   )
 }
 
