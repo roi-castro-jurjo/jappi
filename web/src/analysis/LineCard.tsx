@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import { cardFromWord, wordCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { FuriganaSegment, Line, Word } from './types'
@@ -95,6 +96,7 @@ interface LineCardProps {
 }
 
 export function LineCard({ line, practiceMode, study }: LineCardProps) {
+  const { t } = useI18n()
   const [revealed, setRevealed] = useState(false)
   const showAnswers = !practiceMode || revealed
   return (
@@ -109,7 +111,7 @@ export function LineCard({ line, practiceMode, study }: LineCardProps) {
         <LineAnswers line={line} study={study} />
       ) : (
         <button className="reveal" onClick={() => setRevealed(true)}>
-          Revelar lectura y traducción
+          {t.analysis.line.reveal}
         </button>
       )}
     </article>

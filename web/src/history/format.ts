@@ -1,5 +1,5 @@
-const dateFormat = new Intl.DateTimeFormat('es', { dateStyle: 'short', timeStyle: 'short' })
+import { formatDateTime } from '../i18n/format'
 
 export function formatSavedAt(savedAt: number): string {
-  return dateFormat.format(savedAt)
+  return formatDateTime(savedAt)
 }

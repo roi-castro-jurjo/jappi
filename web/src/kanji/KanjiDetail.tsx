@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { formatSavedAt } from '../history/format'
 import type { HistoryEntry } from '../history/types'
+import { formatDateTime } from '../i18n/format'
+import { useI18n } from '../i18n/useI18n'
 import { cardFromKanji } from '../study/cards'
 import type { StudyCard } from '../study/types'
 import type { KanjiRow } from './kanjiRows'
-import { STAGE_LABELS, STAGES, stageRank } from './mastery'
+import { STAGES, stageRank } from './mastery'
 import { StageBadge } from './StageBadge'
 
 const MAX_SCREENS_SHOWN = 12
@@ -19,35 +20,39 @@ interface KanjiDetailProps {
 }
 
 function NextStep({ row }: { row: KanjiRow }) {
+  const { t } = useI18n()
+  const text = t.kanji.detail
   const { mastery, progress } = row
-  if (mastery.stage === 'burned') return <p>Dominado. Ya no necesitas repasarlo.</p>
+  if (mastery.stage === 'burned') return <p>{text.burned}</p>
   if (mastery.source === 'wanikani' && progress.wanikani) {
     const next = progress.wanikani.availableAt
     return (
       <p>
-        Lo estás subiendo en WaniKani (nivel {progress.wanikani.level}).
-        {next && ` Próximo repaso allí: ${formatSavedAt(next)}.`}
+        {text.onWanikani(progress.wanikani.level)}
+        {next && text.nextWanikaniReview(formatDateTime(next))}
       </p>
     )
   }
-  if (!row.card) return <p>Añádelo al mazo para empezar a subirlo de etapa con repasos.</p>
+  if (!row.card) return <p>{text.addToStart}</p>
   if (!mastery.remaining || !mastery.nextStage) return null
   const { reviews, days } = mastery.remaining
   return (
     <p>
-      Faltan <strong>{reviews}</strong> {reviews === 1 ? 'repaso correcto' : 'repasos correctos'}
-      {days > 0 ? ` (unos ${days} días)` : ''} para llegar a <strong>{STAGE_LABELS[mastery.nextStage]}</strong>.
+      {text.remainingBefore}
+      <strong>{reviews}</strong> {text.correctReviews(reviews)}
+      {days > 0 && text.aboutDays(days)} {text.toReach} <strong>{t.kanji.stages[mastery.nextStage]}</strong>.
     </p>
   )
 }
 
 function StageTrack({ row }: { row: KanjiRow }) {
+  const { t } = useI18n()
   const current = stageRank(row.mastery.stage)
   return (
     <ol className="stage-track">
       {STAGES.map((stage, index) => (
         <li key={stage} className={index <= current ? `reached stage-${stage}` : undefined}>
-          {STAGE_LABELS[stage]}
+          {t.kanji.stages[stage]}
         </li>
       ))}
     </ol>
@@ -55,6 +60,8 @@ function StageTrack({ row }: { row: KanjiRow }) {
 }
 
 export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOpenScreen }: KanjiDetailProps) {
+  const { t } = useI18n()
+  const text = t.kanji.detail
   const dialog = useRef<HTMLDialogElement>(null)
   const { progress, mastery, card } = row
   const details = progress.details
@@ -94,7 +101,7 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
               </p>
             )}
           </div>
-          <button className="icon-button" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+          <button className="icon-button" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
             ✕
           </button>
         </header>
@@ -103,22 +110,21 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
         <NextStep row={row} />
 
         <dl className="kanji-detail-stats">
-          <dt>Visto en el juego</dt>
-          <dd>{progress.timesSeen} veces</dd>
+          <dt>{text.seenInGame}</dt>
+          <dd>{text.times(progress.timesSeen)}</dd>
           {progress.timesSeen > 0 && (
             <>
-              <dt>Primera / última vez</dt>
+              <dt>{text.firstAndLastSeen}</dt>
               <dd>
-                {formatSavedAt(progress.firstSeenAt)} · {formatSavedAt(progress.lastSeenAt)}
+                {formatDateTime(progress.firstSeenAt)} · {formatDateTime(progress.lastSeenAt)}
               </dd>
             </>
           )}
           {card && (
             <>
-              <dt>Mazo</dt>
+              <dt>{text.deck}</dt>
               <dd>
-                {card.review.repetitions} aciertos seguidos · {card.review.lapses} fallos · próximo repaso{' '}
-                {formatSavedAt(card.review.dueAt)}
+                {text.deckSummary(card.review.repetitions, card.review.lapses, formatDateTime(card.review.dueAt))}
               </dd>
             </>
           )}
@@ -126,7 +132,11 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
             <>
               <dt>WaniKani</dt>
               <dd>
-                {STAGE_LABELS[mastery.wanikaniStage]} (etapa {progress.wanikani.srsStage}) · nivel {progress.wanikani.level}
+                {text.wanikaniSummary(
+                  t.kanji.stages[mastery.wanikaniStage],
+                  progress.wanikani.srsStage,
+                  progress.wanikani.level,
+                )}
               </dd>
             </>
           )}
@@ -135,22 +145,22 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
         <div className="kanji-detail-actions">
           <label className="known-toggle">
             <input type="checkbox" checked={progress.known} onChange={(e) => onSetKnown(e.target.checked)} />
-            Lo sé
+            {text.known}
           </label>
           {!card && (
             <button className="button" disabled={!row.meaning} onClick={addToDeck}>
-              Añadir al mazo
+              {text.addToDeck}
             </button>
           )}
         </div>
 
         {screens.length > 0 && (
           <section>
-            <h3>Pantallas donde aparece</h3>
+            <h3>{text.screensTitle}</h3>
             <ul className="kanji-detail-screens">
               {screens.slice(0, MAX_SCREENS_SHOWN).map((entry) => (
                 <li key={entry.id}>
-                  <button title={formatSavedAt(entry.savedAt)} onClick={() => onOpenScreen(entry)}>
+                  <button title={formatDateTime(entry.savedAt)} onClick={() => onOpenScreen(entry)}>
                     <img src={entry.frameUrl} alt="" />
                   </button>
                 </li>

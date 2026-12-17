@@ -2,14 +2,9 @@ import { COLOR_ROLES, DEFAULT_PALETTE, paletteById, type Mode, type PaletteColor
 
 export const CUSTOM_PALETTE_ID = 'custom'
 
-export const PATTERNS = [
-  { id: 'dots', label: 'Puntos' },
-  { id: 'stripes', label: 'Rayas' },
-  { id: 'grid', label: 'Cuadrícula' },
-  { id: 'plain', label: 'Liso' },
-] as const
+export const PATTERNS = ['dots', 'stripes', 'grid', 'plain'] as const
 
-export type Pattern = (typeof PATTERNS)[number]['id']
+export type Pattern = (typeof PATTERNS)[number]
 
 export interface Appearance {
   mode: Mode
@@ -60,5 +55,5 @@ export function applyAppearance(appearance: Appearance) {
   const colors = colorsOf(appearance)
   root.dataset.theme = appearance.mode
   root.dataset.pattern = appearance.pattern
-  for (const { key } of COLOR_ROLES) root.style.setProperty(`--c-${key}`, colors[key])
+  for (const key of COLOR_ROLES) root.style.setProperty(`--c-${key}`, colors[key])
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { messages } from '../i18n/store'
 import { loadRomPlayedAt, recordRomPlayed } from '../settings/localSettings'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { countSaveSlotsByRom } from '../storage/saveStates'
@@ -43,7 +44,7 @@ export function useGameLibrary(): GameLibrary {
       try {
         return await readFolder()
       } catch {
-        setError('Esperando al servidor de Jappi…')
+        setError(messages().library.waitingForServer)
         await wait(SERVER_RETRY_MS)
       }
     }

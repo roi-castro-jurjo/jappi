@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { formatSavedAt } from '../history/format'
+import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
 import { ROM_EXTENSION, romTitle } from './romNames'
@@ -9,14 +10,9 @@ import './library.css'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
-type SortOrder = 'recent' | 'name' | 'size'
+const SORT_ORDERS = ['recent', 'name', 'size'] as const
 
-const SORT_LABELS: Record<SortOrder, string> = {
-  recent: 'Jugados recientemente',
-  name: 'Nombre',
-  size: 'Tamaño',
-}
-
+type SortOrder = (typeof SORT_ORDERS)[number]
 
 function formatOf(rom: RomFile): string {
   return rom.name.match(ROM_EXTENSION)?.[1].toUpperCase() ?? ''
@@ -39,6 +35,7 @@ export interface RomLibraryProps {
 }
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
+  const { t } = useI18n()
   const { folder, error, playedAt, slotCounts } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
@@ -65,25 +62,28 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   return (
     <div className="rom-library">
       <div className="rom-library-header">
-        <h2>Biblioteca</h2>
-        <button className="button" title="Volver a leer la carpeta" onClick={() => void library.refresh()}>
-          ↻ Actualizar
+        <h2>{t.library.title}</h2>
+        <button className="button" title={t.library.refreshTitle} onClick={() => void library.refresh()}>
+          {t.library.refresh}
         </button>
         <button className="button" onClick={openFolder}>
-          Abrir carpeta
+          {t.library.openFolder}
         </button>
       </div>
       {folder && <code className="rom-path">{folder.directory}</code>}
       {error && <p className="error">{error}</p>}
       {folderError && <p className="error">{folderError}</p>}
-      {!folder && !error && <p className="muted">Cargando biblioteca…</p>}
+      {!folder && !error && <p className="muted">{t.library.loading}</p>}
 
       {folder && folder.roms.length === 0 && (
         <div className="rom-library-empty">
-          <p>No hay ninguna ROM en la carpeta.</p>
+          <p>{t.library.empty}</p>
           <p className="muted">
-            Copia tus archivos <code>.nds</code>, <code>.zip</code> o <code>.7z</code> en la carpeta de arriba y pulsa
-            Actualizar.
+            {t.library.emptyHintBefore}
+            <code>.nds</code>, <code>.zip</code>
+            {t.library.emptyHintOr}
+            <code>.7z</code>
+            {t.library.emptyHintAfter}
           </p>
         </div>
       )}
@@ -92,14 +92,14 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
         <div className="rom-library-filters">
           <input
             type="search"
-            placeholder="Buscar…"
+            placeholder={t.library.search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <select value={order} onChange={(e) => setOrder(e.target.value as SortOrder)}>
-            {Object.entries(SORT_LABELS).map(([value, label]) => (
+            {SORT_ORDERS.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {t.library.sort[value]}
               </option>
             ))}
           </select>
@@ -107,7 +107,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
       )}
 
       {folder && folder.roms.length > 0 && roms.length === 0 && (
-        <p className="muted">Ninguna ROM coincide con «{query}».</p>
+        <p className="muted">{t.library.noMatches(query)}</p>
       )}
 
       <ul className="rom-list">
@@ -135,6 +135,7 @@ interface RomRowProps {
 }
 
 function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
+  const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
   const expanded = slots !== null
 
@@ -150,22 +151,22 @@ function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
         <div className="rom-row-info">
           <strong>
             {romTitle(rom.name)}
-            {playing && <span className="rom-badge">Jugando</span>}
+            {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
           </strong>
           <code className="rom-path" title={rom.path}>
             {rom.path}
           </code>
           <span className="muted">
             {formatOf(rom)} · {(rom.size / BYTES_PER_MEGABYTE).toFixed(0)} MB ·{' '}
-            {lastPlayed ? `jugado ${formatSavedAt(lastPlayed)}` : 'sin jugar'}
+            {lastPlayed ? t.library.lastPlayed(formatSavedAt(lastPlayed)) : t.library.neverPlayed}
           </span>
         </div>
         <div className="rom-row-actions">
           <button className="button primary" disabled={playing} onClick={() => onPlay()}>
-            {playing ? 'En juego' : 'Jugar'}
+            {playing ? t.library.inGame : t.library.play}
           </button>
           <button className="button" disabled={slotCount === 0} onClick={() => void toggleSlots()}>
-            {slotCount === 0 ? 'Sin estados' : `Estados (${slotCount}) ${expanded ? '▴' : '▾'}`}
+            {slotCount === 0 ? t.library.noStates : `${t.library.states(slotCount)} ${expanded ? '▴' : '▾'}`}
           </button>
         </div>
       </div>
@@ -181,16 +182,17 @@ function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
 }
 
 function SlotEntry({ slot, onLoad }: { slot: SaveSlot; onLoad: () => void }) {
+  const { t } = useI18n()
   const thumbnailUrl = useObjectUrl(slot.thumbnail)
   return (
     <li>
       <div className="rom-slot-thumbnail">{thumbnailUrl ? <img src={thumbnailUrl} alt="" /> : slot.slot}</div>
       <div className="rom-slot-info">
         <span>{slot.name}</span>
-        <span className="muted">{slot.savedAt ? formatSavedAt(slot.savedAt) : 'Guardado antes'}</span>
+        <span className="muted">{slot.savedAt ? formatSavedAt(slot.savedAt) : t.library.savedEarlier}</span>
       </div>
       <button className="button" onClick={onLoad}>
-        Cargar
+        {t.library.load}
       </button>
     </li>
   )

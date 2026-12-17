@@ -43,6 +43,7 @@ import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
+import { useI18n } from './i18n/useI18n'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
 import { ModalDialog } from './ui/ModalDialog'
@@ -78,10 +79,7 @@ function tone(variable: string): CSSProperties {
   return { '--tone': `var(${variable})` } as CSSProperties
 }
 
-const SIDE_PANEL_TABS: { tab: SidePanelTab; label: string }[] = [
-  { tab: 'analysis', label: 'Análisis' },
-  { tab: 'review', label: 'Repaso' },
-]
+const SIDE_PANEL_TABS: Exclude<SidePanelTab, 'history'>[] = ['analysis', 'review']
 
 type PendingRestart = { kind: 'rom'; name: string; slot?: number } | { kind: 'core'; core: DsCore }
 
@@ -105,6 +103,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function App() {
+  const { t, language } = useI18n()
   const [core, setCore] = useState<DsCore>(loadPreferredCore)
   const [emulator, setEmulator] = useState<DsEmulator | null>(null)
   const [currentRom, setCurrentRom] = useState<string | null>(null)
@@ -144,7 +143,7 @@ export default function App() {
     const requested = romFromUrl()
     const rom = requested ?? loadLastRom()
     if (rom && available.includes(rom)) void start(rom, requested ? slotFromUrl() : undefined)
-    else if (requested) setStatus(`${requested} ya no está en la carpeta de ROMs`)
+    else if (requested) setStatus(t.app.status.romMissing(requested))
   })
 
   useEffect(() => {
@@ -173,7 +172,7 @@ export default function App() {
 
   async function loadSlot(started: DsEmulator, name: string, slot: number) {
     const saved = (await loadSaveSlots(name))[slot - 1]
-    if (!saved) return setStatus(`La ranura ${slot} de ${name} está vacía`)
+    if (!saved) return setStatus(t.app.status.emptySlot(slot, name))
     loadState(started, saved.state, saved.name)
   }
 
@@ -181,16 +180,16 @@ export default function App() {
     setStarting(true)
     try {
       const rom = await loadRom(name)
-      if (!rom) return setStatus(`No se encontró ${name} en la carpeta de ROMs`)
+      if (!rom) return setStatus(t.app.status.romNotFound(name))
       const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
       setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
-      setStatus(`Jugando: ${name}`)
+      setStatus(t.app.status.playing(name))
       history.replaceState(null, '', urlForRom(name))
       if (slot) await loadSlot(started, name, slot)
     } catch (e) {
-      setStatus(`No se pudo arrancar el emulador: ${errorMessage(e)}`)
+      setStatus(t.app.status.emulatorFailed(errorMessage(e)))
     } finally {
       setStarting(false)
     }
@@ -313,7 +312,7 @@ export default function App() {
     target.gameManager.loadState(state)
     target.play()
     setPaused(false)
-    setStatus(`Cargado: ${name}`)
+    setStatus(t.app.status.loadedState(name))
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -335,18 +334,18 @@ export default function App() {
           Jappi <span lang="ja">ジャッピ</span>
         </h1>
         <div className="now-playing">
-          <strong>{currentRom ? romTitle(currentRom) : 'Ningún juego en marcha'}</strong>
+          <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
           <span className="status">{status}</span>
         </div>
         {emulator && (
-          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title="Fotogramas por segundo">
+          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title={t.app.framesPerSecond}>
             {fps ?? '--'}
             <small>FPS</small>
           </span>
         )}
         <button
           className="button mode-toggle"
-          title={appearance.appearance.mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          title={appearance.appearance.mode === 'dark' ? t.app.switchToLight : t.app.switchToDark}
           onClick={appearance.toggleMode}
         >
           {appearance.appearance.mode === 'dark' ? '☀' : '☾'}
@@ -362,20 +361,17 @@ export default function App() {
       )}
       {pendingRestart && (
         <ConfirmDialog
-          title={pendingRestart.kind === 'rom' ? '¿Cambiar de juego?' : '¿Cambiar de núcleo?'}
-          confirmLabel={pendingRestart.kind === 'rom' ? 'Cambiar de juego' : 'Cambiar y reiniciar'}
+          title={pendingRestart.kind === 'rom' ? t.app.restart.romTitle : t.app.restart.coreTitle}
+          confirmLabel={pendingRestart.kind === 'rom' ? t.app.restart.romConfirm : t.app.restart.coreConfirm}
           onConfirm={() => restart(pendingRestart)}
           onCancel={() => setPendingRestart(null)}
         >
           <p>
             {pendingRestart.kind === 'rom'
-              ? `Vas a salir de ${currentRom} para abrir ${pendingRestart.name}.`
-              : `El emulador se reiniciará con ${pendingRestart.core}.`}
+              ? t.app.restart.romBody(currentRom ?? '', pendingRestart.name)
+              : t.app.restart.coreBody(pendingRestart.core)}
           </p>
-          <p>
-            Lo que hayas avanzado desde tu último guardado se perderá. Las partidas guardadas dentro del juego se
-            conservan; si quieres poder volver a este momento exacto, cancela y crea antes un estado.
-          </p>
+          <p>{t.app.restart.unsavedWarning}</p>
         </ConfirmDialog>
       )}
       {saveStates && currentRom && emulator && (
@@ -389,7 +385,7 @@ export default function App() {
         />
       )}
       {statsOpen && (
-        <ModalDialog title="Estadísticas" className="stats-dialog" onClose={() => setStatsOpen(false)}>
+        <ModalDialog title={t.app.menu.stats} className="stats-dialog" onClose={() => setStatsOpen(false)}>
           <div className="stats-layout">
             <StatsPanel
               tracker={kanjiProgress}
@@ -405,16 +401,16 @@ export default function App() {
         </ModalDialog>
       )}
       {controlsOpen && (
-        <ModalDialog title="Controles" className="controls-dialog" onClose={() => setControlsOpen(false)}>
+        <ModalDialog title={t.app.controls.title} className="controls-dialog" onClose={() => setControlsOpen(false)}>
           <dl className="controls-list">
             <dt>
               <kbd>T</kbd>
             </dt>
-            <dd>Analiza la pantalla; púlsala otra vez para seguir jugando</dd>
-            <dt>Ratón</dt>
-            <dd>Sobre la pantalla inferior actúa como el lápiz táctil</dd>
-            <dt>Mando y teclado</dt>
-            <dd>Se configuran desde el icono de mando de la barra del emulador</dd>
+            <dd>{t.app.controls.analyzeKey}</dd>
+            <dt>{t.app.controls.mouse}</dt>
+            <dd>{t.app.controls.mouseDetail}</dd>
+            <dt>{t.app.controls.gamepad}</dt>
+            <dd>{t.app.controls.gamepadDetail}</dd>
           </dl>
         </ModalDialog>
       )}
@@ -431,14 +427,14 @@ export default function App() {
 
       <div className="workspace" style={WORKSPACE_STYLE}>
         <div className="side-column">
-          <nav className="game-menu box" aria-label="Menú del juego">
+          <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
             <button
               className="battle-button big"
               style={tone('--tone-red')}
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
             >
-              Analizar <kbd>T</kbd>
+              {t.app.menu.analyze} <kbd>T</kbd>
             </button>
             <div className="battle-row">
               <button
@@ -447,7 +443,7 @@ export default function App() {
                 onClick={paused ? resume : pause}
                 disabled={!emulator}
               >
-                {paused ? 'Seguir' : 'Pausa'}
+                {paused ? t.app.menu.resume : t.app.menu.pause}
               </button>
               <button
                 className="battle-button"
@@ -455,38 +451,38 @@ export default function App() {
                 onClick={() => void openSaveStates()}
                 disabled={!emulator}
               >
-                Estados
+                {t.app.menu.saveStates}
               </button>
             </div>
           </nav>
-          <nav className="secondary-menu" aria-label="Más opciones">
+          <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
             <button onClick={() => setLibraryOpen(true)} disabled={starting}>
               <span aria-hidden="true" style={tone('--tone-yellow')}>
                 ▤
               </span>
-              Biblioteca
+              {t.app.menu.library}
             </button>
             <button onClick={() => setStatsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-green')}>
                 ▥
               </span>
-              Estadísticas
+              {t.app.menu.stats}
             </button>
             <button onClick={() => setControlsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-blue')}>
                 ✥
               </span>
-              Controles
+              {t.app.menu.controls}
             </button>
             <button onClick={() => setAppearanceOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-red')}>
                 ◐
               </span>
-              Personalizar
+              {t.app.menu.appearance}
             </button>
             <button onClick={() => setSettingsOpen(true)}>
               <span aria-hidden="true">⚙</span>
-              Ajustes
+              {t.app.menu.settings}
             </button>
           </nav>
         </div>
@@ -497,26 +493,26 @@ export default function App() {
               <div id={PLAYER_ID} />
               {!emulator &&
                 (starting ? (
-                  <div className="overlay">Arrancando…</div>
+                  <div className="overlay">{t.app.starting}</div>
                 ) : (
                   <div className="overlay library-overlay">
                     <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
                   </div>
                 ))}
-              {emulator && paused && <div className="paused-badge box">Pausa</div>}
+              {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
             </div>
           </div>
         </section>
 
-        <aside className="analysis-panel box" lang="es">
+        <aside className="analysis-panel box" lang={language}>
           <nav className="panel-tabs">
-            {SIDE_PANEL_TABS.map(({ tab, label }) => (
+            {SIDE_PANEL_TABS.map((tab) => (
               <button
                 key={tab}
                 className={sidePanelTab === tab ? 'active' : undefined}
                 onClick={() => setSidePanelTab(tab)}
               >
-                {label}
+                {t.app.tabs[tab]}
                 {tab === 'review' && <span className="tab-count">{deck.cards.length}</span>}
               </button>
             ))}
@@ -538,7 +534,7 @@ export default function App() {
               className={sidePanelTab === 'history' ? 'active' : undefined}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >
-              <span aria-hidden="true">↺</span> Historial ({analysisHistory.entries.length})
+              <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}
             </button>
           </footer>
         </aside>

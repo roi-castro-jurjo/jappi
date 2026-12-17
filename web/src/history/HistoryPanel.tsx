@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import { formatSavedAt } from './format'
 import { filterHistory } from './search'
 import type { HistoryEntry } from './types'
@@ -11,11 +12,12 @@ interface HistoryPanelProps {
 }
 
 export function HistoryPanel({ history, onOpen }: HistoryPanelProps) {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const results = filterHistory(history.entries, query)
 
   if (history.entries.length === 0) {
-    return <p className="muted">Todavía no hay análisis guardados. Cada pantalla que analices aparecerá aquí.</p>
+    return <p className="muted">{t.history.empty}</p>
   }
 
   return (
@@ -23,11 +25,11 @@ export function HistoryPanel({ history, onOpen }: HistoryPanelProps) {
       <input
         className="history-search"
         type="search"
-        placeholder="Buscar palabra, kanji, lectura o traducción…"
+        placeholder={t.history.searchPlaceholder}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {results.length === 0 && <p className="muted">Nada coincide con «{query}».</p>}
+      {results.length === 0 && <p className="muted">{t.history.noMatches(query)}</p>}
       <ul className="history-list">
         {results.map((entry) => (
           <HistoryItem
@@ -49,6 +51,7 @@ interface HistoryItemProps {
 }
 
 function HistoryItem({ entry, onOpen, onDelete }: HistoryItemProps) {
+  const { t } = useI18n()
   const { analysis } = entry.response
   const preview = analysis.lines[0]?.text ?? analysis.context
   return (
@@ -60,11 +63,16 @@ function HistoryItem({ entry, onOpen, onDelete }: HistoryItemProps) {
             {preview}
           </span>
           <span className="muted">
-            {formatSavedAt(entry.savedAt)} · {analysis.lines.length} líneas · {analysis.kanji.length} kanji
+            {t.history.entrySummary(formatSavedAt(entry.savedAt), analysis.lines.length, analysis.kanji.length)}
           </span>
         </span>
       </button>
-      <button className="icon-button" title="Eliminar" aria-label="Eliminar" onClick={onDelete}>
+      <button
+        className="icon-button"
+        title={t.history.deleteEntry}
+        aria-label={t.history.deleteEntry}
+        onClick={onDelete}
+      >
         ✕
       </button>
     </li>

@@ -1,3 +1,4 @@
+import { messages } from '../i18n/store'
 import { deleteRecord, getRecord, listKeys, putRecord } from './database'
 
 export const SAVE_SLOT_COUNT = 5
@@ -23,7 +24,7 @@ function romOfKey(key: string): string {
 }
 
 export function defaultSlotName(slot: number): string {
-  return `Estado ${slot}`
+  return messages().library.saveStates.defaultName(slot)
 }
 
 function fromStored(slot: number, stored: StoredSlot): SaveSlot {

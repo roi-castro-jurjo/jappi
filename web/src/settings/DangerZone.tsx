@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import { ConfirmDialog } from '../library/ConfirmDialog'
 
 export interface ProgressReset {
@@ -7,31 +8,17 @@ export interface ProgressReset {
   history: boolean
 }
 
-const RESET_OPTIONS: { key: keyof ProgressReset; label: string; detail: string }[] = [
-  {
-    key: 'kanji',
-    label: 'Progreso de kanji',
-    detail: 'Kanji vistos, marcados como sabidos y niveles importados de WaniKani.',
-  },
-  {
-    key: 'deck',
-    label: 'Mazo de repaso',
-    detail: 'Todas las tarjetas guardadas y su programación de repasos.',
-  },
-  {
-    key: 'history',
-    label: 'Historial de análisis',
-    detail: 'Las capturas analizadas y sus resultados.',
-  },
-]
+const RESET_OPTIONS: (keyof ProgressReset)[] = ['kanji', 'deck', 'history']
 
 type ResetStatus = { kind: 'idle' } | { kind: 'running' } | { kind: 'done' } | { kind: 'error'; message: string }
 
 export function DangerZone({ onReset }: { onReset: (reset: ProgressReset) => Promise<void> }) {
+  const { t } = useI18n()
+  const { danger } = t.settings
   const [selection, setSelection] = useState<ProgressReset>({ kanji: true, deck: true, history: false })
   const [confirming, setConfirming] = useState(false)
   const [status, setStatus] = useState<ResetStatus>({ kind: 'idle' })
-  const selected = RESET_OPTIONS.filter(({ key }) => selection[key])
+  const selected = RESET_OPTIONS.filter((key) => selection[key])
 
   async function reset() {
     setConfirming(false)
@@ -46,14 +33,15 @@ export function DangerZone({ onReset }: { onReset: (reset: ProgressReset) => Pro
 
   return (
     <section className="settings-section danger-zone">
-      <h3>⚠ ¡Zona de peligro! ⚠</h3>
+      <h3>{danger.title}</h3>
       <p>
-        Reinicia tu progreso <strong>solo en este navegador</strong>. Tu cuenta de WaniKani no se toca: no se envía
-        nada y podrás volver a sincronizarla desde Estadísticas cuando quieras.
+        {danger.introBefore}
+        <strong>{danger.introEmphasis}</strong>
+        {danger.introAfter}
       </p>
       <fieldset className="danger-options">
-        <legend>Qué borrar</legend>
-        {RESET_OPTIONS.map(({ key, label, detail }) => (
+        <legend>{danger.whatToDelete}</legend>
+        {RESET_OPTIONS.map((key) => (
           <label key={key}>
             <input
               type="checkbox"
@@ -61,41 +49,40 @@ export function DangerZone({ onReset }: { onReset: (reset: ProgressReset) => Pro
               onChange={(e) => setSelection({ ...selection, [key]: e.target.checked })}
             />
             <span>
-              <strong>{label}</strong>
-              <small className="muted">{detail}</small>
+              <strong>{danger.options[key].label}</strong>
+              <small className="muted">{danger.options[key].detail}</small>
             </span>
           </label>
         ))}
       </fieldset>
-      <p className="muted">
-        No se borran tus ROMs, tus estados guardados, tus ajustes ni tu token de WaniKani.
-      </p>
+      <p className="muted">{danger.kept}</p>
       <div className="danger-actions">
         <button
           className="button danger"
           disabled={selected.length === 0 || status.kind === 'running'}
           onClick={() => setConfirming(true)}
         >
-          {status.kind === 'running' ? 'Reiniciando…' : '¡Reiniciar progreso!'}
+          {status.kind === 'running' ? danger.resetting : danger.reset}
         </button>
-        {status.kind === 'done' && <span className="danger-done">Progreso reiniciado.</span>}
+        {status.kind === 'done' && <span className="danger-done">{danger.done}</span>}
         {status.kind === 'error' && <span className="error">{status.message}</span>}
       </div>
       {confirming && (
         <ConfirmDialog
-          title="¿Seguro que quieres reiniciar tu progreso?"
-          confirmLabel="Sí, borrarlo todo"
+          title={danger.confirmTitle}
+          confirmLabel={danger.confirmLabel}
           onConfirm={() => void reset()}
           onCancel={() => setConfirming(false)}
         >
-          <p>Se borrará para siempre de este navegador:</p>
+          <p>{danger.confirmIntro}</p>
           <ul>
-            {selected.map(({ key, label }) => (
-              <li key={key}>{label}</li>
+            {selected.map((key) => (
+              <li key={key}>{danger.options[key].label}</li>
             ))}
           </ul>
           <p>
-            <strong>No se puede deshacer.</strong> WaniKani no se toca.
+            <strong>{danger.cannotUndo}</strong>
+            {danger.wanikaniUntouched}
           </p>
         </ConfirmDialog>
       )}

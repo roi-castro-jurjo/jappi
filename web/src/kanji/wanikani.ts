@@ -1,3 +1,4 @@
+import { messages } from '../i18n/store'
 import type { WanikaniProgress } from './progressStore'
 
 const API_URL = 'https://api.wanikani.com/v2'
@@ -31,9 +32,10 @@ async function fetchPage<T>(url: string, token: string): Promise<Collection<T>> 
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, 'Wanikani-Revision': API_REVISION },
   })
-  if (response.status === 401) throw new WanikaniError('El token de WaniKani no es válido')
-  if (response.status === 429) throw new WanikaniError('WaniKani limita las peticiones: espera un minuto y reintenta')
-  if (!response.ok) throw new WanikaniError(`WaniKani respondió ${response.status}`)
+  const errors = messages().kanji.wanikani.errors
+  if (response.status === 401) throw new WanikaniError(errors.invalidToken)
+  if (response.status === 429) throw new WanikaniError(errors.rateLimited)
+  if (!response.ok) throw new WanikaniError(errors.unexpectedStatus(response.status))
   return response.json()
 }
 

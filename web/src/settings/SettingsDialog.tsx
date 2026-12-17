@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { DS_CORES, type DsCore } from '../emulator/ds'
+import { LANGUAGES, type Language } from '../i18n/languages'
+import type { Messages } from '../i18n/locales/es'
+import { useI18n } from '../i18n/useI18n'
 import { forgetSpokenAudio, speakJapanese } from '../study/speech'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
@@ -20,21 +23,15 @@ const TYPICAL_INPUT_TOKENS = 3_400
 const TYPICAL_OUTPUT_TOKENS = 2_500
 const VOICE_SAMPLE = 'こんにちは。いっしょに漢字を勉強しましょう。'
 
-const MODEL_DESCRIPTIONS: Record<string, string> = {
-  'claude-haiku-5-5': 'Rápido y muy barato. Recomendado para empezar.',
-  'claude-sonnet-5-5': 'Más preciso con kanji pequeños o ambiguos.',
-  'claude-opus-5-5': 'El más capaz y el más caro.',
+type ClaudeMessages = Messages['settings']['claude']
+
+function labelFor(labels: Record<string, string>, key: string): string | undefined {
+  return Object.hasOwn(labels, key) ? labels[key] : undefined
 }
 
-const EFFORT_LABELS: Record<string, string> = {
-  low: 'Bajo · más rápido y barato',
-  medium: 'Medio',
-  high: 'Alto · más cuidadoso y lento',
-}
-
-function costPerAnalysis({ price }: ModelOption): string {
+function costPerAnalysis({ price }: ModelOption, claude: ClaudeMessages): string {
   const cost = (TYPICAL_INPUT_TOKENS * price.input + TYPICAL_OUTPUT_TOKENS * price.output) / 1_000_000
-  return `≈ $${cost < 0.01 ? cost.toFixed(4) : cost.toFixed(3)} por pantalla`
+  return claude.costPerScreen(cost < 0.01 ? cost.toFixed(4) : cost.toFixed(3))
 }
 
 function modelName(id: string): string {
@@ -53,15 +50,16 @@ interface SettingsDialogProps {
 }
 
 export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProgress, onClose }: SettingsDialogProps) {
+  const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
   const [settings, setSettings] = useState<ServerSettings | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
     dialog.current?.showModal()
     fetchServerSettings()
       .then(setSettings)
-      .catch(() => setLoadError('No se pudo conectar con el servidor de Jappi. ¿Está arrancado `npm run dev`?'))
+      .catch(() => setLoadFailed(true))
   }, [])
 
   async function save(changes: ServerSettingsChanges) {
@@ -71,13 +69,14 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProg
   return (
     <dialog ref={dialog} className="settings-dialog" onClose={onClose}>
       <header>
-        <h2>Ajustes</h2>
-        <button className="icon-button" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+        <h2>{t.settings.title}</h2>
+        <button className="icon-button" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
           ✕
         </button>
       </header>
       <div className="dialog-body">
-        {loadError && <p className="error">{loadError}</p>}
+        <LanguageSettings />
+        {loadFailed && <p className="error">{t.settings.loadError}</p>}
         {settings && (
           <>
             <ClaudeSettings settings={settings} onSave={save} />
@@ -86,9 +85,9 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProg
         )}
         <WanikaniSettings />
         <section className="settings-section">
-          <h3>Emulador</h3>
+          <h3>{t.settings.emulator.title}</h3>
           <label className="settings-field">
-            <span>Núcleo de Nintendo DS</span>
+            <span>{t.settings.emulator.core}</span>
             <select value={core} onChange={(e) => onCoreChange(e.target.value as DsCore)}>
               {DS_CORES.map((value) => (
                 <option key={value} value={value}>
@@ -96,12 +95,33 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProg
                 </option>
               ))}
             </select>
-            <small className="muted">Cambiarlo con una partida abierta recarga la página.</small>
+            <small className="muted">{t.settings.emulator.coreHint}</small>
           </label>
         </section>
         <DangerZone onReset={onResetProgress} />
       </div>
     </dialog>
+  )
+}
+
+function LanguageSettings() {
+  const { t, language, setLanguage } = useI18n()
+
+  return (
+    <section className="settings-section">
+      <h3>{t.settings.language.title}</h3>
+      <label className="settings-field">
+        <span>{t.settings.language.label}</span>
+        <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+          {LANGUAGES.map(({ code, name }) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <small className="muted">{t.settings.language.hint}</small>
+      </label>
+    </section>
   )
 }
 
@@ -111,6 +131,8 @@ interface SectionProps {
 }
 
 function ClaudeSettings({ settings, onSave }: SectionProps) {
+  const { t } = useI18n()
+  const { claude } = t.settings
   const [apiKey, setApiKey] = useState('')
   const [check, setCheck] = useState<ApiKeyCheck | null>(null)
   const [checking, setChecking] = useState(false)
@@ -132,9 +154,9 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
 
   return (
     <section className="settings-section">
-      <h3>Análisis con Claude</h3>
+      <h3>{claude.title}</h3>
       <label className="settings-field">
-        <span>API key de Anthropic</span>
+        <span>{claude.apiKey}</span>
         <div className="settings-row">
           <input
             type="password"
@@ -147,21 +169,23 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
             }}
           />
           <button className="button" disabled={checking} onClick={() => void verify(apiKey)}>
-            {checking ? 'Probando…' : 'Probar'}
+            {checking ? claude.testing : claude.test}
           </button>
           <button className="button primary" disabled={!apiKey.trim()} onClick={() => void saveApiKey()}>
-            Guardar
+            {t.settings.save}
           </button>
         </div>
         <small className="muted">
-          {settings.apiKey ? `Guardada: ${settings.apiKey}. ` : 'Aún no hay ninguna guardada. '}
-          Créala en console.anthropic.com › API Keys. Se guarda en <code>server/.env</code>, solo en este ordenador.
+          {settings.apiKey ? claude.savedKey(settings.apiKey) : claude.noSavedKey}
+          {claude.apiKeyHintBefore}
+          <code>server/.env</code>
+          {claude.apiKeyHintAfter}
         </small>
         {check && <p className={check.ok ? 'success' : 'error'}>{check.message}</p>}
       </label>
 
       <fieldset className="settings-field">
-        <legend>Modelo</legend>
+        <legend>{claude.model}</legend>
         <div className="model-options">
           {settings.models.map((model) => (
             <label key={model.id} className={model.id === settings.model ? 'model-option selected' : 'model-option'}>
@@ -172,19 +196,19 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
                 onChange={() => void onSave({ model: model.id })}
               />
               <strong>{modelName(model.id)}</strong>
-              <span className="muted">{MODEL_DESCRIPTIONS[model.id]}</span>
-              <span className="model-cost">{costPerAnalysis(model)}</span>
+              <span className="muted">{labelFor(claude.modelDescriptions, model.id)}</span>
+              <span className="model-cost">{costPerAnalysis(model, claude)}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <label className="settings-field">
-        <span>Esfuerzo de razonamiento</span>
+        <span>{claude.effort}</span>
         <select value={settings.effort} onChange={(e) => void onSave({ effort: e.target.value })}>
           {settings.efforts.map((effort) => (
             <option key={effort} value={effort}>
-              {EFFORT_LABELS[effort] ?? effort}
+              {labelFor(claude.efforts, effort) ?? effort}
             </option>
           ))}
         </select>
@@ -194,6 +218,8 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
 }
 
 function VoiceSettings({ settings, available, onSave }: SectionProps & { available: boolean }) {
+  const { t } = useI18n()
+  const { voice: voiceMessages } = t.settings
   const [voices, setVoices] = useState<Voice[]>([])
 
   useEffect(() => {
@@ -208,10 +234,10 @@ function VoiceSettings({ settings, available, onSave }: SectionProps & { availab
 
   return (
     <section className="settings-section">
-      <h3>Voz</h3>
+      <h3>{voiceMessages.title}</h3>
       {available ? (
         <label className="settings-field">
-          <span>Voz de VOICEVOX</span>
+          <span>{voiceMessages.speaker}</span>
           <div className="settings-row">
             <select value={settings.voicevoxSpeaker} onChange={(e) => void changeVoice(e.target.value)}>
               {voices.map((voice) => (
@@ -221,14 +247,15 @@ function VoiceSettings({ settings, available, onSave }: SectionProps & { availab
               ))}
             </select>
             <button className="button" onClick={() => void speakJapanese(VOICE_SAMPLE).catch(console.error)}>
-              🔊 Probar
+              {voiceMessages.test}
             </button>
           </div>
         </label>
       ) : (
         <p className="muted">
-          VOICEVOX no está instalado. Instálalo con <code>winget install HiroshibaKazuyuki.VOICEVOX.CPU</code> para
-          escuchar la pronunciación.
+          {voiceMessages.missingBefore}
+          <code>winget install HiroshibaKazuyuki.VOICEVOX.CPU</code>
+          {voiceMessages.missingAfter}
         </p>
       )}
     </section>
@@ -236,6 +263,8 @@ function VoiceSettings({ settings, available, onSave }: SectionProps & { availab
 }
 
 function WanikaniSettings() {
+  const { t } = useI18n()
+  const { wanikani } = t.settings
   const [token, setToken] = useState(loadWanikaniToken)
   const [saved, setSaved] = useState(false)
 
@@ -248,12 +277,12 @@ function WanikaniSettings() {
     <section className="settings-section">
       <h3>WaniKani</h3>
       <label className="settings-field">
-        <span>Token personal de la API</span>
+        <span>{wanikani.token}</span>
         <div className="settings-row">
           <input
             type="password"
             autoComplete="off"
-            placeholder="Opcional"
+            placeholder={wanikani.optional}
             value={token}
             onChange={(e) => {
               setToken(e.target.value)
@@ -261,14 +290,13 @@ function WanikaniSettings() {
             }}
           />
           <button className="button primary" onClick={save}>
-            Guardar
+            {t.settings.save}
           </button>
         </div>
         <small className="muted">
-          WaniKani › Settings › API Tokens (basta con solo lectura). Se guarda en este navegador y solo se envía a
-          WaniKani. Sincroniza desde la pestaña Estadísticas.
+          {wanikani.hint}
         </small>
-        {saved && <p className="success">Token guardado.</p>}
+        {saved && <p className="success">{wanikani.saved}</p>}
       </label>
     </section>
   )

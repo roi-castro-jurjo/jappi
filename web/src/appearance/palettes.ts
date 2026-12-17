@@ -1,31 +1,21 @@
 export type Mode = 'light' | 'dark'
 
-export const COLOR_ROLES = [
-  { key: 'bg', label: 'Fondo' },
-  { key: 'pattern', label: 'Dibujo del fondo' },
-  { key: 'surface', label: 'Paneles' },
-  { key: 'text', label: 'Texto' },
-  { key: 'frame', label: 'Contorno' },
-  { key: 'ring', label: 'Borde interior' },
-  { key: 'accent', label: 'Color principal' },
-  { key: 'select', label: 'Cursor' },
-  { key: 'console', label: 'Consola' },
-] as const
+export const COLOR_ROLES = ['bg', 'pattern', 'surface', 'text', 'frame', 'ring', 'accent', 'select', 'console'] as const
 
-export type ColorRole = (typeof COLOR_ROLES)[number]['key']
+export type ColorRole = (typeof COLOR_ROLES)[number]
 
 export type PaletteColors = Record<ColorRole, string>
 
+export type PaletteId = 'diamond' | 'pearl' | 'platinum' | 'watch' | 'twilight'
+
 export interface Palette {
-  id: string
-  name: string
+  id: PaletteId
   colors: Record<Mode, PaletteColors>
 }
 
 export const PALETTES: Palette[] = [
   {
     id: 'diamond',
-    name: 'Diamante',
     colors: {
       light: {
         bg: '#cfe3f7',
@@ -53,7 +43,6 @@ export const PALETTES: Palette[] = [
   },
   {
     id: 'pearl',
-    name: 'Perla',
     colors: {
       light: {
         bg: '#f8e1e7',
@@ -81,7 +70,6 @@ export const PALETTES: Palette[] = [
   },
   {
     id: 'platinum',
-    name: 'Platino',
     colors: {
       light: {
         bg: '#e4e4e8',
@@ -109,7 +97,6 @@ export const PALETTES: Palette[] = [
   },
   {
     id: 'watch',
-    name: 'Reloj LCD',
     colors: {
       light: {
         bg: '#b8d8a8',
@@ -137,7 +124,6 @@ export const PALETTES: Palette[] = [
   },
   {
     id: 'twilight',
-    name: 'Crepúsculo',
     colors: {
       light: {
         bg: '#dcd6f3',

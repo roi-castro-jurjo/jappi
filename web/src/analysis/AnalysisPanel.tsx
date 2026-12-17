@@ -1,5 +1,6 @@
 import { formatSavedAt } from '../history/format'
 import { ZoomableCapture } from '../history/ZoomableCapture'
+import { useI18n } from '../i18n/useI18n'
 import type { StudyActions } from '../study/StudyButtons'
 import { KanjiCards } from './KanjiCards'
 import { LineCard } from './LineCard'
@@ -25,14 +26,15 @@ interface AnalysisPanelProps {
 }
 
 export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study }: AnalysisPanelProps) {
+  const { t } = useI18n()
   return (
     <>
       <label className="practice-toggle">
         <input type="checkbox" checked={practiceMode} onChange={(e) => onPracticeModeChange(e.target.checked)} />
-        Modo práctica (ocultar lecturas y traducción)
+        {t.analysis.practiceMode}
       </label>
       {state.kind === 'idle' && <Hint />}
-      {state.kind === 'loading' && <p className="muted">Analizando pantalla…</p>}
+      {state.kind === 'loading' && <p className="muted">{t.analysis.analyzing}</p>}
       {state.kind === 'error' && <p className="error">{state.message}</p>}
       {state.kind === 'done' && (
         <>
@@ -45,19 +47,20 @@ export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study
 }
 
 function HistoryOriginHeader({ origin }: { origin: HistoryOrigin }) {
+  const { t } = useI18n()
   return (
     <div className="history-origin">
-      <ZoomableCapture src={origin.frameUrl} alt="Captura analizada" />
-      <span>Del historial · {formatSavedAt(origin.savedAt)}</span>
+      <ZoomableCapture src={origin.frameUrl} alt={t.analysis.origin.captureAlt} />
+      <span>{t.analysis.origin.fromHistory(formatSavedAt(origin.savedAt))}</span>
     </div>
   )
 }
 
 function Hint() {
+  const { hint } = useI18n().t.analysis
   return (
     <p className="muted">
-      Pulsa <kbd>T</kbd> cuando haya texto en pantalla para pausar y analizarlo. Pulsa <kbd>T</kbd> otra vez para
-      seguir jugando.
+      {hint.beforeFirstKey} <kbd>T</kbd> {hint.betweenKeys} <kbd>T</kbd> {hint.afterSecondKey}
     </p>
   )
 }
@@ -83,7 +86,8 @@ function Result({ response, practiceMode, study }: ResultProps) {
 }
 
 function UsageFooter({ response }: { response: AnalyzeResponse }) {
-  if (response.cached) return <footer className="muted">Resultado en caché · sin coste</footer>
+  const { t } = useI18n()
+  if (response.cached) return <footer className="muted">{t.analysis.usage.cached}</footer>
   const cost = response.costUsd === null ? '' : ` · $${response.costUsd.toFixed(4)}`
   const seconds = (response.durationMs / 1000).toFixed(1)
   return (

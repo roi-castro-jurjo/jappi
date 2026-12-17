@@ -1,14 +1,12 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/useI18n'
 import type { KanjiRow } from './kanjiRows'
-import { STAGE_LABELS, STAGES } from './mastery'
+import { STAGES } from './mastery'
 import { percentage } from './percentage'
 
 type ChartKind = 'stacked' | 'columns'
 
-const CHART_KINDS: { kind: ChartKind; label: string }[] = [
-  { kind: 'stacked', label: 'Barra' },
-  { kind: 'columns', label: 'Gráfico de barras' },
-]
+const CHART_KINDS: ChartKind[] = ['stacked', 'columns']
 
 interface StageCount {
   stage: (typeof STAGES)[number]
@@ -16,16 +14,17 @@ interface StageCount {
 }
 
 export function StageDistribution({ rows }: { rows: KanjiRow[] }) {
+  const { t } = useI18n()
   const [chart, setChart] = useState<ChartKind>('columns')
   const counts = STAGES.map((stage) => ({ stage, count: rows.filter((row) => row.mastery.stage === stage).length }))
   return (
     <section className="stats-section">
       <div className="section-heading">
-        <h2>Etapas</h2>
-        <div className="segmented" role="group" aria-label="Tipo de gráfico">
-          {CHART_KINDS.map(({ kind, label }) => (
+        <h2>{t.kanji.distribution.title}</h2>
+        <div className="segmented" role="group" aria-label={t.kanji.distribution.chartType}>
+          {CHART_KINDS.map((kind) => (
             <button key={kind} className={chart === kind ? 'active' : undefined} onClick={() => setChart(kind)}>
-              {label}
+              {t.kanji.distribution[kind]}
             </button>
           ))}
         </div>
@@ -36,6 +35,7 @@ export function StageDistribution({ rows }: { rows: KanjiRow[] }) {
 }
 
 function StackedBar({ counts, total }: { counts: StageCount[]; total: number }) {
+  const { t } = useI18n()
   return (
     <>
       <div className="stage-bar">
@@ -46,7 +46,7 @@ function StackedBar({ counts, total }: { counts: StageCount[]; total: number }) 
               key={stage}
               className={`stage-${stage}`}
               style={{ width: `${percentage(count, total)}%` }}
-              title={`${STAGE_LABELS[stage]}: ${count}`}
+              title={t.kanji.distribution.stageCount(t.kanji.stages[stage], count)}
             />
           ))}
       </div>
@@ -54,7 +54,7 @@ function StackedBar({ counts, total }: { counts: StageCount[]; total: number }) 
         {counts.map(({ stage, count }) => (
           <li key={stage}>
             <span className={`stage-dot stage-${stage}`} />
-            {STAGE_LABELS[stage]} <strong>{count}</strong>
+            {t.kanji.stages[stage]} <strong>{count}</strong>
           </li>
         ))}
       </ul>
@@ -63,16 +63,17 @@ function StackedBar({ counts, total }: { counts: StageCount[]; total: number }) 
 }
 
 function ColumnChart({ counts }: { counts: StageCount[] }) {
+  const { t } = useI18n()
   const max = Math.max(1, ...counts.map(({ count }) => count))
   return (
     <ul className="column-chart">
       {counts.map(({ stage, count }) => (
-        <li key={stage} title={`${STAGE_LABELS[stage]}: ${count} kanji`}>
+        <li key={stage} title={t.kanji.distribution.stageKanjiCount(t.kanji.stages[stage], count)}>
           <span className="column-value">{count}</span>
           <span className="column-track">
             <span className={`column-bar stage-${stage}`} style={{ height: `${percentage(count, max)}%` }} />
           </span>
-          <span className="column-label">{STAGE_LABELS[stage]}</span>
+          <span className="column-label">{t.kanji.stages[stage]}</span>
         </li>
       ))}
     </ul>
