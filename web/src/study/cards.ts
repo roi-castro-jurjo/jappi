@@ -6,8 +6,12 @@ export function wordCardId(word: Word): string {
   return `word:${word.kanji ?? word.dictionaryForm}`
 }
 
+export function kanjiCardIdFor(character: string): string {
+  return `kanji:${character}`
+}
+
 export function kanjiCardId(kanji: Kanji): string {
-  return `kanji:${kanji.character}`
+  return kanjiCardIdFor(kanji.character)
 }
 
 export function cardFromWord(word: Word, line: Line, now: number): StudyCard {
