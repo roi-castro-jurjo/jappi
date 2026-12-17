@@ -6,6 +6,8 @@ import { LANGUAGES } from '../i18n/languages'
 import type { Messages } from '../i18n/locales/es'
 import { useI18n } from '../i18n/useI18n'
 import { forgetSpokenAudio, speakJapanese } from '../study/speech'
+import { runsOnWindows } from '../platform'
+import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
 import {
@@ -269,8 +271,8 @@ function VoiceSettings({ settings, available, onSave }: SectionProps & { availab
         </label>
       ) : (
         <p className="muted">
-          {voiceMessages.missingBefore}
-          <code>winget install HiroshibaKazuyuki.VOICEVOX.CPU</code>
+          {runsOnWindows() ? voiceMessages.missingBefore : voiceMessages.missingDownloadBefore}
+          <VoicevoxInstall />
           {voiceMessages.missingAfter}
         </p>
       )}

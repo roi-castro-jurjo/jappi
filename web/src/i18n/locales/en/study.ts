@@ -27,6 +27,7 @@ export const study: Messages['study'] = {
   addToDeck: 'Add to deck',
   voiceNotice: {
     beforeInstallCommand: 'Voice is disabled because VOICEVOX is not installed. Install it with',
+    beforeDownloadLink: 'Voice is disabled because VOICEVOX is not installed. Download it from',
     beforeRestartCommand: 'and restart',
     afterRestartCommand: '.',
   },
