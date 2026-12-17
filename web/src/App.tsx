@@ -32,8 +32,10 @@ import {
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
+  loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
+  storeTutorialSeen,
 } from './settings/localSettings'
 import { fetchServerSettings } from './settings/serverSettings'
 import type { ProgressReset } from './settings/DangerZone'
@@ -47,6 +49,8 @@ import { errorText } from './i18n/errors'
 import { useI18n } from './i18n/useI18n'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
+import { TutorialTour } from './tutorial/TutorialTour'
+import { TutorialWelcome } from './tutorial/TutorialWelcome'
 import { ModalDialog } from './ui/ModalDialog'
 import './App.css'
 
@@ -73,6 +77,8 @@ function urlForRom(name: string, slot?: number): string {
 }
 
 type SidePanelTab = 'analysis' | 'history' | 'review'
+
+type TutorialPhase = 'welcome' | 'tour' | null
 
 const WORKSPACE_STYLE = { '--ds-ratio': DS_SCREEN_WIDTH / (DS_SCREEN_HEIGHT * 2) } as CSSProperties
 
@@ -119,6 +125,7 @@ export default function App() {
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [pendingRestart, setPendingRestart] = useState<PendingRestart | null>(null)
   const [saveStates, setSaveStates] = useState<SaveStatesSession | null>(null)
+  const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
   const library = useGameLibrary()
   const appearance = useAppearance()
   const deck = useDeck()
@@ -312,8 +319,18 @@ export default function App() {
     setStatus(t.app.status.loadedState(name))
   }
 
+  function closeTutorial() {
+    storeTutorialSeen()
+    setTutorial(null)
+  }
+
+  function replayTutorial() {
+    setControlsOpen(false)
+    setTutorial('tour')
+  }
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen()) return
+    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen() || tutorial) return
     if (paused) resume()
     else void analyzeScreen()
   })
@@ -409,8 +426,13 @@ export default function App() {
             <dt>{t.app.controls.gamepad}</dt>
             <dd>{t.app.controls.gamepadDetail}</dd>
           </dl>
+          <button className="button" onClick={replayTutorial}>
+            {t.tutorial.replay}
+          </button>
         </ModalDialog>
       )}
+      {tutorial === 'welcome' && <TutorialWelcome onStart={() => setTutorial('tour')} onSkip={closeTutorial} />}
+      {tutorial === 'tour' && <TutorialTour onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
       {settingsOpen && (
         <SettingsDialog
@@ -427,6 +449,7 @@ export default function App() {
           <nav className="game-menu box" aria-label={t.app.menu.gameMenu}>
             <button
               className="battle-button big"
+              data-tutorial="analyze"
               style={tone('--tone-red')}
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
@@ -444,6 +467,7 @@ export default function App() {
               </button>
               <button
                 className="battle-button"
+                data-tutorial="saveStates"
                 style={tone('--tone-green')}
                 onClick={() => void openSaveStates()}
                 disabled={!emulator}
@@ -453,31 +477,31 @@ export default function App() {
             </div>
           </nav>
           <nav className="secondary-menu" aria-label={t.app.menu.moreOptions}>
-            <button onClick={() => setLibraryOpen(true)} disabled={starting}>
+            <button data-tutorial="library" onClick={() => setLibraryOpen(true)} disabled={starting}>
               <span aria-hidden="true" style={tone('--tone-yellow')}>
                 ▤
               </span>
               {t.app.menu.library}
             </button>
-            <button onClick={() => setStatsOpen(true)}>
+            <button data-tutorial="stats" onClick={() => setStatsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-green')}>
                 ▥
               </span>
               {t.app.menu.stats}
             </button>
-            <button onClick={() => setControlsOpen(true)}>
+            <button data-tutorial="controls" onClick={() => setControlsOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-blue')}>
                 ✥
               </span>
               {t.app.menu.controls}
             </button>
-            <button onClick={() => setAppearanceOpen(true)}>
+            <button data-tutorial="appearance" onClick={() => setAppearanceOpen(true)}>
               <span aria-hidden="true" style={tone('--tone-red')}>
                 ◐
               </span>
               {t.app.menu.appearance}
             </button>
-            <button onClick={() => setSettingsOpen(true)}>
+            <button data-tutorial="settings" onClick={() => setSettingsOpen(true)}>
               <span aria-hidden="true">⚙</span>
               {t.app.menu.settings}
             </button>
@@ -501,11 +525,12 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="analysis-panel box" lang={language}>
+        <aside className="analysis-panel box" lang={language} data-tutorial="analysis">
           <nav className="panel-tabs">
             {SIDE_PANEL_TABS.map((tab) => (
               <button
                 key={tab}
+                data-tutorial={tab === 'review' ? 'review' : undefined}
                 className={sidePanelTab === tab ? 'active' : undefined}
                 onClick={() => setSidePanelTab(tab)}
               >
@@ -528,6 +553,7 @@ export default function App() {
           </div>
           <footer className="panel-footer">
             <button
+              data-tutorial="history"
               className={sidePanelTab === 'history' ? 'active' : undefined}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >

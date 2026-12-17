@@ -37,6 +37,16 @@ export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
 }
 
+const TUTORIAL_SEEN_KEY = 'jappi.tutorialSeen'
+
+export function loadTutorialSeen(): boolean {
+  return readSetting(TUTORIAL_SEEN_KEY) === 'true'
+}
+
+export function storeTutorialSeen() {
+  writeSetting(TUTORIAL_SEEN_KEY, 'true')
+}
+
 const WANIKANI_TOKEN_KEY = 'jappi.wanikaniToken'
 const WANIKANI_SYNCED_AT_KEY = 'jappi.wanikaniSyncedAt'
 
