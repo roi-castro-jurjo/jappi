@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { DS_CORES, type DsCore } from '../emulator/ds'
-import { LANGUAGES, type Language } from '../i18n/languages'
+import { errorText } from '../i18n/errors'
+import { LanguageFlag } from '../i18n/LanguageFlag'
+import { LANGUAGES } from '../i18n/languages'
 import type { Messages } from '../i18n/locales/es'
 import { useI18n } from '../i18n/useI18n'
 import { forgetSpokenAudio, speakJapanese } from '../study/speech'
@@ -110,17 +112,25 @@ function LanguageSettings() {
   return (
     <section className="settings-section">
       <h3>{t.settings.language.title}</h3>
-      <label className="settings-field">
-        <span>{t.settings.language.label}</span>
-        <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+      <fieldset className="settings-field">
+        <legend>{t.settings.language.label}</legend>
+        <div className="language-options">
           {LANGUAGES.map(({ code, name }) => (
-            <option key={code} value={code} lang={code}>
+            <button
+              key={code}
+              type="button"
+              className="language-option"
+              lang={code}
+              aria-pressed={code === language}
+              onClick={() => setLanguage(code)}
+            >
+              <LanguageFlag language={code} />
               {name}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
         <small className="muted">{t.settings.language.hint}</small>
-      </label>
+      </fieldset>
     </section>
   )
 }
@@ -141,6 +151,8 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
     setChecking(true)
     try {
       setCheck(await checkApiKey(candidate))
+    } catch (error) {
+      setCheck({ ok: false, error })
     } finally {
       setChecking(false)
     }
@@ -181,7 +193,11 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
           <code>server/.env</code>
           {claude.apiKeyHintAfter}
         </small>
-        {check && <p className={check.ok ? 'success' : 'error'}>{check.message}</p>}
+        {check && (
+          <p className={check.ok ? 'success' : 'error'}>
+            {check.ok ? claude.apiKeyWorks(check.model) : errorText(check.error)}
+          </p>
+        )}
       </label>
 
       <fieldset className="settings-field">
@@ -293,9 +309,7 @@ function WanikaniSettings() {
             {t.settings.save}
           </button>
         </div>
-        <small className="muted">
-          {wanikani.hint}
-        </small>
+        <small className="muted">{wanikani.hint}</small>
         {saved && <p className="success">{wanikani.saved}</p>}
       </label>
     </section>

@@ -1,8 +1,11 @@
+import { ca } from './locales/ca'
 import { en } from './locales/en'
 import { es, type Messages } from './locales/es'
+import { eu } from './locales/eu'
+import { gl } from './locales/gl'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from './languages'
 
-const CATALOG: Record<Language, Messages> = { es, en }
+const CATALOG: Record<Language, Messages> = { es, en, gl, eu, ca }
 const STORAGE_KEY = 'jappi.language'
 
 function storedLanguage(): string | null {
