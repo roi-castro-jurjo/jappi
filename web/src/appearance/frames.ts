@@ -9,7 +9,8 @@ export const DEFAULT_FRAME: FrameStyle = 'pixel'
 const THICKNESS = 4
 const PIXEL_SIZE = 2
 const GRID = THICKNESS * 2 + 1
-const SOFT_FRAME_WIDTH = '2px'
+const FRAME_WIDTH = THICKNESS * PIXEL_SIZE
+const SOFT_RADIUS = 12
 
 type Tone = 'frame' | 'ring' | 'surface' | 'light' | 'shade' | 'accent' | null
 
@@ -104,6 +105,16 @@ function frameSvg(painter: Painter, colors: PaletteColors): string {
   return `<svg xmlns='http://www.w3.org/2000/svg' width='${GRID}' height='${GRID}' shape-rendering='crispEdges'>${rects.join('')}</svg>`
 }
 
+function softFrameSvg(colors: PaletteColors): string {
+  const size = FRAME_WIDTH * 3
+  const outline = 2
+  const ringWidth = 3
+  const ringInset = FRAME_WIDTH - ringWidth / 2
+  const frame = `<rect x='${outline / 2}' y='${outline / 2}' width='${size - outline}' height='${size - outline}' rx='${SOFT_RADIUS - outline / 2}' fill='${colors.surface}' stroke='${colors.frame}' stroke-width='${outline}'/>`
+  const ring = `<rect x='${ringInset}' y='${ringInset}' width='${size - ringInset * 2}' height='${size - ringInset * 2}' rx='${SOFT_RADIUS - ringInset}' fill='none' stroke='${colors.ring}' stroke-width='${ringWidth}'/>`
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'>${frame}${ring}</svg>`
+}
+
 export interface FrameVariables {
   '--frame-width': string
   '--frame-border-image': string
@@ -113,17 +124,18 @@ export interface FrameVariables {
 
 export function frameVariables(style: FrameStyle, colors: PaletteColors): FrameVariables {
   if (style === 'soft') {
+    const svg = encodeURIComponent(softFrameSvg(colors))
     return {
-      '--frame-width': SOFT_FRAME_WIDTH,
-      '--frame-border-image': 'none',
-      '--box-radius': 'var(--radius)',
-      '--box-shadow': 'var(--soft-box-shadow)',
+      '--frame-width': `${FRAME_WIDTH}px`,
+      '--frame-border-image': `url("data:image/svg+xml,${svg}") ${FRAME_WIDTH} / ${FRAME_WIDTH}px stretch`,
+      '--box-radius': `${SOFT_RADIUS}px`,
+      '--box-shadow': '0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent)',
     }
   }
   const svg = encodeURIComponent(frameSvg(PAINTERS[style], colors))
   return {
-    '--frame-width': `${THICKNESS * PIXEL_SIZE}px`,
-    '--frame-border-image': `url("data:image/svg+xml,${svg}") ${THICKNESS} / ${THICKNESS * PIXEL_SIZE}px stretch`,
+    '--frame-width': `${FRAME_WIDTH}px`,
+    '--frame-border-image': `url("data:image/svg+xml,${svg}") ${THICKNESS} / ${FRAME_WIDTH}px stretch`,
     '--box-radius': '0',
     '--box-shadow': 'none',
   }

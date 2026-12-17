@@ -39,13 +39,9 @@
   --tone-green: #45a64a;
   --tone-yellow: #e2ad1f;
 
-  --soft-box-shadow:
-    inset 0 0 0 3px var(--surface),
-    inset 0 0 0 6px var(--frame-inner),
-    0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent);
-  --box-shadow: var(--soft-box-shadow);
-  --box-radius: var(--radius);
-  --frame-width: 2px;
+  --box-shadow: none;
+  --box-radius: 0;
+  --frame-width: 8px;
   --frame-border-image: none;
   --outline-text:
     -1px -1px 0 var(--accent-shadow),
