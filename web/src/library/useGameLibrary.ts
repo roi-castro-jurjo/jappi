@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorText } from '../i18n/errors'
 import { messages } from '../i18n/store'
 import { loadRomPlayedAt, recordRomPlayed } from '../settings/localSettings'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
@@ -51,7 +52,7 @@ export function useGameLibrary(): GameLibrary {
   }
 
   async function refresh() {
-    await Promise.all([readFolder().catch((e: Error) => setError(e.message)), refreshSlotCounts()])
+    await Promise.all([readFolder().catch((e: unknown) => setError(errorText(e))), refreshSlotCounts()])
   }
 
   function markPlayed(name: string) {

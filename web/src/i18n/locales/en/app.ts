@@ -51,11 +51,6 @@ export const app: Messages['app'] = {
     gamepad: 'Gamepad and keyboard',
     gamepadDetail: 'Set them up from the gamepad icon in the emulator bar',
   },
-  emulator: {
-    loaderMissing: 'EmulatorJS could not be loaded. Did sync-emulatorjs run?',
-    captureWhilePaused: 'The capture must be taken while the game is running',
-    captureTimeout: 'The emulator did not return the capture',
-  },
   dialog: {
     close: 'Close',
     cancel: 'Cancel',

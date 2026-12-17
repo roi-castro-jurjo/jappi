@@ -13,6 +13,7 @@ export const settings: Messages['settings'] = {
     title: 'Analysis with Claude',
     apiKey: 'Anthropic API key',
     testing: 'Testing…',
+    apiKeyWorks: (model) => `The API key works and has access to ${model}`,
     test: 'Test',
     savedKey: (key) => `Saved: ${key}. `,
     noSavedKey: 'None saved yet. ',

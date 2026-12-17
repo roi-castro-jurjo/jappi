@@ -1,4 +1,4 @@
-import { readServerError } from '../i18n/serverErrors'
+import { serverError } from '../i18n/errors'
 
 const audioUrls = new Map<string, string>()
 let currentAudio: HTMLAudioElement | null = null
@@ -27,7 +27,7 @@ async function audioUrlFor(text: string): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   })
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
   const url = URL.createObjectURL(await response.blob())
   audioUrls.set(text, url)
   return url

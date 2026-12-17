@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { ConfirmDialog } from '../library/ConfirmDialog'
 
@@ -27,7 +28,7 @@ export function DangerZone({ onReset }: { onReset: (reset: ProgressReset) => Pro
       await onReset(selection)
       setStatus({ kind: 'done' })
     } catch (e) {
-      setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) })
+      setStatus({ kind: 'error', message: errorText(e) })
     }
   }
 

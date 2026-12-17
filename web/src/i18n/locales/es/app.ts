@@ -49,11 +49,6 @@ export const app = {
     gamepad: 'Mando y teclado',
     gamepadDetail: 'Se configuran desde el icono de mando de la barra del emulador',
   },
-  emulator: {
-    loaderMissing: 'No se pudo cargar EmulatorJS. ¿Se ejecutó sync-emulatorjs?',
-    captureWhilePaused: 'La captura debe hacerse con el juego en marcha',
-    captureTimeout: 'El emulador no devolvió la captura',
-  },
   dialog: {
     close: 'Cerrar',
     cancel: 'Cancelar',

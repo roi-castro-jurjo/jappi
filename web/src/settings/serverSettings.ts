@@ -1,5 +1,4 @@
-import { readServerError, serverErrorMessage, type ServerErrorBody } from '../i18n/serverErrors'
-import { messages } from '../i18n/store'
+import { errorFromBody, serverError, type ServerErrorBody } from '../i18n/errors'
 
 export interface ModelOption {
   id: string
@@ -22,10 +21,7 @@ export interface ServerSettingsChanges {
   voicevoxSpeaker?: string
 }
 
-export interface ApiKeyCheck {
-  ok: boolean
-  message: string
-}
+export type ApiKeyCheck = { ok: true; model: string } | { ok: false; error: unknown }
 
 export interface Voice {
   id: string
@@ -38,7 +34,7 @@ interface ApiKeyCheckResponse extends ServerErrorBody {
 }
 
 async function readJson<T>(response: Response): Promise<T> {
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
   return response.json()
 }
 
@@ -56,8 +52,8 @@ export async function saveServerSettings(changes: ServerSettingsChanges): Promis
 
 export async function checkApiKey(apiKey: string): Promise<ApiKeyCheck> {
   const result = await readJson<ApiKeyCheckResponse>(await sendJson('/api/settings/check-api-key', 'POST', { apiKey }))
-  if (result.ok) return { ok: true, message: messages().server.apiKeyWorks(result.model ?? '') }
-  return { ok: false, message: serverErrorMessage(result, 200) }
+  if (result.ok) return { ok: true, model: result.model ?? '' }
+  return { ok: false, error: errorFromBody(result, 200) }
 }
 
 export async function fetchVoices(): Promise<Voice[]> {

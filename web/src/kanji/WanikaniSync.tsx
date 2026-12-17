@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { errorText } from '../i18n/errors'
 import { formatDateTime } from '../i18n/format'
 import { useI18n } from '../i18n/useI18n'
 import { loadWanikaniSyncedAt, loadWanikaniToken, storeWanikaniSyncedAt } from '../settings/localSettings'
@@ -29,7 +30,7 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
       setSyncedAt(now)
       setState({ kind: 'done', count: progress.size })
     } catch (error) {
-      setState({ kind: 'error', message: error instanceof Error ? error.message : String(error) })
+      setState({ kind: 'error', message: errorText(error) })
     }
   }
 

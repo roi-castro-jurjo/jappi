@@ -58,11 +58,6 @@ export const kanji = {
     settings: 'Ajustes',
     synced: (count: number) => `${count} kanji sincronizados.`,
     lastSync: (date: string) => `Última sincronización: ${date}`,
-    errors: {
-      invalidToken: 'El token de WaniKani no es válido',
-      rateLimited: 'WaniKani limita las peticiones: espera un minuto y reintenta',
-      unexpectedStatus: (status: number) => `WaniKani respondió ${status}`,
-    },
   },
   browser: {
     title: 'Tus kanji',

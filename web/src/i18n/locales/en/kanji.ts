@@ -60,11 +60,6 @@ export const kanji: Messages['kanji'] = {
     settings: 'Settings',
     synced: (count) => `${count} kanji synced.`,
     lastSync: (date) => `Last sync: ${date}`,
-    errors: {
-      invalidToken: 'The WaniKani token is not valid',
-      rateLimited: 'WaniKani is rate limiting requests: wait a minute and try again',
-      unexpectedStatus: (status) => `WaniKani responded ${status}`,
-    },
   },
   browser: {
     title: 'Your kanji',

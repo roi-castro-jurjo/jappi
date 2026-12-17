@@ -43,6 +43,7 @@ import { loadSaveSlots } from './storage/saveStates'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
+import { errorText } from './i18n/errors'
 import { useI18n } from './i18n/useI18n'
 import { VoiceNotice } from './study/VoiceNotice'
 import { useDeck } from './study/useDeck'
@@ -96,10 +97,6 @@ interface AnalyzedScreen {
   id: string
   pixels: ImageData
   response: AnalyzeResponse
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export default function App() {
@@ -189,7 +186,7 @@ export default function App() {
       history.replaceState(null, '', urlForRom(name))
       if (slot) await loadSlot(started, name, slot)
     } catch (e) {
-      setStatus(t.app.status.emulatorFailed(errorMessage(e)))
+      setStatus(t.app.status.emulatorFailed(errorText(e)))
     } finally {
       setStarting(false)
     }
@@ -290,7 +287,7 @@ export default function App() {
       void kanjiProgress.recordScreens([seenScreen(id, response)])
       showAnalyzedScreen(lastAnalyzedScreen.current)
     } catch (e) {
-      setAnalysis({ kind: 'error', message: errorMessage(e) })
+      setAnalysis({ kind: 'error', message: errorText(e) })
     }
   }
 

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { formatSavedAt } from '../history/format'
+import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
@@ -56,7 +57,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
 
   function openFolder() {
     setFolderError(null)
-    openRomFolder().catch((e: Error) => setFolderError(e.message))
+    openRomFolder().catch((e: unknown) => setFolderError(errorText(e)))
   }
 
   return (

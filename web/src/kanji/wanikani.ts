@@ -1,4 +1,4 @@
-import { messages } from '../i18n/store'
+import { AppError } from '../i18n/errors'
 import type { WanikaniProgress } from './progressStore'
 
 const API_URL = 'https://api.wanikani.com/v2'
@@ -26,16 +26,13 @@ interface Assignment {
   }
 }
 
-export class WanikaniError extends Error {}
-
 async function fetchPage<T>(url: string, token: string): Promise<Collection<T>> {
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, 'Wanikani-Revision': API_REVISION },
   })
-  const errors = messages().kanji.wanikani.errors
-  if (response.status === 401) throw new WanikaniError(errors.invalidToken)
-  if (response.status === 429) throw new WanikaniError(errors.rateLimited)
-  if (!response.ok) throw new WanikaniError(errors.unexpectedStatus(response.status))
+  if (response.status === 401) throw new AppError('wanikani-invalid-token')
+  if (response.status === 429) throw new AppError('wanikani-rate-limited')
+  if (!response.ok) throw new AppError('wanikani-unexpected-status', String(response.status))
   return response.json()
 }
 

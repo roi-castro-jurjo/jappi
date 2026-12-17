@@ -11,6 +11,7 @@ export const settings = {
     title: 'Análisis con Claude',
     apiKey: 'API key de Anthropic',
     testing: 'Probando…',
+    apiKeyWorks: (model: string) => `La API key funciona y tiene acceso a ${model}`,
     test: 'Probar',
     savedKey: (key: string) => `Guardada: ${key}. `,
     noSavedKey: 'Aún no hay ninguna guardada. ',

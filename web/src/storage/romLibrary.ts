@@ -1,4 +1,4 @@
-import { readServerError } from '../i18n/serverErrors'
+import { serverError } from '../i18n/errors'
 
 export interface RomFile {
   name: string
@@ -18,18 +18,18 @@ function romUrl(name: string): string {
 
 export async function listRomFolder(): Promise<RomFolder> {
   const response = await fetch('/api/roms')
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
   return response.json()
 }
 
 export async function loadRom(name: string): Promise<File | null> {
   const response = await fetch(romUrl(name))
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
   return new File([await response.blob()], name)
 }
 
 export async function openRomFolder(): Promise<void> {
   const response = await fetch('/api/roms/open-folder', { method: 'POST' })
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
 }

@@ -1,4 +1,4 @@
-import { readServerError } from '../i18n/serverErrors'
+import { serverError } from '../i18n/errors'
 import { getLanguage } from '../i18n/store'
 import type { AnalyzeResponse } from './types'
 
@@ -28,6 +28,6 @@ export async function requestScreenAnalysis(framePng: Blob, upscaleFactor: numbe
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ image, language: getLanguage() }),
   })
-  if (!response.ok) throw new Error(await readServerError(response))
+  if (!response.ok) throw await serverError(response)
   return response.json()
 }
