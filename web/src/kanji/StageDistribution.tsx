@@ -71,7 +71,9 @@ function ColumnChart({ counts }: { counts: StageCount[] }) {
         <li key={stage} title={t.kanji.distribution.stageKanjiCount(t.kanji.stages[stage], count)}>
           <span className="column-value">{count}</span>
           <span className="column-track">
-            <span className={`column-bar stage-${stage}`} style={{ height: `${percentage(count, max)}%` }} />
+            {count > 0 && (
+              <span className={`column-bar stage-${stage}`} style={{ height: `${percentage(count, max)}%` }} />
+            )}
           </span>
           <span className="column-label">{t.kanji.stages[stage]}</span>
         </li>
