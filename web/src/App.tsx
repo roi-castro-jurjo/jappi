@@ -555,7 +555,8 @@ export default function App() {
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
             >
-              {t.app.menu.analyze} <kbd>T</kbd>
+              {t.app.menu.analyze}
+              <kbd>T</kbd>
             </button>
             <div className="battle-row">
               <button
