@@ -31,6 +31,10 @@
   line-height: 2.2;
 }
 
+.japanese .dictionary-kanji {
+  line-height: 1.2;
+}
+
 .translation {
   padding-left: 10px;
   border-left: 4px solid var(--select);
@@ -48,35 +52,46 @@
   font-size: 0.9rem;
 }
 
-.words li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 2px;
+.words {
+  gap: 10px;
 }
 
-.words li .mini-button + .mini-button {
-  margin-left: -4px;
+.words li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.word-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.word-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.word-body > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
 }
 
 .word-surface {
   font-size: 1.05rem;
+  font-weight: 700;
 }
 
-.word-kanji {
-  color: var(--accent);
-}
-
-.word-romaji,
-.word-pos {
-  color: var(--muted);
-}
-
+.word-details,
 .word-note {
-  flex-basis: 100%;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .grammar li {
@@ -90,9 +105,14 @@
   align-self: flex-start;
 }
 
+.japanese ruby {
+  ruby-align: center;
+}
+
 .japanese rt {
-  font-size: 0.55em;
   color: var(--muted);
+  font-size: 0.55em;
+  line-height: 1;
 }
 
 .japanese rt.hidden-reading,
