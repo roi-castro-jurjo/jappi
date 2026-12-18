@@ -46,7 +46,7 @@ export function TagManager({ library, onBack }: { library: GameLibrary; onBack: 
           ← {t.library.details.back}
         </button>
         <h2>{text.title}</h2>
-        <button className="button primary" disabled={editing !== null} onClick={() => setEditing('new')}>
+        <button className="button success" disabled={editing !== null} onClick={() => setEditing('new')}>
           {text.create}
         </button>
       </div>
@@ -197,7 +197,7 @@ function TagForm({ initial, problemOf, onSave, onCancel }: TagFormProps) {
         <button type="button" className="button" onClick={onCancel}>
           {t.library.cancelNickname}
         </button>
-        <button type="submit" className="button primary">
+        <button type="submit" className="button success">
           {t.library.saveNickname}
         </button>
       </div>

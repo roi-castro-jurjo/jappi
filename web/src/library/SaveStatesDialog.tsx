@@ -155,7 +155,7 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
         <span className="muted">{slot ? (slot.savedAt ? formatSavedAt(slot.savedAt) : t.library.savedEarlier) : '—'}</span>
       </div>
       <div className="save-slot-actions">
-        <button className={pending === 'overwrite' ? 'button danger' : 'button primary'} onClick={onSave}>
+        <button className={pending === 'overwrite' ? 'button danger' : 'button success'} onClick={onSave}>
           {pending === 'overwrite' ? t.library.saveStates.confirmOverwrite : t.library.saveStates.saveHere}
         </button>
         {slot && (

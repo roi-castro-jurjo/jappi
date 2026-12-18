@@ -161,6 +161,7 @@ textarea {
 }
 
 .button.primary,
+.button.success,
 .button.danger {
   --tone: var(--accent);
   border-color: color-mix(in oklab, var(--tone) 55%, black);
@@ -174,6 +175,10 @@ textarea {
     1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
     -1px 1px 0 color-mix(in oklab, var(--tone) 45%, black),
     1px 1px 0 color-mix(in oklab, var(--tone) 45%, black);
+}
+
+.button.success {
+  --tone: var(--tone-green);
 }
 
 .button.danger {

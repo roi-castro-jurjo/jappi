@@ -201,7 +201,7 @@ function ClaudeSettings({ settings, autoFocus, onSave }: SectionProps & { autoFo
           <button className="button" disabled={checking} onClick={() => void verify(apiKey)}>
             {checking ? claude.testing : claude.test}
           </button>
-          <button className="button primary" disabled={!apiKey.trim()} onClick={() => void saveApiKey()}>
+          <button className="button success" disabled={!apiKey.trim()} onClick={() => void saveApiKey()}>
             {t.settings.save}
           </button>
         </div>
@@ -329,7 +329,7 @@ function WanikaniSettings() {
               setSaved(false)
             }}
           />
-          <button className="button primary" onClick={save}>
+          <button className="button success" onClick={save}>
             {t.settings.save}
           </button>
         </div>
