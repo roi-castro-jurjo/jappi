@@ -19,6 +19,7 @@ export const library: Messages['library'] = {
     size: 'Tamaina',
     tag: 'Etiketa',
   },
+  noTagMatches: 'Ez dago etiketa-iragazkia betetzen duen jokorik.',
   noMatches: (query) => `Ez dago ROMik honekin bat datorrenik: «${query}».`,
   playingBadge: 'Jokatzen',
   lastPlayed: (when) => `jokatua: ${when}`,
@@ -42,8 +43,18 @@ export const library: Messages['library'] = {
   tags: {
     open: '🏷 Etiketak',
     title: 'Etiketak',
-    filter: 'Iragazi etiketaren arabera',
-    allTags: 'Etiketa guztiak',
+    filterBar: {
+      label: 'Etiketak:',
+      hint: 'Sakatu derrigorrezko egiteko, berriro baztertzeko eta beste behin iragazkitik kentzeko.',
+      states: { none: 'iragazi gabe', include: 'barne', exclude: 'baztertuta' },
+      modeLabel: 'Nola konbinatu barneko etiketak',
+      modes: { all: 'Guztiak', any: 'Batzuk' },
+      modeHints: {
+        all: 'Erakutsi barneko etiketa guztiak dituzten jokoak',
+        any: 'Erakutsi barneko etiketetako bat gutxienez duten jokoak',
+      },
+      clear: 'Kendu etiketa-iragazkia',
+    },
     create: '＋ Etiketa berria',
     intro: (max) =>
       `Etiketek zure jokoak taldekatzeko balio dute. Bakoitzak 1 eta ${max} letra edo zenbaki arteko kode bat du, liburutegian domina gisa ikusten dena.`,

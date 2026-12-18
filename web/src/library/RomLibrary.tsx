@@ -10,19 +10,19 @@ import { LibraryBackup } from './LibraryBackup'
 import { NicknameForm } from './NicknameForm'
 import { PlayButtons } from './PlayButtons'
 import { RomDetails } from './RomDetails'
-import { isFavorite, romEntry, romTags, toggleFavorite, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
+import { isFavorite, romEntry, romTags, toggleFavorite, VISIBLE_TAGS, type RomTag } from './romCatalog'
 import { RomIcon } from './RomIcon'
 import { bannerTitle, formatOf, megabytes, romDisplayName, romTitle } from './romNames'
 import { formatPlaytime } from './playtime'
 import { TagBadge } from './TagBadge'
+import { TagFilterBar } from './TagFilterBar'
+import { EMPTY_TAG_FILTER, matchesTagFilter, withoutMissingTags } from './tagFilter'
 import { TagManager } from './TagManager'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
 const SORT_ORDERS = ['recent', 'playtime', 'name', 'size', 'tag'] as const
-
-const ALL_TAGS = ''
 
 type SortOrder = (typeof SORT_ORDERS)[number]
 
@@ -58,10 +58,6 @@ function matchesSearch(rom: RomFile, search: string, library: GameLibrary): bool
   return haystack.some((text) => text.toLowerCase().includes(search))
 }
 
-function hasTag(catalog: RomCatalog, rom: RomFile, tagId: string): boolean {
-  return tagId === ALL_TAGS || romEntry(catalog, rom.name).tagIds.includes(tagId)
-}
-
 export interface RomLibraryProps {
   library: GameLibrary
   currentRom: string | null
@@ -73,7 +69,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { folder, error, playedAt, playtime, nicknames, catalog, saves, inGameSaves } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
-  const [tagFilter, setTagFilter] = useState(ALL_TAGS)
+  const [tagFilter, setTagFilter] = useState(EMPTY_TAG_FILTER)
   const [view, setView] = useState<LibraryView>({ kind: 'list' })
   const [folderError, setFolderError] = useState<string | null>(null)
 
@@ -87,9 +83,13 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   }, [])
 
   const search = query.trim().toLowerCase()
-  const activeTagFilter = catalog.tags.some((tag) => tag.id === tagFilter) ? tagFilter : ALL_TAGS
+  const activeTagFilter = withoutMissingTags(
+    tagFilter,
+    catalog.tags.map((tag) => tag.id),
+  )
   const roms = sortRoms(folder?.roms ?? [], order, library).filter(
-    (rom) => matchesSearch(rom, search, library) && hasTag(catalog, rom, activeTagFilter),
+    (rom) =>
+      matchesSearch(rom, search, library) && matchesTagFilter(activeTagFilter, romEntry(catalog, rom.name).tagIds),
   )
 
   function openFolder() {
@@ -160,18 +160,6 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <select
-            value={activeTagFilter}
-            aria-label={t.library.tags.filter}
-            onChange={(e) => setTagFilter(e.target.value)}
-          >
-            <option value={ALL_TAGS}>{t.library.tags.allTags}</option>
-            {catalog.tags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.code} · {tag.name}
-              </option>
-            ))}
-          </select>
           <select value={order} onChange={(e) => setOrder(e.target.value as SortOrder)}>
             {SORT_ORDERS.map((value) => (
               <option key={value} value={value}>
@@ -182,11 +170,14 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
           <button className="button" onClick={() => setView({ kind: 'tags', returnTo: null })}>
             {t.library.tags.open}
           </button>
+          {catalog.tags.length > 0 && (
+            <TagFilterBar tags={catalog.tags} filter={activeTagFilter} onChange={setTagFilter} />
+          )}
         </div>
       )}
 
       {folder && folder.roms.length > 0 && roms.length === 0 && (
-        <p className="muted">{t.library.noMatches(query)}</p>
+        <p className="muted">{search ? t.library.noMatches(query) : t.library.noTagMatches}</p>
       )}
 
       <ul className="rom-list">

@@ -19,6 +19,7 @@ export const library: Messages['library'] = {
     size: 'Mida',
     tag: 'Etiqueta',
   },
+  noTagMatches: 'Cap joc no compleix el filtre d’etiquetes.',
   noMatches: (query) => `Cap ROM no coincideix amb «${query}».`,
   playingBadge: 'Jugant',
   lastPlayed: (when) => `jugat ${when}`,
@@ -42,8 +43,18 @@ export const library: Messages['library'] = {
   tags: {
     open: '🏷 Etiquetes',
     title: 'Etiquetes',
-    filter: 'Filtra per etiqueta',
-    allTags: 'Totes les etiquetes',
+    filterBar: {
+      label: 'Etiquetes:',
+      hint: 'Prem per exigir-la, un altre cop per excloure-la i un cop més per treure-la del filtre.',
+      states: { none: 'sense filtrar', include: 'inclosa', exclude: 'exclosa' },
+      modeLabel: 'Com combinar les etiquetes incloses',
+      modes: { all: 'Totes', any: 'Alguna' },
+      modeHints: {
+        all: 'Mostra els jocs que tenen totes les etiquetes incloses',
+        any: 'Mostra els jocs que tenen almenys una de les etiquetes incloses',
+      },
+      clear: 'Treu el filtre d’etiquetes',
+    },
     create: '＋ Nova etiqueta',
     intro: (max) =>
       `Les etiquetes serveixen per agrupar els teus jocs. Cadascuna té un codi d’1 a ${max} lletres o números que es veu com una medalla a la biblioteca.`,

@@ -19,6 +19,7 @@ export const library: Messages['library'] = {
     size: 'Size',
     tag: 'Tag',
   },
+  noTagMatches: 'No game matches the tag filter.',
   noMatches: (query) => `No ROM matches “${query}”.`,
   playingBadge: 'Playing',
   lastPlayed: (when) => `played ${when}`,
@@ -42,8 +43,18 @@ export const library: Messages['library'] = {
   tags: {
     open: '🏷 Tags',
     title: 'Tags',
-    filter: 'Filter by tag',
-    allTags: 'All tags',
+    filterBar: {
+      label: 'Tags:',
+      hint: 'Click to require it, again to exclude it and once more to remove it from the filter.',
+      states: { none: 'not filtered', include: 'included', exclude: 'excluded' },
+      modeLabel: 'How to combine the included tags',
+      modes: { all: 'All', any: 'Any' },
+      modeHints: {
+        all: 'Show games that have every included tag',
+        any: 'Show games that have at least one of the included tags',
+      },
+      clear: 'Clear the tag filter',
+    },
     create: '＋ New tag',
     intro: (max) =>
       `Tags group your games. Each one has a code of 1 to ${max} letters or digits, shown as a badge in the library.`,

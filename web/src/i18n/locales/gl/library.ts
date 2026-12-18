@@ -19,6 +19,7 @@ export const library: Messages['library'] = {
     size: 'Tamaño',
     tag: 'Etiqueta',
   },
+  noTagMatches: 'Ningún xogo cumpre o filtro de etiquetas.',
   noMatches: (query) => `Ningunha ROM coincide con «${query}».`,
   playingBadge: 'Xogando',
   lastPlayed: (when) => `xogado ${when}`,
@@ -42,8 +43,18 @@ export const library: Messages['library'] = {
   tags: {
     open: '🏷 Etiquetas',
     title: 'Etiquetas',
-    filter: 'Filtrar por etiqueta',
-    allTags: 'Todas as etiquetas',
+    filterBar: {
+      label: 'Etiquetas:',
+      hint: 'Preme para esixila, outra vez para excluíla e outra máis para quitala do filtro.',
+      states: { none: 'sen filtrar', include: 'incluída', exclude: 'excluída' },
+      modeLabel: 'Como combinar as etiquetas incluídas',
+      modes: { all: 'Todas', any: 'Algunha' },
+      modeHints: {
+        all: 'Mostra os xogos que teñen todas as etiquetas incluídas',
+        any: 'Mostra os xogos que teñen polo menos unha das etiquetas incluídas',
+      },
+      clear: 'Quitar o filtro de etiquetas',
+    },
     create: '＋ Nova etiqueta',
     intro: (max) =>
       `As etiquetas serven para agrupar os teus xogos. Cada unha ten un código de 1 a ${max} letras ou números que se ve como unha medalla na biblioteca.`,
