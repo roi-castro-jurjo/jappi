@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDictionary } from '../dictionary/dictionaryContext'
 import { KanjiText } from '../dictionary/KanjiText'
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
 import { cardFromWord, wordCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { FuriganaSegment, Line, Word } from './types'
@@ -43,14 +44,14 @@ function LookUpButton({ word }: { word: Word }) {
   const label = t.dictionary.lookUpWord(word.dictionaryForm)
   return (
     <button
-      className="icon-button"
+      className="mini-button"
       title={label}
       aria-label={label}
       onClick={(event) =>
         open({ kind: 'word', label: word.dictionaryForm, queries: dictionaryQueries(word) }, event.currentTarget)
       }
     >
-      📖
+      <PixelIcon name="search" />
     </button>
   )
 }
@@ -135,7 +136,7 @@ export function LineCard({ line, practiceMode, study }: LineCardProps) {
       {showAnswers ? (
         <LineAnswers line={line} study={study} />
       ) : (
-        <button className="reveal" onClick={() => setRevealed(true)}>
+        <button className="button small reveal" onClick={() => setRevealed(true)}>
           {t.analysis.line.reveal}
         </button>
       )}

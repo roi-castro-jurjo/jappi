@@ -29,7 +29,7 @@ export function AnalysisPanel({ state, practiceMode, onPracticeModeChange, study
   const { t } = useI18n()
   return (
     <>
-      <label className="practice-toggle">
+      <label className="switch practice-toggle">
         <input type="checkbox" checked={practiceMode} onChange={(e) => onPracticeModeChange(e.target.checked)} />
         {t.analysis.practiceMode}
       </label>

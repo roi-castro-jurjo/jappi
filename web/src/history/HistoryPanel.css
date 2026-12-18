@@ -1,3 +1,6 @@
+.history-search {
+  width: 100%;
+}
 
 .history-list {
   margin: 0;
@@ -5,13 +8,28 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .history-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding-right: 10px;
+  border: 2px solid var(--frame-inner);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--button-shadow);
+  transition:
+    border-color 80ms,
+    box-shadow 80ms;
+}
+
+.history-item:hover {
+  border-color: var(--select);
+  box-shadow:
+    0 0 0 2px var(--select),
+    0 3px 0 var(--button-shadow);
 }
 
 .history-open {
@@ -19,48 +37,65 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px;
-  font: inherit;
-  text-align: left;
+  gap: 12px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
   color: var(--text);
-  background: var(--surface);
-  border: 2px solid var(--frame-inner);
-  border-radius: 10px;
+  text-align: left;
   cursor: pointer;
-}
-
-.history-open:hover {
-  border-color: var(--select);
-  box-shadow: 0 0 0 2px var(--select);
 }
 
 .history-thumbnail {
   flex: none;
-  width: 48px;
-  height: 72px;
-  image-rendering: pixelated;
+  width: 44px;
+  height: 66px;
   border: 2px solid var(--frame);
   border-radius: 6px;
+  background: var(--surface-sunken);
+  image-rendering: pixelated;
+  object-fit: cover;
 }
 
 .history-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .history-preview {
   overflow: hidden;
+  font-size: 1.05rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.history-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.history-delete {
+  color: var(--muted);
+}
+
+.history-delete:hover {
+  border-color: var(--danger);
+  box-shadow:
+    0 0 0 2px var(--danger),
+    0 2px 0 var(--button-shadow);
+  color: var(--danger);
 }
 
 .history-origin {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.85rem;
+  gap: 12px;
+  padding: 8px;
+  border: 2px dashed var(--frame-inner);
+  border-radius: var(--radius);
   color: var(--muted);
+  font-size: 0.85rem;
 }

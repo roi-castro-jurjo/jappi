@@ -51,8 +51,13 @@
 .words li {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   column-gap: 8px;
+  row-gap: 2px;
+}
+
+.words li .mini-button + .mini-button {
+  margin-left: -4px;
 }
 
 .word-surface {
@@ -82,12 +87,7 @@
 }
 
 .practice-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--muted);
-  cursor: pointer;
+  align-self: flex-start;
 }
 
 .japanese rt {
@@ -101,15 +101,6 @@
 
 .reveal {
   align-self: flex-start;
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 2px dashed var(--frame-inner);
-  background: transparent;
-  font-family: var(--font-display);
-  color: var(--text);
-  cursor: pointer;
 }
 
 .word-reading {
@@ -264,14 +255,13 @@
 .kanji-usages li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-height: 30px;
 }
 
-.kanji-usages .icon-button {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 3px;
-  font-size: 0.7rem;
+.kanji-known {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 .kanji-card.known {
