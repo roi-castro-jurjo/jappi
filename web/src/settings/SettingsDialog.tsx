@@ -144,7 +144,7 @@ function LanguageSettings() {
               className="language-option"
               lang={code}
               aria-pressed={code === language}
-              onClick={() => setLanguage(code)}
+              onClick={() => void setLanguage(code)}
             >
               <LanguageFlag language={code} />
               {name}

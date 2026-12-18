@@ -1,11 +1,17 @@
-import { ca } from './locales/ca'
 import { en } from './locales/en'
 import { es, type Messages } from './locales/es'
-import { eu } from './locales/eu'
-import { gl } from './locales/gl'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from './languages'
 
-const CATALOG: Record<Language, Messages> = { es, en, gl, eu, ca }
+const LAZY_LOCALES: Record<Exclude<Language, 'es' | 'en'>, () => Promise<Messages>> = {
+  gl: () => import('./locales/gl').then((locale) => locale.gl),
+  eu: () => import('./locales/eu').then((locale) => locale.eu),
+  ca: () => import('./locales/ca').then((locale) => locale.ca),
+}
+
+const catalog = new Map<Language, Messages>([
+  ['es', es],
+  ['en', en],
+])
 const STORAGE_KEY = 'jappi.language'
 
 function storedLanguage(): string | null {
@@ -30,15 +36,21 @@ export function getLanguage(): Language {
   return language
 }
 
+export async function loadLanguage(target: Language) {
+  if (catalog.has(target) || target === 'es' || target === 'en') return
+  catalog.set(target, await LAZY_LOCALES[target]())
+}
+
 export function messagesFor(target: Language): Messages {
-  return CATALOG[target]
+  return catalog.get(target) ?? es
 }
 
 export function messages(): Messages {
-  return CATALOG[language]
+  return messagesFor(language)
 }
 
-export function setLanguage(next: Language) {
+export async function setLanguage(next: Language) {
+  await loadLanguage(next)
   language = next
   try {
     localStorage.setItem(STORAGE_KEY, next)
