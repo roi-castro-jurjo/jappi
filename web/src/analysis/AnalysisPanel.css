@@ -161,11 +161,20 @@
   place-items: center;
   width: 60px;
   height: 60px;
+  padding: 0;
   border: 2px solid var(--frame);
   border-radius: 10px;
   background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
   font-size: 2.4rem;
   line-height: 1;
+  cursor: pointer;
+}
+
+.kanji-character:hover {
+  border-color: var(--select);
+  background: var(--select-soft);
 }
 
 .kanji-details {

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useDictionary } from '../dictionary/dictionaryContext'
+import { KanjiText } from '../dictionary/KanjiText'
 import { useI18n } from '../i18n/useI18n'
 import { cardFromWord, wordCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
@@ -14,20 +16,42 @@ function spokenText(line: Line): string {
 }
 
 function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: boolean }) {
-  if (!segmentsMatchText(line.furigana, line.text)) return <>{line.text}</>
+  if (!segmentsMatchText(line.furigana, line.text)) return <KanjiText text={line.text} />
   return (
     <>
       {line.furigana.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
-            {segment.text}
+            <KanjiText text={segment.text} />
             <rt className={showReadings ? undefined : 'hidden-reading'}>{segment.reading}</rt>
           </ruby>
         ) : (
-          segment.text
+          <KanjiText key={index} text={segment.text} />
         ),
       )}
     </>
+  )
+}
+
+function dictionaryQueries(word: Word): string[] {
+  return [...new Set([word.dictionaryForm, word.kanji, word.surface, word.reading].filter((query) => !!query))] as string[]
+}
+
+function LookUpButton({ word }: { word: Word }) {
+  const { t } = useI18n()
+  const open = useDictionary()
+  const label = t.dictionary.lookUpWord(word.dictionaryForm)
+  return (
+    <button
+      className="icon-button"
+      title={label}
+      aria-label={label}
+      onClick={(event) =>
+        open({ kind: 'word', label: word.dictionaryForm, queries: dictionaryQueries(word) }, event.currentTarget)
+      }
+    >
+      📖
+    </button>
   )
 }
 
@@ -40,6 +64,7 @@ function WordItem({ word, line, study }: { word: Word; line: Line; study: StudyA
         saved={study.savedIds.has(wordCardId(word))}
         onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
       />
+      <LookUpButton word={word} />
       <span className="word-surface" lang="ja">
         {word.surface}
       </span>

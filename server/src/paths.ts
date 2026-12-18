@@ -12,3 +12,5 @@ export const SETTINGS_FILE = DATA_DIR ? path.join(DATA_DIR, 'settings.env') : be
 export const CAPTURES_DIR = DATA_DIR ? path.join(DATA_DIR, 'captures') : besideServer('captures')
 
 export const ROMS_DIR = process.env.JAPPI_ROMS_DIR ?? besideServer('../roms')
+
+export const DICTIONARY_FILE = process.env.JAPPI_DICTIONARY_FILE ?? besideServer('dictionary/dictionary.jsonl.gz')
