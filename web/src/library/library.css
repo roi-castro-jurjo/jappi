@@ -819,14 +819,14 @@
 .tag-filter-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
 }
 
 .tag-filter-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px 2px 4px;
+  padding: 2px 4px;
   border: 2px solid transparent;
   border-radius: 999px;
   background: none;
@@ -855,24 +855,30 @@
 }
 
 .tag-filter-mark {
-  flex: none;
-  width: 1em;
-  overflow: visible;
-  text-align: center;
-  font-size: 0.9rem;
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.6rem;
   font-weight: 700;
+  line-height: 1;
 }
 
 .tag-filter-chip.none .tag-filter-mark {
-  visibility: hidden;
+  display: none;
 }
 
 .tag-filter-chip.include .tag-filter-mark {
-  color: var(--tone-green);
+  background: var(--tone-green);
 }
 
 .tag-filter-chip.exclude .tag-filter-mark {
-  color: var(--tone-red);
+  background: var(--tone-red);
 }
 
 .tag-filter-mode {
