@@ -14,8 +14,12 @@ It was built around Pokémon Black and White in kanji mode, but it works with an
 - **History**: every analyzed screen is saved with its capture, searchable, and can be reopened at no cost.
 - **Kanji stats**: what you have seen and learned, coverage of the JLPT levels and the jōyō list, and sync with your WaniKani progress.
 - **Voice**: Japanese pronunciation with VOICEVOX (optional).
+- **Game library**: icons and Japanese titles read from each ROM, nicknames, tags with colors, descriptions, favorites pinned to the top, filters by several tags, playtime, study stats per game and a **Continue** button that picks up from your latest save.
 - **Save states**: 5 slots per game, with thumbnails.
-- **Customization**: light and dark mode, several color palettes inspired by the Gen 4 games, or your own.
+- **Save backups**: in-game saves and save states are copied to a `saves` folder beside your games, so they survive a reinstall and are shared between the desktop app and the browser.
+- **Fullscreen**: an immersive mode with a floating analysis window, and hotkeys for pause, save states and fast-forward.
+- **Spending**: what each analysis cost, with totals per model and per game and a CSV export.
+- **Customization**: light and dark mode, several color palettes inspired by the Gen 4 games or your own, and pixel-art window frames.
 - **Languages**: the interface and the explanations are available in Spanish, English, Galician, Basque and Catalan.
 - **Tutorial**: a guided tour on first launch, available again from Controls.
 
@@ -34,7 +38,7 @@ Jappi runs as a desktop app on Windows, macOS and Linux, in its own window.
 3. **Add your API key**: open **Settings (⚙)** and paste it under *Analysis with Claude*.
 4. **Play**: pick a game in the library and press **T** whenever there is text on screen.
 
-Settings and analyzed screens are stored in the app's data folder: `%APPDATA%\Jappi` on Windows, `~/Library/Application Support/Jappi` on macOS and `~/.config/Jappi` on Linux.
+Your library catalog (`jappi-library.json`) and the `saves` folder live next to your games in `Documents/Jappi/roms`, so copying that folder backs up everything about your games. Settings and analyzed screens are stored in the app's data folder: `%APPDATA%\Jappi` on Windows, `~/Library/Application Support/Jappi` on macOS and `~/.config/Jappi` on Linux.
 
 > [!NOTE]
 > The installers are not code-signed. Windows SmartScreen will warn you the first time: choose *More info › Run anyway*. On macOS, open the app with right-click › *Open* the first time.
