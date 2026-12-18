@@ -279,7 +279,7 @@ dialog::backdrop {
   margin: 0;
 }
 
-.dialog-close {
+.app-dialog > .dialog-close {
   position: absolute;
   top: 28px;
   right: 22px;
@@ -343,6 +343,7 @@ kbd {
 }
 
 .mini-button {
+  position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
@@ -411,7 +412,10 @@ kbd {
 }
 
 .mini-button .pixel-icon {
-  display: block;
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
 }
 
 .switch {
