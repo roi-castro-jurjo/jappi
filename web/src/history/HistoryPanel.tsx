@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
 import { formatSavedAt } from './format'
 import { filterHistory } from './search'
 import type { HistoryEntry } from './types'
@@ -62,18 +63,18 @@ function HistoryItem({ entry, onOpen, onDelete }: HistoryItemProps) {
           <span className="history-preview" lang="ja">
             {preview}
           </span>
-          <span className="muted">
+          <span className="history-meta">
             {t.history.entrySummary(formatSavedAt(entry.savedAt), analysis.lines.length, analysis.kanji.length)}
           </span>
         </span>
       </button>
       <button
-        className="icon-button danger"
+        className="mini-button history-delete"
         title={t.history.deleteEntry}
         aria-label={t.history.deleteEntry}
         onClick={onDelete}
       >
-        ✕
+        <PixelIcon name="close" />
       </button>
     </li>
   )

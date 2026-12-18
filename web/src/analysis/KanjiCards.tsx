@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDictionary } from '../dictionary/dictionaryContext'
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
 import { jlptLevelOf } from '../kanji/jlpt'
 import { cardFromKanji, kanjiCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
@@ -65,16 +66,17 @@ function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'
             <Readings label="Kun" readings={kanji.kunyomi} />
           </>
         ) : (
-          <button className="reveal" onClick={() => setRevealed(true)}>
+          <button className="button small reveal" onClick={() => setRevealed(true)}>
             {t.analysis.kanji.reveal}
           </button>
         )}
-        <label className="known-toggle">
+        <label className="toggle-chip kanji-known">
           <input
             type="checkbox"
             checked={known}
             onChange={(e) => study.setKanjiKnown(kanji.character, e.target.checked)}
           />
+          {known && <PixelIcon name="check" />}
           {t.analysis.kanji.known}
         </label>
       </div>

@@ -8,8 +8,8 @@
 }
 
 .capture-thumbnail img {
-  width: 128px;
-  height: 192px;
+  width: 64px;
+  height: 96px;
   image-rendering: pixelated;
   border-radius: 4px;
 }

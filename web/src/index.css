@@ -333,3 +333,148 @@ kbd {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+.mini-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--frame);
+  border-radius: 50%;
+  background: linear-gradient(var(--button-top) 0 50%, var(--button-bottom) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 0 var(--button-shadow);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+
+.mini-button:hover:not(:disabled) {
+  border-color: var(--select);
+  box-shadow:
+    0 0 0 2px var(--select),
+    0 2px 0 var(--button-shadow);
+}
+
+.mini-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--button-shadow);
+}
+
+.mini-button.success {
+  --tone: var(--tone-green);
+  border-color: color-mix(in oklab, var(--tone) 55%, black);
+  background: linear-gradient(color-mix(in oklab, var(--tone) 72%, white) 0 50%, var(--tone) 50% 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 2px 0 color-mix(in oklab, var(--tone) 50%, black);
+  color: #fff;
+}
+
+.mini-button:disabled {
+  cursor: default;
+}
+
+.mini-button .pixel-icon {
+  display: block;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(var(--button-top) 0 50%, var(--button-bottom) 50% 100%);
+  box-shadow: 0 1px 0 var(--button-shadow);
+  transition: transform 120ms;
+}
+
+.switch input:checked {
+  border-color: color-mix(in oklab, var(--tone-green) 55%, black);
+  background: var(--tone-green);
+}
+
+.switch input:checked::after {
+  transform: translateX(16px);
+}
+
+.switch:has(input:checked) {
+  color: var(--text);
+}
+
+.switch input:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+
+.toggle-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 2px solid var(--frame-inner);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.toggle-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-chip:hover {
+  border-color: var(--select);
+}
+
+.toggle-chip:has(input:checked) {
+  border-color: color-mix(in oklab, var(--tone-green) 55%, black);
+  background: var(--tone-green);
+  color: #fff;
+}
+
+.toggle-chip:has(input:focus-visible) {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+
+.button.small {
+  padding: 3px 12px;
+  font-size: 0.8rem;
+}
+
