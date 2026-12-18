@@ -10,16 +10,14 @@
 }
 
 .dictionary-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  margin-left: auto;
 }
 
 .dictionary-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 32px 8px 0;
+  margin-bottom: 8px;
 }
 
 .dictionary-header h3 {

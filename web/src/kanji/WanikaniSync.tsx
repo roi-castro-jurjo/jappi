@@ -37,14 +37,15 @@ export function WanikaniSync({ tracker, onOpenSettings }: WanikaniSyncProps) {
 
   return (
     <section className="stats-section">
-      <h2>WaniKani</h2>
-      {token ? (
-        <div>
+      <div className="section-heading">
+        <h2>WaniKani</h2>
+        {token && (
           <button className="button" disabled={!tracker.ready || state.kind === 'syncing'} onClick={() => void sync()}>
             {state.kind === 'syncing' ? text.syncing : text.sync}
           </button>
-        </div>
-      ) : (
+        )}
+      </div>
+      {!token && (
         <p className="muted">
           {text.connectBefore}{' '}
           <button className="link-button" onClick={onOpenSettings}>

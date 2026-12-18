@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/useI18n'
 import { jlptLevelOf } from '../kanji/jlpt'
@@ -49,6 +49,23 @@ function placement(anchor: DOMRect, height: number, width: number): CSSPropertie
   const fitsBelow = anchor.bottom + GAP + height <= window.innerHeight - MARGIN
   const top = fitsBelow ? anchor.bottom + GAP : Math.max(MARGIN, anchor.top - GAP - height)
   return { left, top }
+}
+
+interface DictionaryHeaderProps {
+  href: string
+  onClose: () => void
+  children: ReactNode
+}
+
+function DictionaryHeader({ href, onClose, children }: DictionaryHeaderProps) {
+  const { t } = useI18n()
+  return (
+    <header className="dictionary-header">
+      {children}
+      <JishoLink href={href} />
+      <CloseButton className="dictionary-close" label={t.dictionary.close} onClick={onClose} />
+    </header>
+  )
 }
 
 function JishoLink({ href }: { href: string }) {
@@ -110,15 +127,14 @@ function WordEntry({ word }: { word: DictionaryWord }) {
   )
 }
 
-function WordView({ label, queries }: { label: string; queries: string[] }) {
+function WordView({ label, queries, onClose }: { label: string; queries: string[]; onClose: () => void }) {
   const { t } = useI18n()
   const lookup = useLookup(() => lookUpWords(queries), queries.join('|'))
   return (
     <>
-      <header className="dictionary-header">
+      <DictionaryHeader href={jishoWordUrl(label)} onClose={onClose}>
         <h3 lang="ja">{label}</h3>
-        <JishoLink href={jishoWordUrl(label)} />
-      </header>
+      </DictionaryHeader>
       {lookup.kind === 'loading' && <p className="muted">{t.dictionary.loading}</p>}
       {lookup.kind === 'error' && <p className="error">{t.dictionary.unavailable}</p>}
       {lookup.kind === 'done' && lookup.result.length === 0 && <p className="muted">{t.dictionary.notFound}</p>}
@@ -172,17 +188,16 @@ function KanjiFacts({ kanji }: { kanji: DictionaryKanji }) {
   )
 }
 
-function KanjiView({ character }: { character: string }) {
+function KanjiView({ character, onClose }: { character: string; onClose: () => void }) {
   const { t } = useI18n()
   const lookup = useLookup(() => lookUpKanji(character), character)
   return (
     <>
-      <header className="dictionary-header">
+      <DictionaryHeader href={jishoKanjiUrl(character)} onClose={onClose}>
         <span className="dictionary-kanji-character" lang="ja">
           {character}
         </span>
-        <JishoLink href={jishoKanjiUrl(character)} />
-      </header>
+      </DictionaryHeader>
       {lookup.kind === 'loading' && <p className="muted">{t.dictionary.loading}</p>}
       {lookup.kind === 'error' && <p className="error">{t.dictionary.unavailable}</p>}
       {lookup.kind === 'done' && !lookup.result && <p className="muted">{t.dictionary.notFound}</p>}
@@ -228,11 +243,10 @@ export function DictionaryPopover({ target, anchor, onClose }: DictionaryPopover
 
   return createPortal(
     <div ref={popover} className="dictionary-popover box" role="dialog" aria-label={t.dictionary.title} style={style}>
-      <CloseButton className="dictionary-close" label={t.dictionary.close} onClick={onClose} />
       {target.kind === 'word' ? (
-        <WordView label={target.label} queries={target.queries} />
+        <WordView label={target.label} queries={target.queries} onClose={onClose} />
       ) : (
-        <KanjiView character={target.character} />
+        <KanjiView character={target.character} onClose={onClose} />
       )}
     </div>,
     document.fullscreenElement ?? document.body,

@@ -81,8 +81,8 @@ export function SaveStatesDialog({
   return (
     <dialog ref={dialog} className="app-dialog save-states-dialog" onClose={onClose}>
       <CloseButton className="dialog-close" onClick={() => dialog.current?.close()} />
+      <h2>{t.library.saveStates.title}</h2>
       <div className="dialog-body">
-        <h2>{t.library.saveStates.title}</h2>
         <p className="muted">{t.library.saveStates.intro}</p>
         <ol className="save-slots">
           {slots.map((slot, index) => (
