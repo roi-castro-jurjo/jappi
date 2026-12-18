@@ -82,7 +82,7 @@ async function sidebar() {
 
 async function header() {
   const logo = await scaledLogo({ height: HEADER.logoHeight })
-  return sharp({ create: { width: HEADER.width, height: HEADER.height, channels: 3, background: '#ffffff' } })
+  return sharp({ create: { width: HEADER.width, height: HEADER.height, channels: 3, background: COLORS.background } })
     .composite([
       {
         input: logo.data,

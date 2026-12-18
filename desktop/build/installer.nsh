@@ -2,6 +2,9 @@
 !include nsDialogs.nsh
 !include LogicLib.nsh
 
+!define MUI_BGCOLOR CFE3F7
+!define MUI_TEXTCOLOR 283048
+
 !define SPANISH_TRADITIONAL 1034
 !define SPANISH_MODERN 3082
 
