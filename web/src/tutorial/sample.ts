@@ -125,6 +125,8 @@ export function sampleStudyActions(canSpeak: boolean): StudyActions {
     canSpeak,
     saveCard: () => {},
     knownKanji: new Set(),
+    learnedKanji: new Set(),
+    smartFurigana: false,
     setKanjiKnown: () => {},
   }
 }

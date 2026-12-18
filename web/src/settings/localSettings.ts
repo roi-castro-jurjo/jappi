@@ -42,6 +42,16 @@ export function storePracticeMode(enabled: boolean) {
   writeSetting(PRACTICE_MODE_KEY, String(enabled))
 }
 
+const SMART_FURIGANA_KEY = 'jappi.smartFurigana'
+
+export function loadSmartFurigana(): boolean {
+  return readSetting(SMART_FURIGANA_KEY) === 'true'
+}
+
+export function storeSmartFurigana(enabled: boolean) {
+  writeSetting(SMART_FURIGANA_KEY, String(enabled))
+}
+
 export function loadEmulatorSound(): EmulatorSound {
   const volume = Number(readSetting(VOLUME_KEY))
   return {

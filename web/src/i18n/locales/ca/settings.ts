@@ -119,6 +119,12 @@ export const settings: Messages['settings'] = {
     missingDownloadBefore: 'VOICEVOX no està instal·lat. Baixa’l de ',
     missingAfter: ' per escoltar la pronunciació.',
   },
+  study: {
+    title: 'Estudi',
+    smartFurigana: 'Furigana intel·ligent',
+    smartFuriganaHint:
+      'Només mostra la lectura sobre els kanji que encara no saps: els marcats amb «Me’l sé» o que hagis portat a guru a WaniKani o al teu mall de repàs es queden sense. Passa-hi el ratolí per sobre per veure-la.',
+  },
   wanikani: {
     token: 'Token personal de l’API',
     optional: 'Opcional',

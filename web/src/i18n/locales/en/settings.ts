@@ -119,6 +119,12 @@ export const settings: Messages['settings'] = {
     missingDownloadBefore: 'VOICEVOX is not installed. Download it from ',
     missingAfter: ' to hear the pronunciation.',
   },
+  study: {
+    title: 'Study',
+    smartFurigana: 'Smart furigana',
+    smartFuriganaHint:
+      'Only shows readings above kanji you don’t know yet. Kanji marked “I know it” or at guru in WaniKani or your review deck go without them. Hover over one to see its reading.',
+  },
   wanikani: {
     token: 'Personal API token',
     optional: 'Optional',

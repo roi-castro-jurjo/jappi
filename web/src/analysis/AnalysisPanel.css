@@ -95,8 +95,13 @@
   color: var(--muted);
 }
 
-.japanese rt.hidden-reading {
+.japanese rt.hidden-reading,
+.japanese rt.known-reading {
   visibility: hidden;
+}
+
+.japanese ruby:hover rt.known-reading {
+  visibility: visible;
 }
 
 .reveal {

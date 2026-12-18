@@ -16,7 +16,26 @@ function spokenText(line: Line): string {
   return line.furigana.map((segment) => segment.reading ?? segment.text).join('')
 }
 
-function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: boolean }) {
+const KANJI = /\p{Script=Han}/gu
+
+function readsOnlyKnownKanji(text: string, knownKanji: Set<string>): boolean {
+  const kanji = text.match(KANJI)
+  return !!kanji && kanji.every((character) => knownKanji.has(character))
+}
+
+function readingClass(text: string, showReadings: boolean, hiddenKanji: Set<string> | null): string | undefined {
+  if (!showReadings) return 'hidden-reading'
+  if (hiddenKanji && readsOnlyKnownKanji(text, hiddenKanji)) return 'known-reading'
+  return undefined
+}
+
+interface TextWithFuriganaProps {
+  line: Line
+  showReadings: boolean
+  hiddenKanji: Set<string> | null
+}
+
+function TextWithFurigana({ line, showReadings, hiddenKanji }: TextWithFuriganaProps) {
   if (!segmentsMatchText(line.furigana, line.text)) return <KanjiText text={line.text} />
   return (
     <>
@@ -24,7 +43,7 @@ function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: bo
         segment.reading ? (
           <ruby key={index}>
             <KanjiText text={segment.text} />
-            <rt className={showReadings ? undefined : 'hidden-reading'}>{segment.reading}</rt>
+            <rt className={readingClass(segment.text, showReadings, hiddenKanji)}>{segment.reading}</rt>
           </ruby>
         ) : (
           <KanjiText key={index} text={segment.text} />
@@ -129,7 +148,11 @@ export function LineCard({ line, practiceMode, study }: LineCardProps) {
     <article className="line">
       <div className="line-heading">
         <p className="japanese" lang="ja">
-          <TextWithFurigana line={line} showReadings={showAnswers} />
+          <TextWithFurigana
+            line={line}
+            showReadings={showAnswers}
+            hiddenKanji={study.smartFurigana ? study.learnedKanji : null}
+          />
         </p>
         <SpeakButton text={spokenText(line)} canSpeak={study.canSpeak} />
       </div>

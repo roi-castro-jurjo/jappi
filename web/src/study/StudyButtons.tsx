@@ -8,6 +8,8 @@ export interface StudyActions {
   canSpeak: boolean
   saveCard: (card: StudyCard) => void
   knownKanji: Set<string>
+  learnedKanji: Set<string>
+  smartFurigana: boolean
   setKanjiKnown: (character: string, known: boolean) => void
 }
 
