@@ -1,5 +1,6 @@
 .library-dialog {
   width: min(680px, 94vw);
+  margin-top: 5vh;
 }
 
 .library-dialog .rom-library-header {
@@ -854,13 +855,16 @@
 }
 
 .tag-filter-mark {
-  min-width: 0.9em;
+  flex: none;
+  width: 1em;
+  overflow: visible;
+  text-align: center;
   font-size: 0.9rem;
   font-weight: 700;
 }
 
 .tag-filter-chip.none .tag-filter-mark {
-  display: none;
+  visibility: hidden;
 }
 
 .tag-filter-chip.include .tag-filter-mark {
@@ -886,6 +890,14 @@
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
+}
+
+.tag-filter-mode button:disabled {
+  cursor: default;
+}
+
+.tag-filter-mode:has(button:disabled) {
+  opacity: 0.45;
 }
 
 .tag-filter-mode button.active {

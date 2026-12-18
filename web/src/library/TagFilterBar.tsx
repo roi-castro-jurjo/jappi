@@ -39,27 +39,29 @@ export function TagFilterBar({ tags, filter, onChange }: TagFilterBarProps) {
           )
         })}
       </div>
-      {includedCount > 1 && (
-        <div className="tag-filter-mode" role="radiogroup" aria-label={text.modeLabel}>
-          {MODES.map((mode) => (
-            <button
-              key={mode}
-              role="radio"
-              aria-checked={filter.mode === mode}
-              className={filter.mode === mode ? 'active' : undefined}
-              title={text.modeHints[mode]}
-              onClick={() => onChange({ ...filter, mode })}
-            >
-              {text.modes[mode]}
-            </button>
-          ))}
-        </div>
-      )}
-      {isFiltering(filter) && (
-        <button className="icon-button danger" title={text.clear} onClick={() => onChange(EMPTY_TAG_FILTER)}>
-          ✕
-        </button>
-      )}
+      <div className="tag-filter-mode" role="radiogroup" aria-label={text.modeLabel}>
+        {MODES.map((mode) => (
+          <button
+            key={mode}
+            role="radio"
+            aria-checked={filter.mode === mode}
+            className={filter.mode === mode ? 'active' : undefined}
+            title={text.modeHints[mode]}
+            disabled={includedCount < 2}
+            onClick={() => onChange({ ...filter, mode })}
+          >
+            {text.modes[mode]}
+          </button>
+        ))}
+      </div>
+      <button
+        className="icon-button danger"
+        title={text.clear}
+        disabled={!isFiltering(filter)}
+        onClick={() => onChange(EMPTY_TAG_FILTER)}
+      >
+        ✕
+      </button>
     </div>
   )
 }
