@@ -5,11 +5,12 @@ import { useI18n } from '../i18n/useI18n'
 import { inGameSaveName } from '../storage/inGameSaves'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type RomSaveSummary, type SaveSlot } from '../storage/saveStates'
+import { FavoriteButton } from './FavoriteButton'
 import { LibraryBackup } from './LibraryBackup'
 import { NicknameForm } from './NicknameForm'
 import { PlayButtons } from './PlayButtons'
 import { RomDetails } from './RomDetails'
-import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
+import { isFavorite, romEntry, romTags, toggleFavorite, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
 import { RomIcon } from './RomIcon'
 import { bannerTitle, formatOf, megabytes, romDisplayName, romTitle } from './romNames'
 import { formatPlaytime } from './playtime'
@@ -39,7 +40,9 @@ function sortRoms(roms: RomFile[], order: SortOrder, library: GameLibrary): RomF
     size: (a, b) => b.size - a.size || byName(a, b),
     tag: (a, b) => firstTag(a).localeCompare(firstTag(b)) || byName(a, b),
   }
-  return [...roms].sort(comparators[order])
+  const favoritesFirst = (a: RomFile, b: RomFile) =>
+    Number(isFavorite(catalog, b.name)) - Number(isFavorite(catalog, a.name))
+  return [...roms].sort((a, b) => favoritesFirst(a, b) || comparators[order](a, b))
 }
 
 function matchesSearch(rom: RomFile, search: string, library: GameLibrary): boolean {
@@ -193,6 +196,8 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
             rom={rom}
             nickname={nicknames[rom.name] ?? null}
             tags={romTags(catalog, rom.name)}
+            favorite={isFavorite(catalog, rom.name)}
+            onToggleFavorite={() => library.changeCatalog((current) => toggleFavorite(current, rom.name))}
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
             playtime={playtime[rom.name] ?? 0}
@@ -217,6 +222,8 @@ interface RomRowProps {
   playing: boolean
   lastPlayed: number | null
   playtime: number
+  favorite: boolean
+  onToggleFavorite: () => void
   save: RomSaveSummary | null
   inGameSavedAt: number | null
   onPlay: (slot?: number) => void
@@ -231,6 +238,8 @@ function RomRow({
   playing,
   lastPlayed,
   playtime,
+  favorite,
+  onToggleFavorite,
   save,
   inGameSavedAt,
   onPlay,
@@ -252,7 +261,7 @@ function RomRow({
   }
 
   return (
-    <li className={playing ? 'rom-row current' : 'rom-row'}>
+    <li className={['rom-row', playing && 'current', favorite && 'favorite'].filter(Boolean).join(' ')}>
       <div className="rom-row-main">
         <RomIcon rom={rom} size="small" />
         <div className="rom-row-info">
@@ -276,6 +285,7 @@ function RomRow({
               >
                 ✎
               </button>
+              <FavoriteButton favorite={favorite} onToggle={onToggleFavorite} />
               {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
             </strong>
           )}

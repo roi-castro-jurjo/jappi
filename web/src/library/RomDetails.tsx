@@ -3,7 +3,8 @@ import { formatSavedAt } from '../history/format'
 import { useI18n } from '../i18n/useI18n'
 import { inGameSaveName } from '../storage/inGameSaves'
 import type { RomFile } from '../storage/romLibrary'
-import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
+import { describeRom, isFavorite, moveRomTag, romEntry, toggleFavorite, toggleRomTag } from './romCatalog'
+import { FavoriteButton } from './FavoriteButton'
 import { NicknameForm } from './NicknameForm'
 import { PlayButtons } from './PlayButtons'
 import { formatPlaytime } from './playtime'
@@ -77,6 +78,10 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
               <button className="icon-button rename" title={t.library.nickname} onClick={() => setEditingName(true)}>
                 ✎
               </button>
+              <FavoriteButton
+                favorite={isFavorite(catalog, rom.name)}
+                onToggle={() => changeCatalog((current) => toggleFavorite(current, rom.name))}
+              />
             </h2>
           )}
           {nickname && <span className="rom-original-name">{title}</span>}

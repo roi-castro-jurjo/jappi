@@ -30,6 +30,8 @@ export const library: Messages['library'] = {
   continueInGameTitle: (when, slot) =>
     `A túa partida gardada no xogo (${when}) é máis recente ca o teu último estado («${slot}»), así que se arrancará o xogo sen cargar ningún estado.`,
   playTitle: 'Arranca o xogo sen cargar ningún estado. As túas partidas gardadas dentro do xogo consérvanse.',
+  pin: 'Fixar arriba como favorito',
+  unpin: 'Quitar de favoritos',
   noStates: 'Sen estados',
   states: (count) => `Estados (${count})`,
   savedEarlier: 'Gardado antes',

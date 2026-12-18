@@ -29,6 +29,7 @@ export type TagFields = Pick<RomTag, 'code' | 'name' | 'description'> & { color:
 export interface RomEntry {
   tagIds: string[]
   description: string
+  favorite?: boolean
 }
 
 export interface RomCatalog {
@@ -133,6 +134,14 @@ export function moveRomTag(catalog: RomCatalog, name: string, tagId: string, off
   if (from < 0 || to < 0 || to >= tagIds.length) return catalog
   ;[tagIds[from], tagIds[to]] = [tagIds[to], tagIds[from]]
   return withEntry(catalog, name, { tagIds })
+}
+
+export function isFavorite(catalog: RomCatalog, name: string): boolean {
+  return romEntry(catalog, name).favorite === true
+}
+
+export function toggleFavorite(catalog: RomCatalog, name: string): RomCatalog {
+  return withEntry(catalog, name, { favorite: !isFavorite(catalog, name) })
 }
 
 export function describeRom(catalog: RomCatalog, name: string, description: string): RomCatalog {

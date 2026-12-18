@@ -30,6 +30,8 @@ export const library: Messages['library'] = {
   continueInGameTitle: (when, slot) =>
     `Your in-game save (${when}) is newer than your latest state (“${slot}”), so the game will start without loading a state.`,
   playTitle: 'Start the game without loading a state. Your in-game saves are kept.',
+  pin: 'Pin to the top as a favorite',
+  unpin: 'Remove from favorites',
   noStates: 'No states',
   states: (count) => `States (${count})`,
   savedEarlier: 'Saved earlier',

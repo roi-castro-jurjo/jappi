@@ -30,6 +30,8 @@ export const library: Messages['library'] = {
   continueInGameTitle: (when, slot) =>
     `La partida desada al joc (${when}) és més recent que el teu darrer estat («${slot}»), així que s’engegarà el joc sense carregar cap estat.`,
   playTitle: 'Engega el joc sense carregar cap estat. Les partides desades dins del joc es conserven.',
+  pin: 'Fixa a dalt com a preferit',
+  unpin: 'Treu dels preferits',
   noStates: 'Sense estats',
   states: (count) => `Estats (${count})`,
   savedEarlier: 'Desat abans',

@@ -28,6 +28,8 @@ export const library = {
   continueInGameTitle: (when: string, slot: string) =>
     `Tu partida guardada en el juego (${when}) es más reciente que tu último estado («${slot}»), así que se arrancará el juego sin cargar ningún estado.`,
   playTitle: 'Arranca el juego sin cargar ningún estado. Tus partidas guardadas dentro del juego se conservan.',
+  pin: 'Fijar arriba como favorito',
+  unpin: 'Quitar de favoritos',
   noStates: 'Sin estados',
   states: (count: number) => `Estados (${count})`,
   savedEarlier: 'Guardado antes',

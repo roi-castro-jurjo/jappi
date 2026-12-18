@@ -29,6 +29,7 @@ export const LibraryDataSchema = z.object({
       z.object({
         tagIds: z.array(z.string().max(100)).max(MAX_ENTRIES),
         description: z.string().max(5_000),
+        favorite: z.boolean().optional(),
       }),
     ),
   }),

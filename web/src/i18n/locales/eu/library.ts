@@ -30,6 +30,8 @@ export const library: Messages['library'] = {
   continueInGameTitle: (when, slot) =>
     `Joko barruan gordetako partida (${when}) zure azken egoera («${slot}») baino berriagoa da; beraz, jokoa egoerarik kargatu gabe abiaraziko da.`,
   playTitle: 'Abiarazi jokoa egoerarik kargatu gabe. Joko barruan gordetako partidak mantentzen dira.',
+  pin: 'Gogokoetan finkatu goian',
+  unpin: 'Kendu gogokoetatik',
   noStates: 'Egoerarik ez',
   states: (count) => `Egoerak (${count})`,
   savedEarlier: 'Lehenago gordea',
