@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
 
 interface FavoriteButtonProps {
   favorite: boolean
@@ -11,13 +12,13 @@ export function FavoriteButton({ favorite, onToggle }: FavoriteButtonProps) {
 
   return (
     <button
-      className={favorite ? 'icon-button favorite active' : 'icon-button favorite'}
+      className={favorite ? 'mini-button small favorite active' : 'mini-button small favorite'}
       title={label}
       aria-label={label}
       aria-pressed={favorite}
       onClick={onToggle}
     >
-      {favorite ? '★' : '☆'}
+      <PixelIcon name="star" />
     </button>
   )
 }

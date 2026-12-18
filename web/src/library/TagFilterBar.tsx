@@ -2,6 +2,7 @@ import { useI18n } from '../i18n/useI18n'
 import type { RomTag } from './romCatalog'
 import { TagBadge } from './TagBadge'
 import { cycleTag, EMPTY_TAG_FILTER, isFiltering, tagsIn, type TagFilter, type TagFilterMode } from './tagFilter'
+import { PixelIcon } from '../ui/PixelIcon'
 
 interface TagFilterBarProps {
   tags: RomTag[]
@@ -55,12 +56,13 @@ export function TagFilterBar({ tags, filter, onChange }: TagFilterBarProps) {
         ))}
       </div>
       <button
-        className="icon-button danger"
+        className="mini-button small danger"
         title={text.clear}
+        aria-label={text.clear}
         disabled={!isFiltering(filter)}
         onClick={() => onChange(EMPTY_TAG_FILTER)}
       >
-        ✕
+        <PixelIcon name="close" />
       </button>
     </div>
   )

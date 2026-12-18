@@ -7,6 +7,8 @@ import type { StudyCard } from '../study/types'
 import type { KanjiRow } from './kanjiRows'
 import { STAGES, stageRank } from './mastery'
 import { StageBadge } from './StageBadge'
+import { CloseButton } from '../ui/CloseButton'
+import { PixelIcon } from '../ui/PixelIcon'
 
 const MAX_SCREENS_SHOWN = 12
 
@@ -101,9 +103,7 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
               </p>
             )}
           </div>
-          <button className="icon-button" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
-            ✕
-          </button>
+          <CloseButton onClick={() => dialog.current?.close()} />
         </header>
 
         <StageTrack row={row} />
@@ -143,8 +143,9 @@ export function KanjiDetail({ row, screens, onClose, onSetKnown, onAddCard, onOp
         </dl>
 
         <div className="kanji-detail-actions">
-          <label className="known-toggle">
+          <label className="toggle-chip">
             <input type="checkbox" checked={progress.known} onChange={(e) => onSetKnown(e.target.checked)} />
+            {progress.known && <PixelIcon name="check" />}
             {text.known}
           </label>
           {!card && (

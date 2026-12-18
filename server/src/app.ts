@@ -4,7 +4,6 @@ import { analyzeScreen, type AnalysisResult } from './analysis/analyze.ts'
 import { LruCache, hashImage } from './analysis/cache.ts'
 import { describeAnalysisFailure } from './analysis/errors.ts'
 import { OUTPUT_LANGUAGES, type OutputLanguage } from './analysis/prompt.ts'
-import { saveCapture } from './captures.ts'
 import { getConfig } from './config.ts'
 import { dictionaryRoutes } from './dictionaryRoutes.ts'
 import { romRoutes } from './romRoutes.ts'
@@ -57,7 +56,6 @@ export function createApp(webDir?: string): Hono {
     try {
       const result = await analyzeScreen(image, { apiKey, model, effort, language })
       cache.set(imageHash, result)
-      await saveCapture(hashImage(image), image)
       return c.json({ ...result, cached: false })
     } catch (error) {
       console.error(error)

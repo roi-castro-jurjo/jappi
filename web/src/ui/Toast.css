@@ -38,8 +38,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   color: #fff;
   font-family: var(--font-display);
@@ -100,4 +100,8 @@
 
 .toast-close {
   flex: none;
+}
+
+.toast-body strong {
+  line-height: 28px;
 }

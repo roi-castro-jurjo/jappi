@@ -103,6 +103,12 @@
 
 .practice-toggle {
   align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.practice-toggle:has(input:checked) {
+  color: var(--text);
 }
 
 .japanese ruby {
@@ -237,39 +243,6 @@
   flex: 1;
 }
 
-.icon-button {
-  flex: none;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  font: inherit;
-  border: 2px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.icon-button:hover:not(:disabled) {
-  border-color: var(--select);
-  background: var(--select-soft);
-}
-
-.icon-button.danger {
-  color: var(--danger);
-  font-weight: 700;
-}
-
-.icon-button.danger:hover:not(:disabled) {
-  border-color: var(--danger);
-  background: color-mix(in oklab, var(--danger) 16%, var(--surface));
-}
-
-.icon-button:disabled {
-  color: var(--accent);
-  cursor: default;
-}
-
 .kanji-side {
   display: flex;
   flex-direction: column;
@@ -302,16 +275,6 @@
   color: var(--text);
   font-family: var(--font-display);
   font-size: 0.7rem;
-}
-
-.known-toggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  cursor: pointer;
 }
 
 .kanji-section h2 .muted {

@@ -58,7 +58,7 @@ export function EmulatorSettings({
       {emulator ? <ShaderOption emulator={emulator} /> : <p className="muted">{labels.needsGame}</p>}
       <fieldset className="settings-field">
         <legend>{labels.fpsTitle}</legend>
-        <label className="settings-check">
+        <label className="settings-check switch">
           <input
             type="checkbox"
             checked={fpsDisplay.show}
@@ -66,7 +66,7 @@ export function EmulatorSettings({
           />
           {labels.showFps}
         </label>
-        <label className={fpsDisplay.show ? 'settings-check nested' : 'settings-check nested disabled'}>
+        <label className={fpsDisplay.show ? 'settings-check switch nested' : 'settings-check switch nested disabled'}>
           <input
             type="checkbox"
             checked={fpsDisplay.hideInFullscreen}
@@ -78,7 +78,7 @@ export function EmulatorSettings({
       </fieldset>
       <fieldset className="settings-field speed-settings">
         <legend>{labels.speedTitle}</legend>
-        <label className="settings-check">
+        <label className="settings-check switch">
           <input
             type="checkbox"
             checked={speedControls}

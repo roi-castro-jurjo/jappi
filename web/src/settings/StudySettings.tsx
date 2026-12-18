@@ -11,7 +11,7 @@ export function StudySettings({ smartFurigana, onSmartFuriganaChange }: StudySet
     <section className="settings-section">
       <h3>{study.title}</h3>
       <div className="settings-field">
-        <label className="settings-check">
+        <label className="settings-check switch">
           <input type="checkbox" checked={smartFurigana} onChange={(e) => onSmartFuriganaChange(e.target.checked)} />
           {study.smartFurigana}
         </label>

@@ -107,7 +107,7 @@ The rest of the app does not depend on the operating system.
 - The server only listens on `127.0.0.1`, so it is not reachable from other devices.
 - Your Anthropic API key stays in the settings file on your computer. Screens are sent to the Anthropic API only when you press **T**.
 - Your WaniKani token is stored by the app and is only sent to the WaniKani API.
-- Progress, deck, history and save states are stored by the app (IndexedDB). Analyzed screens are also kept in a `captures` folder, for the model comparison script.
+- Progress, deck, history and save states are stored by the app (IndexedDB).
 - Resetting progress from **Settings › Danger zone** only clears local data. It never touches your WaniKani account.
 
 ## Scripts
@@ -120,7 +120,6 @@ The rest of the app does not depend on the operating system.
 | `npm run build` | Builds the web app. |
 | `npm run typecheck` | Type-checks the server and builds the web app. |
 | `npm run lint` | Lints the web app. |
-| `npm run compare-models -w server [models…]` | Analyzes the screens in `server/captures/` with several models and writes a cost and quality report. |
 | `npm run generate-jlpt-levels -w web` | Regenerates the JLPT and jōyō kanji lists from kanji-data. |
 
 ## Project structure
@@ -130,7 +129,7 @@ jappi/
 ├── desktop/       Electron app: window, packaging and icon
 ├── roms/          Your games when running from source (ignored by git)
 ├── server/        Local API: Claude analysis, VOICEVOX, settings and ROM folder (Hono)
-│   └── captures/  Analyzed screens (ignored by git)
+│   └── dictionary/  Offline dictionary, downloaded at build time (ignored by git)
 └── web/           Browser app: emulator, panels and study tools (React + Vite)
     └── src/i18n/  Translations, one folder per language
 ```
