@@ -135,45 +135,6 @@
   background: var(--frame);
 }
 
-@media (max-width: 1100px) {
-  .console-frame {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .emulator-toolbar {
-    position: static;
-    flex-direction: row;
-    padding: 6px 10px;
-  }
-
-  .emulator-toolbar [data-tooltip]::after {
-    top: calc(100% + 10px);
-    right: auto;
-    left: 50%;
-    transform: translate(-50%, -4px);
-  }
-
-  .emulator-toolbar [data-tooltip]:hover::after {
-    transform: translate(-50%, 0);
-  }
-
-  .volume-slider {
-    writing-mode: horizontal-tb;
-    direction: ltr;
-    width: 96px;
-    height: 22px;
-  }
-
-  .toolbar-divider {
-    width: 2px;
-    height: 24px;
-    margin: 0 4px;
-  }
-}
-
 .emulator:fullscreen {
   border: none;
   border-radius: 0;
