@@ -5,6 +5,7 @@ import type { RomFile } from '../storage/romLibrary'
 import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
 import { NicknameForm } from './NicknameForm'
 import { RomIcon } from './RomIcon'
+import { RomStudySummary } from './RomStudySummary'
 import { bannerTitle, formatOf, megabytes, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
@@ -107,6 +108,8 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         <dt>{text.saveStates}</dt>
         <dd>{slotCounts.get(rom.name) ?? 0}</dd>
       </dl>
+
+      <RomStudySummary rom={rom.name} />
 
       <section className="rom-details-section">
         <h3>{text.description}</h3>

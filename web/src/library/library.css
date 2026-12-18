@@ -752,3 +752,32 @@
   color: var(--tone-green);
 }
 
+.rom-study-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rom-study-tiles li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-sunken);
+}
+
+.rom-study-tiles strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.rom-study-tiles span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
