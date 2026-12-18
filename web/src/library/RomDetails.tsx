@@ -108,7 +108,7 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
                 ▼
               </button>
               <button
-                className="icon-button"
+                className="icon-button danger"
                 title={text.removeTag}
                 onClick={() => changeCatalog((current) => toggleRomTag(current, rom.name, tag.id))}
               >

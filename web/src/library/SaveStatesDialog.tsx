@@ -163,7 +163,7 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
             <button className="button" onClick={onLoad}>
               {t.library.load}
             </button>
-            <button className={pending === 'delete' ? 'button danger' : 'button'} onClick={onDelete}>
+            <button className="button danger" onClick={onDelete}>
               {pending === 'delete' ? t.library.saveStates.confirmDelete : t.library.saveStates.delete}
             </button>
           </>

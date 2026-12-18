@@ -113,7 +113,7 @@ function CardList({ cards, onDelete }: { cards: StudyCard[]; onDelete: (id: stri
             <span lang="ja">{card.front}</span>
             <span className="muted">{card.meaning}</span>
             <button
-              className="icon-button"
+              className="icon-button danger"
               title={t.study.deleteCard}
               aria-label={t.study.deleteCard}
               onClick={() => onDelete(card.id)}

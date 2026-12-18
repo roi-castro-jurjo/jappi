@@ -88,11 +88,7 @@ export function TagManager({ library, onBack }: { library: GameLibrary; onBack: 
                 <button className="button" disabled={editing !== null} onClick={() => setEditing(tag.id)}>
                   {text.edit}
                 </button>
-                <button
-                  className={confirmingDelete === tag.id ? 'button danger' : 'button'}
-                  onClick={() => remove(tag)}
-                  onBlur={() => setConfirmingDelete(null)}
-                >
+                <button className="button danger" onClick={() => remove(tag)} onBlur={() => setConfirmingDelete(null)}>
                   {confirmingDelete === tag.id ? text.confirmDelete : text.delete}
                 </button>
               </div>
@@ -194,7 +190,7 @@ function TagForm({ initial, problemOf, onSave, onCancel }: TagFormProps) {
         </p>
       )}
       <div className="tag-form-actions">
-        <button type="button" className="button" onClick={onCancel}>
+        <button type="button" className="button danger" onClick={onCancel}>
           {t.library.cancelNickname}
         </button>
         <button type="submit" className="button success">

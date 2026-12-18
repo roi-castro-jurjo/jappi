@@ -68,7 +68,7 @@ function HistoryItem({ entry, onOpen, onDelete }: HistoryItemProps) {
         </span>
       </button>
       <button
-        className="icon-button"
+        className="icon-button danger"
         title={t.history.deleteEntry}
         aria-label={t.history.deleteEntry}
         onClick={onDelete}

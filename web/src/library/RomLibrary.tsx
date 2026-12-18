@@ -259,7 +259,7 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
               </button>
               <button
                 type="button"
-                className="icon-button"
+                className="icon-button danger"
                 title={t.library.cancelNickname}
                 onClick={() => setDraftName(null)}
               >
