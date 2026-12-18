@@ -1,0 +1,71 @@
+import sharp from 'sharp'
+
+export const LOGO_SOURCE = 'build/logo.png'
+const BACKGROUND_THRESHOLD = 240
+const OUTLINE_THRESHOLD = 80
+const CHANNELS = 4
+
+function isBackground(data, pixel) {
+  const offset = pixel * CHANNELS
+  return data[offset + 3] === 0 || [0, 1, 2].every((channel) => data[offset + channel] >= BACKGROUND_THRESHOLD)
+}
+
+function isOutline(data, pixel) {
+  const offset = pixel * CHANNELS
+  return data[offset + 3] > 0 && [0, 1, 2].every((channel) => data[offset + channel] <= OUTLINE_THRESHOLD)
+}
+
+function neighbours(pixel, width, height) {
+  const x = pixel % width
+  const result = []
+  if (x > 0) result.push(pixel - 1)
+  if (x < width - 1) result.push(pixel + 1)
+  if (pixel >= width) result.push(pixel - width)
+  if (pixel < width * (height - 1)) result.push(pixel + width)
+  return result
+}
+
+function backgroundRegion(data, width, height, start, visited) {
+  const region = []
+  const border = new Set()
+  const pending = [start]
+  while (pending.length > 0) {
+    const pixel = pending.pop()
+    if (visited[pixel]) continue
+    if (!isBackground(data, pixel)) {
+      border.add(pixel)
+      continue
+    }
+    visited[pixel] = 1
+    region.push(pixel)
+    pending.push(...neighbours(pixel, width, height))
+  }
+  return { region, border }
+}
+
+function touchesEdge(region, width, height) {
+  return region.some((pixel) => {
+    const x = pixel % width
+    return x === 0 || x === width - 1 || pixel < width || pixel >= width * (height - 1)
+  })
+}
+
+function clearBackground(data, width, height) {
+  const visited = new Uint8Array(width * height)
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    if (visited[pixel] || !isBackground(data, pixel)) continue
+    const { region, border } = backgroundRegion(data, width, height, pixel, visited)
+    const enclosedByOutline = [...border].every((neighbour) => isOutline(data, neighbour))
+    if (!touchesEdge(region, width, height) && !enclosedByOutline) continue
+    for (const cleared of region) data[cleared * CHANNELS + 3] = 0
+  }
+}
+
+export async function loadLogo() {
+  const { data, info } = await sharp(LOGO_SOURCE).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  clearBackground(data, info.width, info.height)
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: CHANNELS } })
+    .trim()
+    .png()
+    .toBuffer({ resolveWithObject: true })
+}
