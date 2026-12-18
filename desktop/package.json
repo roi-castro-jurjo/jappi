@@ -35,6 +35,10 @@
       {
         "from": "build/icon.png",
         "to": "icon.png"
+      },
+      {
+        "from": "../server/dictionary/dictionary.jsonl.gz",
+        "to": "dictionary.jsonl.gz"
       }
     ],
     "win": {

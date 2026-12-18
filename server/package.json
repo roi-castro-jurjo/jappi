@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run sync-dictionary",
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "sync-dictionary": "node scripts/sync-dictionary.mjs",
     "typecheck": "tsc --noEmit",
     "compare-models": "tsx --env-file-if-exists=.env scripts/compare-models.ts"
   },

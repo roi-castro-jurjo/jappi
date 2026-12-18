@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDictionary } from '../dictionary/dictionaryContext'
 import { useI18n } from '../i18n/useI18n'
 import { jlptLevelOf } from '../kanji/jlpt'
 import { cardFromKanji, kanjiCardId } from '../study/cards'
@@ -23,6 +24,7 @@ interface KanjiCardsProps {
 
 function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'> & { kanji: Kanji }) {
   const { t } = useI18n()
+  const open = useDictionary()
   const [revealed, setRevealed] = useState(false)
   const known = study.knownKanji.has(kanji.character)
   const showDetails = !practiceMode || revealed || known
@@ -30,9 +32,14 @@ function KanjiCard({ kanji, practiceMode, study }: Omit<KanjiCardsProps, 'kanji'
   return (
     <li className={known ? 'kanji-card known' : 'kanji-card'}>
       <div className="kanji-side">
-        <span className="kanji-character" lang="ja">
+        <button
+          className="kanji-character"
+          lang="ja"
+          title={t.dictionary.lookUpKanji(kanji.character)}
+          onClick={(event) => open({ kind: 'kanji', character: kanji.character }, event.currentTarget)}
+        >
           {kanji.character}
-        </span>
+        </button>
         <span className="jlpt-badge" title={level ? t.analysis.kanji.jlptLevel(level) : t.analysis.kanji.notInJlpt}>
           {level ?? '—'}
         </span>
