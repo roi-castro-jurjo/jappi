@@ -806,7 +806,6 @@
 
 .tag-filter-bar {
   display: flex;
-  user-select: none;
   flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: center;

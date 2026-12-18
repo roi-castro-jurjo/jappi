@@ -128,6 +128,17 @@ textarea {
   font: inherit;
 }
 
+button,
+.button,
+select,
+summary,
+label:has(> input[type='checkbox'], > input[type='radio'], > input[type='color']),
+[role='button'],
+[role='tab'],
+[role='radio'] {
+  user-select: none;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
