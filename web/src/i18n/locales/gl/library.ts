@@ -14,6 +14,7 @@ export const library: Messages['library'] = {
   search: 'Buscar…',
   sort: {
     recent: 'Xogados recentemente',
+    playtime: 'Máis xogados',
     name: 'Nome',
     size: 'Tamaño',
     tag: 'Etiqueta',
@@ -74,6 +75,7 @@ export const library: Messages['library'] = {
     file: 'Ficheiro',
     format: 'Formato',
     lastPlayed: 'Última partida',
+    playtime: 'Tempo de xogo',
     inGameSave: 'Partida gardada no xogo',
     noInGameSave: 'sen gardar',
     saveStates: 'Estados gardados',

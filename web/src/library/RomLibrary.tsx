@@ -12,13 +12,14 @@ import { RomDetails } from './RomDetails'
 import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
 import { RomIcon } from './RomIcon'
 import { bannerTitle, formatOf, megabytes, romDisplayName, romTitle } from './romNames'
+import { formatPlaytime } from './playtime'
 import { TagBadge } from './TagBadge'
 import { TagManager } from './TagManager'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
-const SORT_ORDERS = ['recent', 'name', 'size', 'tag'] as const
+const SORT_ORDERS = ['recent', 'playtime', 'name', 'size', 'tag'] as const
 
 const ALL_TAGS = ''
 
@@ -27,12 +28,13 @@ type SortOrder = (typeof SORT_ORDERS)[number]
 type LibraryView = { kind: 'list' } | { kind: 'rom'; name: string } | { kind: 'tags'; returnTo: string | null }
 
 function sortRoms(roms: RomFile[], order: SortOrder, library: GameLibrary): RomFile[] {
-  const { playedAt, nicknames, catalog } = library
+  const { playedAt, playtime, nicknames, catalog } = library
   const byName = (a: RomFile, b: RomFile) =>
     romDisplayName(a.name, nicknames).localeCompare(romDisplayName(b.name, nicknames))
   const firstTag = (rom: RomFile) => romTags(catalog, rom.name)[0]?.code ?? '\uffff'
   const comparators: Record<SortOrder, (a: RomFile, b: RomFile) => number> = {
     recent: (a, b) => (playedAt[b.name] ?? 0) - (playedAt[a.name] ?? 0) || byName(a, b),
+    playtime: (a, b) => (playtime[b.name] ?? 0) - (playtime[a.name] ?? 0) || byName(a, b),
     name: byName,
     size: (a, b) => b.size - a.size || byName(a, b),
     tag: (a, b) => firstTag(a).localeCompare(firstTag(b)) || byName(a, b),
@@ -65,7 +67,7 @@ export interface RomLibraryProps {
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { t } = useI18n()
-  const { folder, error, playedAt, nicknames, catalog, saves, inGameSaves } = library
+  const { folder, error, playedAt, playtime, nicknames, catalog, saves, inGameSaves } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
   const [tagFilter, setTagFilter] = useState(ALL_TAGS)
@@ -193,6 +195,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
             tags={romTags(catalog, rom.name)}
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
+            playtime={playtime[rom.name] ?? 0}
             save={saves.get(rom.name) ?? null}
             inGameSavedAt={inGameSaves.get(inGameSaveName(rom.name)) ?? null}
             onPlay={(slot) => onPlay(rom.name, slot)}
@@ -213,6 +216,7 @@ interface RomRowProps {
   tags: RomTag[]
   playing: boolean
   lastPlayed: number | null
+  playtime: number
   save: RomSaveSummary | null
   inGameSavedAt: number | null
   onPlay: (slot?: number) => void
@@ -226,6 +230,7 @@ function RomRow({
   tags,
   playing,
   lastPlayed,
+  playtime,
   save,
   inGameSavedAt,
   onPlay,
@@ -283,6 +288,7 @@ function RomRow({
           <span className="muted">
             {formatOf(rom.name)} · {megabytes(rom.size)} MB ·{' '}
             {lastPlayed ? t.library.lastPlayed(formatSavedAt(lastPlayed)) : t.library.neverPlayed}
+            {playtime > 0 && <> · {formatPlaytime(playtime)}</>}
           </span>
         </div>
         {tags.length > 0 && (

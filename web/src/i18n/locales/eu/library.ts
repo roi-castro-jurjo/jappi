@@ -14,6 +14,7 @@ export const library: Messages['library'] = {
   search: 'Bilatu…',
   sort: {
     recent: 'Azkenaldian jokatuak',
+    playtime: 'Gehien jokatuak',
     name: 'Izena',
     size: 'Tamaina',
     tag: 'Etiketa',
@@ -74,6 +75,7 @@ export const library: Messages['library'] = {
     file: 'Fitxategia',
     format: 'Formatua',
     lastPlayed: 'Azken partida',
+    playtime: 'Jokatutako denbora',
     inGameSave: 'Joko barruan gordetako partida',
     noInGameSave: 'gorde gabe',
     saveStates: 'Gordetako egoerak',

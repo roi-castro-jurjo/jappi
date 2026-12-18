@@ -12,6 +12,7 @@ export const library = {
   search: 'Buscar…',
   sort: {
     recent: 'Jugados recientemente',
+    playtime: 'Más jugados',
     name: 'Nombre',
     size: 'Tamaño',
     tag: 'Etiqueta',
@@ -72,6 +73,7 @@ export const library = {
     file: 'Archivo',
     format: 'Formato',
     lastPlayed: 'Última partida',
+    playtime: 'Tiempo de juego',
     inGameSave: 'Partida guardada en el juego',
     noInGameSave: 'sin guardar',
     saveStates: 'Estados guardados',

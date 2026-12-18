@@ -14,6 +14,7 @@ export const library: Messages['library'] = {
   search: 'Search…',
   sort: {
     recent: 'Recently played',
+    playtime: 'Most played',
     name: 'Name',
     size: 'Size',
     tag: 'Tag',
@@ -74,6 +75,7 @@ export const library: Messages['library'] = {
     file: 'File',
     format: 'Format',
     lastPlayed: 'Last played',
+    playtime: 'Time played',
     inGameSave: 'In-game save',
     noInGameSave: 'none yet',
     saveStates: 'Save states',

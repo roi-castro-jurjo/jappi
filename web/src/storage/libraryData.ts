@@ -6,6 +6,7 @@ export interface LibraryData {
   updatedAt: number
   nicknames: Record<string, string>
   playedAt: Record<string, number>
+  playtime: Record<string, number>
   catalog: RomCatalog
 }
 

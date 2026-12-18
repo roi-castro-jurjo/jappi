@@ -14,6 +14,7 @@ export const library: Messages['library'] = {
   search: 'Cerca…',
   sort: {
     recent: 'Jugats recentment',
+    playtime: 'Més jugats',
     name: 'Nom',
     size: 'Mida',
     tag: 'Etiqueta',
@@ -74,6 +75,7 @@ export const library: Messages['library'] = {
     file: 'Fitxer',
     format: 'Format',
     lastPlayed: 'Última partida',
+    playtime: 'Temps de joc',
     inGameSave: 'Partida desada al joc',
     noInGameSave: 'sense desar',
     saveStates: 'Estats desats',

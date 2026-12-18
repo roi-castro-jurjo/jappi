@@ -145,6 +145,7 @@ export function forgetWanikaniSyncedAt() {
 const LAST_ROM_KEY = 'jappi.lastRom'
 const PLAYED_AT_KEY = 'jappi.romPlayedAt'
 const NICKNAMES_KEY = 'jappi.romNicknames'
+const PLAYTIME_KEY = 'jappi.romPlaytime'
 const LIBRARY_UPDATED_AT_KEY = 'jappi.libraryUpdatedAt'
 
 export function loadLastRom(): string | null {
@@ -187,6 +188,18 @@ export function storeLibraryUpdatedAt(updatedAt: number) {
 
 export function storeRomNicknames(nicknames: Record<string, string>) {
   writeSetting(NICKNAMES_KEY, JSON.stringify(nicknames))
+}
+
+export function loadRomPlaytime(): Record<string, number> {
+  try {
+    return JSON.parse(readSetting(PLAYTIME_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+export function storeRomPlaytime(playtime: Record<string, number>) {
+  writeSetting(PLAYTIME_KEY, JSON.stringify(playtime))
 }
 
 export function storeRomNickname(name: string, nickname: string | null) {

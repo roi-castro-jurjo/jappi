@@ -34,6 +34,7 @@ import { RomLibrary } from './library/RomLibrary'
 import { SaveStatesDialog } from './library/SaveStatesDialog'
 import { romDisplayName } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
+import { usePlaytimeTracker } from './library/usePlaytimeTracker'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
@@ -161,6 +162,7 @@ export default function App() {
   const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
   const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
+  usePlaytimeTracker(currentRom, emulator !== null && !paused, library.addPlaytime)
   const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()

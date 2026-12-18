@@ -21,6 +21,7 @@ export const LibraryDataSchema = z.object({
   updatedAt: z.number(),
   nicknames: z.record(z.string().max(300), z.string().max(200)),
   playedAt: z.record(z.string().max(300), z.number()),
+  playtime: z.record(z.string().max(300), z.number().nonnegative()).default({}),
   catalog: z.object({
     tags: z.array(TagSchema).max(MAX_ENTRIES),
     roms: z.record(
