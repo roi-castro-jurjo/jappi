@@ -81,6 +81,17 @@ export const library: Messages['library'] = {
     removeTag: 'Remove tag',
     addTag: 'Add:',
   },
+  backup: {
+    savedIn: 'Tags, descriptions and nicknames saved in',
+    notSynced: 'Tags, descriptions and nicknames are saved only in this browser until the server responds.',
+    export: '⤓ Export',
+    import: '⤒ Import',
+    imported: 'Catalog imported.',
+    confirmTitle: 'Import the catalog?',
+    confirm: 'Import',
+    confirmBody: (file) =>
+      `Your tags, descriptions, nicknames and play dates will be replaced with the ones in “${file}”. Export them first if you want to keep the current ones.`,
+  },
   saveStates: {
     title: 'Save states',
     intro: 'The game is paused. Save the current moment to a slot or go back to an earlier one.',

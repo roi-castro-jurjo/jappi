@@ -81,6 +81,17 @@ export const library: Messages['library'] = {
     removeTag: 'Kendu etiketa',
     addTag: 'Gehitu:',
   },
+  backup: {
+    savedIn: 'Etiketak, deskribapenak eta ezizenak hemen gordeta:',
+    notSynced: 'Etiketak, deskribapenak eta ezizenak nabigatzaile honetan bakarrik gordetzen dira zerbitzariak erantzun arte.',
+    export: '⤓ Esportatu',
+    import: '⤒ Inportatu',
+    imported: 'Katalogoa inportatu da.',
+    confirmTitle: 'Katalogoa inportatu?',
+    confirm: 'Inportatu',
+    confirmBody: (file) =>
+      `Zure etiketak, deskribapenak, ezizenak eta partida-datak «${file}» fitxategikoekin ordezkatuko dira. Oraingoak gorde nahi badituzu, esportatu lehenago.`,
+  },
   saveStates: {
     title: 'Gordetako egoerak',
     intro: 'Jokoa pausatuta dago. Gorde uneko egoera zirrikitu batean edo itzuli aurreko batera.',

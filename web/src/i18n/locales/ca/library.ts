@@ -81,6 +81,17 @@ export const library: Messages['library'] = {
     removeTag: 'Treu l’etiqueta',
     addTag: 'Afegeix:',
   },
+  backup: {
+    savedIn: 'Etiquetes, descripcions i sobrenoms desats a',
+    notSynced: 'Les etiquetes, descripcions i sobrenoms només es desen en aquest navegador fins que respongui el servidor.',
+    export: '⤓ Exporta',
+    import: '⤒ Importa',
+    imported: 'Catàleg importat.',
+    confirmTitle: 'Vols importar el catàleg?',
+    confirm: 'Importa',
+    confirmBody: (file) =>
+      `Les teves etiquetes, descripcions, sobrenoms i dates de partida se substituiran per les de «${file}». Si vols conservar les actuals, exporta-les abans.`,
+  },
   saveStates: {
     title: 'Estats desats',
     intro: 'El joc està en pausa. Desa la situació actual en una ranura o torna a una situació anterior.',

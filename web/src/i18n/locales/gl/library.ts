@@ -81,6 +81,17 @@ export const library: Messages['library'] = {
     removeTag: 'Quitar etiqueta',
     addTag: 'Engadir:',
   },
+  backup: {
+    savedIn: 'Etiquetas, descricións e alcumes gardados en',
+    notSynced: 'Etiquetas, descricións e alcumes gardados só neste navegador ata que responda o servidor.',
+    export: '⤓ Exportar',
+    import: '⤒ Importar',
+    imported: 'Catálogo importado.',
+    confirmTitle: 'Importar o catálogo?',
+    confirm: 'Importar',
+    confirmBody: (file) =>
+      `Substituiranse as túas etiquetas, descricións, alcumes e datas de partida polas de «${file}». Se queres conservar as actuais, expórtaas antes.`,
+  },
   saveStates: {
     title: 'Estados gardados',
     intro: 'O xogo está en pausa. Garda a situación actual nunha rañura ou volve a unha anterior.',

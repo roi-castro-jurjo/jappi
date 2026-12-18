@@ -4,6 +4,7 @@ import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
+import { LibraryBackup } from './LibraryBackup'
 import { NicknameForm } from './NicknameForm'
 import { RomDetails } from './RomDetails'
 import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
@@ -197,6 +198,8 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
           />
         ))}
       </ul>
+
+      {folder && <LibraryBackup library={library} />}
     </div>
   )
 }

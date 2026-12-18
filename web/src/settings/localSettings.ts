@@ -145,6 +145,7 @@ export function forgetWanikaniSyncedAt() {
 const LAST_ROM_KEY = 'jappi.lastRom'
 const PLAYED_AT_KEY = 'jappi.romPlayedAt'
 const NICKNAMES_KEY = 'jappi.romNicknames'
+const LIBRARY_UPDATED_AT_KEY = 'jappi.libraryUpdatedAt'
 
 export function loadLastRom(): string | null {
   return readSetting(LAST_ROM_KEY)
@@ -158,6 +159,10 @@ export function loadRomPlayedAt(): Record<string, number> {
   }
 }
 
+export function storeRomPlayedAt(playedAt: Record<string, number>) {
+  writeSetting(PLAYED_AT_KEY, JSON.stringify(playedAt))
+}
+
 export function recordRomPlayed(name: string) {
   writeSetting(LAST_ROM_KEY, name)
   writeSetting(PLAYED_AT_KEY, JSON.stringify({ ...loadRomPlayedAt(), [name]: Date.now() }))
@@ -169,6 +174,19 @@ export function loadRomNicknames(): Record<string, string> {
   } catch {
     return {}
   }
+}
+
+export function loadLibraryUpdatedAt(): number | null {
+  const stored = Number(readSetting(LIBRARY_UPDATED_AT_KEY))
+  return Number.isFinite(stored) && stored > 0 ? stored : null
+}
+
+export function storeLibraryUpdatedAt(updatedAt: number) {
+  writeSetting(LIBRARY_UPDATED_AT_KEY, String(updatedAt))
+}
+
+export function storeRomNicknames(nicknames: Record<string, string>) {
+  writeSetting(NICKNAMES_KEY, JSON.stringify(nicknames))
 }
 
 export function storeRomNickname(name: string, nickname: string | null) {

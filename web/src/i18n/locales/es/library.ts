@@ -79,6 +79,17 @@ export const library = {
     removeTag: 'Quitar etiqueta',
     addTag: 'Añadir:',
   },
+  backup: {
+    savedIn: 'Etiquetas, descripciones y motes guardados en',
+    notSynced: 'Etiquetas, descripciones y motes guardados solo en este navegador hasta que responda el servidor.',
+    export: '⤓ Exportar',
+    import: '⤒ Importar',
+    imported: 'Catálogo importado.',
+    confirmTitle: '¿Importar el catálogo?',
+    confirm: 'Importar',
+    confirmBody: (file: string) =>
+      `Se reemplazarán tus etiquetas, descripciones, motes y fechas de partida por los de «${file}». Si quieres conservar los actuales, expórtalos antes.`,
+  },
   saveStates: {
     title: 'Estados guardados',
     intro: 'El juego está en pausa. Guarda la situación actual en una ranura o vuelve a una anterior.',

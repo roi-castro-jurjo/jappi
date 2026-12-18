@@ -4,6 +4,7 @@ import { mkdir, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { Hono } from 'hono'
+import { LIBRARY_FILE, LibraryDataSchema, readLibraryData, writeLibraryData } from './libraryData.ts'
 import { ROMS_DIR } from './paths.ts'
 import { readNdsBanner, type NdsBanner } from './ndsBanner.ts'
 
@@ -79,6 +80,18 @@ romRoutes.post('/open-folder', async (c) => {
   await mkdir(ROMS_DIR, { recursive: true })
   spawn(command, [ROMS_DIR], { detached: true, stdio: 'ignore' }).unref()
   return c.body(null, 204)
+})
+
+romRoutes.get('/library', async (c) => {
+  const data = await readLibraryData().catch(() => null)
+  return c.json({ file: LIBRARY_FILE, data })
+})
+
+romRoutes.put('/library', async (c) => {
+  const request = LibraryDataSchema.safeParse(await c.req.json().catch(() => null))
+  if (!request.success) return c.json({ error: 'invalid-library-data' }, 400)
+  await writeLibraryData(request.data)
+  return c.json({ file: LIBRARY_FILE, data: request.data })
 })
 
 romRoutes.get('/:name/icon', async (c) => {

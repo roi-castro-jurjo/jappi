@@ -1,7 +1,23 @@
 import { useState } from 'react'
 import { errorText } from '../i18n/errors'
 import { messages } from '../i18n/store'
-import { loadRomNicknames, loadRomPlayedAt, recordRomPlayed, storeRomNickname } from '../settings/localSettings'
+import {
+  loadLibraryUpdatedAt,
+  loadRomNicknames,
+  loadRomPlayedAt,
+  recordRomPlayed,
+  storeLibraryUpdatedAt,
+  storeRomNickname,
+  storeRomNicknames,
+  storeRomPlayedAt,
+} from '../settings/localSettings'
+import {
+  downloadLibraryData,
+  fetchLibraryData,
+  readLibraryFile,
+  saveLibraryData,
+  type LibraryData,
+} from '../storage/libraryData'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { countSaveSlotsByRom } from '../storage/saveStates'
 import { loadRomCatalog, storeRomCatalog, type RomCatalog } from './romCatalog'
@@ -15,17 +31,43 @@ export interface GameLibrary {
   playedAt: Record<string, number>
   nicknames: Record<string, string>
   catalog: RomCatalog
+  libraryFile: string | null
   slotCounts: Map<string, number>
   load: () => Promise<RomFolder>
   refresh: () => Promise<void>
   markPlayed: (name: string) => void
   rename: (name: string, nickname: string) => void
   changeCatalog: (change: (catalog: RomCatalog) => RomCatalog) => void
+  exportData: () => void
+  importData: (file: File) => Promise<void>
   refreshSlotCounts: () => Promise<void>
 }
 
 function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
+}
+
+const UNTIMED_LOCAL_CHANGES = 1
+
+function hasUserData({ nicknames, playedAt, catalog }: LibraryData): boolean {
+  return (
+    Object.keys(nicknames).length > 0 ||
+    Object.keys(playedAt).length > 0 ||
+    Object.keys(catalog.roms).length > 0 ||
+    catalog.tags.length > 1
+  )
+}
+
+function localData(): LibraryData {
+  const data: LibraryData = {
+    version: 1,
+    updatedAt: 0,
+    nicknames: loadRomNicknames(),
+    playedAt: loadRomPlayedAt(),
+    catalog: loadRomCatalog(),
+  }
+  const updatedAt = loadLibraryUpdatedAt() ?? (hasUserData(data) ? UNTIMED_LOCAL_CHANGES : 0)
+  return { ...data, updatedAt }
 }
 
 export function useGameLibrary(): GameLibrary {
@@ -34,6 +76,7 @@ export function useGameLibrary(): GameLibrary {
   const [playedAt, setPlayedAt] = useState(loadRomPlayedAt)
   const [nicknames, setNicknames] = useState(loadRomNicknames)
   const [catalog, setCatalog] = useState(loadRomCatalog)
+  const [libraryFile, setLibraryFile] = useState<string | null>(null)
   const [slotCounts, setSlotCounts] = useState(new Map<string, number>())
 
   async function refreshSlotCounts() {
@@ -47,11 +90,43 @@ export function useGameLibrary(): GameLibrary {
     return current
   }
 
+  function adopt(data: LibraryData) {
+    storeRomNicknames(data.nicknames)
+    storeRomPlayedAt(data.playedAt)
+    storeRomCatalog(data.catalog)
+    if (data.updatedAt > 0) storeLibraryUpdatedAt(data.updatedAt)
+    setNicknames(data.nicknames)
+    setPlayedAt(data.playedAt)
+    setCatalog(data.catalog)
+  }
+
+  function upload(data: LibraryData) {
+    saveLibraryData(data).then(
+      (saved) => setLibraryFile(saved.file),
+      () => undefined,
+    )
+  }
+
+  function persist() {
+    storeLibraryUpdatedAt(Date.now())
+    upload(localData())
+  }
+
+  async function syncWithServer() {
+    const saved = await fetchLibraryData()
+    setLibraryFile(saved.file)
+    const local = localData()
+    if (saved.data && saved.data.updatedAt >= local.updatedAt) adopt(saved.data)
+    else upload(local)
+  }
+
   async function load(): Promise<RomFolder> {
     void refreshSlotCounts()
     for (;;) {
       try {
-        return await readFolder()
+        const current = await readFolder()
+        await syncWithServer().catch(() => undefined)
+        return current
       } catch {
         setError(messages().library.waitingForServer)
         await wait(SERVER_RETRY_MS)
@@ -66,18 +141,32 @@ export function useGameLibrary(): GameLibrary {
   function markPlayed(name: string) {
     recordRomPlayed(name)
     setPlayedAt(loadRomPlayedAt())
+    persist()
   }
 
   function rename(name: string, nickname: string) {
     const trimmed = nickname.trim()
     storeRomNickname(name, trimmed && trimmed !== romTitle(name) ? trimmed : null)
     setNicknames(loadRomNicknames())
+    persist()
   }
 
   function changeCatalog(change: (current: RomCatalog) => RomCatalog) {
     const next = change(catalog)
     storeRomCatalog(next)
     setCatalog(next)
+    persist()
+  }
+
+  function exportData() {
+    downloadLibraryData(localData())
+  }
+
+  async function importData(file: File) {
+    const imported = await readLibraryFile(file)
+    const saved = await saveLibraryData({ ...imported, updatedAt: Date.now() })
+    setLibraryFile(saved.file)
+    if (saved.data) adopt(saved.data)
   }
 
   return {
@@ -86,12 +175,15 @@ export function useGameLibrary(): GameLibrary {
     playedAt,
     nicknames,
     catalog,
+    libraryFile,
     slotCounts,
     load,
     refresh,
     markPlayed,
     rename,
     changeCatalog,
+    exportData,
+    importData,
     refreshSlotCounts,
   }
 }
