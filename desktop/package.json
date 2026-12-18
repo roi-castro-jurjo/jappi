@@ -11,6 +11,7 @@
     "build": "node scripts/build-main.mjs",
     "typecheck": "tsc --noEmit",
     "generate-icon": "node scripts/generate-icon.mjs",
+    "generate-installer-art": "node scripts/generate-installer-art.mjs",
     "start": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
