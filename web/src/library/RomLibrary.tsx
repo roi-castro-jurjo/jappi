@@ -7,7 +7,8 @@ import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
 import { NicknameForm } from './NicknameForm'
 import { RomDetails } from './RomDetails'
 import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
-import { formatOf, megabytes, romDisplayName, romTitle } from './romNames'
+import { RomIcon } from './RomIcon'
+import { bannerTitle, formatOf, megabytes, romDisplayName, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import { TagManager } from './TagManager'
 import type { GameLibrary } from './useGameLibrary'
@@ -42,6 +43,7 @@ function matchesSearch(rom: RomFile, search: string, library: GameLibrary): bool
   const haystack = [
     rom.name,
     nicknames[rom.name] ?? '',
+    ...Object.values(rom.banner?.titles ?? {}),
     romEntry(catalog, rom.name).description,
     ...romTags(catalog, rom.name).flatMap((tag) => [tag.code, tag.name]),
   ]
@@ -217,6 +219,7 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
   const [editingName, setEditingName] = useState(false)
   const expanded = slots !== null
   const title = romTitle(rom.name)
+  const japaneseTitle = bannerTitle(rom)
 
   async function toggleSlots() {
     if (expanded) return setSlots(null)
@@ -227,6 +230,7 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
   return (
     <li className={playing ? 'rom-row current' : 'rom-row'}>
       <div className="rom-row-main">
+        <RomIcon rom={rom} size="small" />
         <div className="rom-row-info">
           {editingName ? (
             <NicknameForm
@@ -252,9 +256,11 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
             </strong>
           )}
           {nickname && <span className="rom-original-name">{title}</span>}
-          <code className="rom-path" title={rom.path}>
-            {rom.path}
-          </code>
+          {japaneseTitle && (
+            <span className="rom-banner-title" lang="ja">
+              {japaneseTitle.title}
+            </span>
+          )}
           <span className="muted">
             {formatOf(rom.name)} · {megabytes(rom.size)} MB ·{' '}
             {lastPlayed ? t.library.lastPlayed(formatSavedAt(lastPlayed)) : t.library.neverPlayed}

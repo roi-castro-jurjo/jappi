@@ -64,6 +64,8 @@ export const library: Messages['library'] = {
   details: {
     open: 'Detalls',
     back: 'Torna',
+    englishTitle: 'Títol en anglès',
+    publisher: 'Editora',
     file: 'Fitxer',
     format: 'Format',
     lastPlayed: 'Última partida',

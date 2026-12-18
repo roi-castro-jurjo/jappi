@@ -5,6 +5,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { Hono } from 'hono'
 import { ROMS_DIR } from './paths.ts'
+import { readNdsBanner, type NdsBanner } from './ndsBanner.ts'
 
 const ROM_NAME_PATTERN = /^[^\\/:*?"<>|]+\.(nds|zip|7z)$/i
 
@@ -19,6 +20,21 @@ interface RomFile {
   path: string
   size: number
   modifiedAt: number
+  banner: { titles: NdsBanner['titles'] } | null
+}
+
+const NDS_EXTENSION = /\.nds$/i
+const ICON_CACHE_SECONDS = 60 * 60 * 24 * 365
+
+const banners = new Map<string, { modifiedAt: number; banner: NdsBanner | null }>()
+
+async function bannerOf(file: string, modifiedAt: number): Promise<NdsBanner | null> {
+  if (!NDS_EXTENSION.test(file)) return null
+  const cached = banners.get(file)
+  if (cached?.modifiedAt === modifiedAt) return cached.banner
+  const banner = await readNdsBanner(file).catch(() => null)
+  banners.set(file, { modifiedAt, banner })
+  return banner
 }
 
 function romPath(name: string): string | null {
@@ -29,7 +45,14 @@ function romPath(name: string): string | null {
 async function describeRom(name: string): Promise<RomFile> {
   const file = path.join(ROMS_DIR, name)
   const info = await stat(file)
-  return { name, path: file, size: info.size, modifiedAt: info.mtimeMs }
+  const banner = await bannerOf(file, info.mtimeMs)
+  return {
+    name,
+    path: file,
+    size: info.size,
+    modifiedAt: info.mtimeMs,
+    banner: banner && { titles: banner.titles },
+  }
 }
 
 async function listRoms(): Promise<RomFile[]> {
@@ -56,6 +79,17 @@ romRoutes.post('/open-folder', async (c) => {
   await mkdir(ROMS_DIR, { recursive: true })
   spawn(command, [ROMS_DIR], { detached: true, stdio: 'ignore' }).unref()
   return c.body(null, 204)
+})
+
+romRoutes.get('/:name/icon', async (c) => {
+  const file = romPath(c.req.param('name'))
+  if (!file || !(await exists(file))) return c.json({ error: 'rom-not-found' }, 404)
+  const banner = await bannerOf(file, (await stat(file)).mtimeMs)
+  if (!banner) return c.json({ error: 'rom-icon-not-found' }, 404)
+  return c.body(new Uint8Array(banner.icon), 200, {
+    'Content-Type': 'image/png',
+    'Cache-Control': `max-age=${ICON_CACHE_SECONDS}, immutable`,
+  })
 })
 
 romRoutes.get('/:name', async (c) => {

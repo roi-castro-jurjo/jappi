@@ -64,6 +64,8 @@ export const library: Messages['library'] = {
   details: {
     open: 'Detalles',
     back: 'Volver',
+    englishTitle: 'Título en inglés',
+    publisher: 'Editora',
     file: 'Ficheiro',
     format: 'Formato',
     lastPlayed: 'Última partida',

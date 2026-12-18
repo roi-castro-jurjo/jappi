@@ -62,6 +62,8 @@ export const library = {
   details: {
     open: 'Detalles',
     back: 'Volver',
+    englishTitle: 'Título en inglés',
+    publisher: 'Editora',
     file: 'Archivo',
     format: 'Formato',
     lastPlayed: 'Última partida',

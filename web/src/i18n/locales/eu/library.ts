@@ -64,6 +64,8 @@ export const library: Messages['library'] = {
   details: {
     open: 'Xehetasunak',
     back: 'Itzuli',
+    englishTitle: 'Ingelesezko izenburua',
+    publisher: 'Argitaratzailea',
     file: 'Fitxategia',
     format: 'Formatua',
     lastPlayed: 'Azken partida',

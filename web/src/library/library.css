@@ -668,3 +668,47 @@
   margin-left: auto;
 }
 
+.rom-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  image-rendering: pixelated;
+}
+
+.rom-icon.small {
+  width: 48px;
+  height: 48px;
+}
+
+.rom-icon.large {
+  width: 96px;
+  height: 96px;
+}
+
+.rom-icon.placeholder {
+  border: 2px dashed var(--border);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+}
+
+.rom-banner-title {
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rom-details-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rom-details-heading .rom-details-title {
+  flex: 1;
+  min-width: 0;
+}
+

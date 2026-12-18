@@ -4,7 +4,8 @@ import { useI18n } from '../i18n/useI18n'
 import type { RomFile } from '../storage/romLibrary'
 import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
 import { NicknameForm } from './NicknameForm'
-import { formatOf, megabytes, romTitle } from './romNames'
+import { RomIcon } from './RomIcon'
+import { bannerTitle, formatOf, megabytes, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
 
@@ -27,6 +28,9 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
   const nickname = nicknames[rom.name]
   const title = romTitle(rom.name)
   const lastPlayed = playedAt[rom.name]
+  const japaneseTitle = bannerTitle(rom)
+  const englishTitle = bannerTitle(rom, 'en')
+  const showEnglish = englishTitle && englishTitle.title !== japaneseTitle?.title
   const assigned = entry.tagIds.flatMap((id) => catalog.tags.find((tag) => tag.id === id) ?? [])
   const available = catalog.tags.filter((tag) => !entry.tagIds.includes(tag.id))
 
@@ -47,29 +51,49 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         </button>
       </div>
 
-      <div className="rom-details-title">
-        {editingName ? (
-          <NicknameForm
-            initial={nickname ?? title}
-            placeholder={title}
-            onSave={(value) => {
-              library.rename(rom.name, value)
-              setEditingName(false)
-            }}
-            onCancel={() => setEditingName(false)}
-          />
-        ) : (
-          <h2>
-            {nickname ?? title}
-            <button className="icon-button rename" title={t.library.nickname} onClick={() => setEditingName(true)}>
-              ✎
-            </button>
-          </h2>
-        )}
-        {nickname && <span className="rom-original-name">{title}</span>}
+      <div className="rom-details-heading">
+        <RomIcon rom={rom} size="large" />
+        <div className="rom-details-title">
+          {editingName ? (
+            <NicknameForm
+              initial={nickname ?? title}
+              placeholder={title}
+              onSave={(value) => {
+                library.rename(rom.name, value)
+                setEditingName(false)
+              }}
+              onCancel={() => setEditingName(false)}
+            />
+          ) : (
+            <h2>
+              {nickname ?? title}
+              <button className="icon-button rename" title={t.library.nickname} onClick={() => setEditingName(true)}>
+                ✎
+              </button>
+            </h2>
+          )}
+          {nickname && <span className="rom-original-name">{title}</span>}
+          {japaneseTitle && (
+            <span className="rom-banner-title" lang="ja">
+              {japaneseTitle.title}
+            </span>
+          )}
+        </div>
       </div>
 
       <dl className="rom-details-facts">
+        {showEnglish && (
+          <>
+            <dt>{text.englishTitle}</dt>
+            <dd>{englishTitle.title}</dd>
+          </>
+        )}
+        {japaneseTitle?.publisher && (
+          <>
+            <dt>{text.publisher}</dt>
+            <dd>{japaneseTitle.publisher}</dd>
+          </>
+        )}
         <dt>{text.file}</dt>
         <dd>
           <code title={rom.path}>{rom.path}</code>
