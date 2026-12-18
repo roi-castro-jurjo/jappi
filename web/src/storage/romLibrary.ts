@@ -2,12 +2,21 @@ import { serverError } from '../i18n/errors'
 
 export type BannerLanguage = 'ja' | 'en' | 'fr' | 'de' | 'it' | 'es' | 'zh' | 'ko'
 
+export interface RomHeader {
+  internalTitle: string
+  gameCode: string
+  makerCode: string
+  unit: 'ds' | 'dsiEnhanced' | 'dsi'
+  revision: number
+}
+
 export interface RomFile {
   name: string
   path: string
   size: number
   modifiedAt: number
   banner: { titles: Partial<Record<BannerLanguage, string>> } | null
+  header: RomHeader | null
 }
 
 export interface RomFolder {

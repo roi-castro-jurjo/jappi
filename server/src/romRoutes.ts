@@ -7,6 +7,7 @@ import { Hono } from 'hono'
 import { LIBRARY_FILE, LibraryDataSchema, readLibraryData, writeLibraryData } from './libraryData.ts'
 import { ROMS_DIR } from './paths.ts'
 import { readNdsBanner, type NdsBanner } from './ndsBanner.ts'
+import { readNdsHeader, type NdsHeader } from './ndsHeader.ts'
 
 const ROM_NAME_PATTERN = /^[^\\/:*?"<>|]+\.(nds|zip|7z)$/i
 
@@ -22,20 +23,32 @@ interface RomFile {
   size: number
   modifiedAt: number
   banner: { titles: NdsBanner['titles'] } | null
+  header: NdsHeader | null
 }
 
 const NDS_EXTENSION = /\.nds$/i
 const ICON_CACHE_SECONDS = 60 * 60 * 24 * 365
 
-const banners = new Map<string, { modifiedAt: number; banner: NdsBanner | null }>()
+interface RomMetadata {
+  banner: NdsBanner | null
+  header: NdsHeader | null
+}
 
-async function bannerOf(file: string, modifiedAt: number): Promise<NdsBanner | null> {
-  if (!NDS_EXTENSION.test(file)) return null
-  const cached = banners.get(file)
-  if (cached?.modifiedAt === modifiedAt) return cached.banner
-  const banner = await readNdsBanner(file).catch(() => null)
-  banners.set(file, { modifiedAt, banner })
-  return banner
+const NO_METADATA: RomMetadata = { banner: null, header: null }
+
+const metadataCache = new Map<string, { modifiedAt: number; metadata: RomMetadata }>()
+
+async function metadataOf(file: string, modifiedAt: number): Promise<RomMetadata> {
+  if (!NDS_EXTENSION.test(file)) return NO_METADATA
+  const cached = metadataCache.get(file)
+  if (cached?.modifiedAt === modifiedAt) return cached.metadata
+  const [banner, header] = await Promise.all([
+    readNdsBanner(file).catch(() => null),
+    readNdsHeader(file).catch(() => null),
+  ])
+  const metadata = { banner, header }
+  metadataCache.set(file, { modifiedAt, metadata })
+  return metadata
 }
 
 function romPath(name: string): string | null {
@@ -46,13 +59,14 @@ function romPath(name: string): string | null {
 async function describeRom(name: string): Promise<RomFile> {
   const file = path.join(ROMS_DIR, name)
   const info = await stat(file)
-  const banner = await bannerOf(file, info.mtimeMs)
+  const { banner, header } = await metadataOf(file, info.mtimeMs)
   return {
     name,
     path: file,
     size: info.size,
     modifiedAt: info.mtimeMs,
     banner: banner && { titles: banner.titles },
+    header,
   }
 }
 
@@ -97,7 +111,7 @@ romRoutes.put('/library', async (c) => {
 romRoutes.get('/:name/icon', async (c) => {
   const file = romPath(c.req.param('name'))
   if (!file || !(await exists(file))) return c.json({ error: 'rom-not-found' }, 404)
-  const banner = await bannerOf(file, (await stat(file)).mtimeMs)
+  const { banner } = await metadataOf(file, (await stat(file)).mtimeMs)
   if (!banner) return c.json({ error: 'rom-icon-not-found' }, 404)
   return c.body(new Uint8Array(banner.icon), 200, {
     'Content-Type': 'image/png',

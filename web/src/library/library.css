@@ -911,3 +911,20 @@
   color: var(--accent-text);
 }
 
+.rom-details-duplicates {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--tone-yellow);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+}
+
+.rom-details-duplicates p {
+  margin: 0;
+}
+
+.rom-details-duplicates ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+

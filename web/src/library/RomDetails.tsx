@@ -10,6 +10,7 @@ import { PlayButtons } from './PlayButtons'
 import { formatPlaytime } from './playtime'
 import { RomIcon } from './RomIcon'
 import { RomStudySummary } from './RomStudySummary'
+import { RomTechnicalData } from './RomTechnicalData'
 import { bannerTitle, formatOf, megabytes, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
@@ -123,6 +124,8 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         <dt>{text.saveStates}</dt>
         <dd>{save?.count ?? 0}</dd>
       </dl>
+
+      <RomTechnicalData rom={rom} library={library} />
 
       <RomStudySummary rom={rom.name} />
 
