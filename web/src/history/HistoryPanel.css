@@ -77,18 +77,6 @@
   font-size: 0.8rem;
 }
 
-.history-delete {
-  color: var(--muted);
-}
-
-.history-delete:hover {
-  border-color: var(--danger);
-  box-shadow:
-    0 0 0 2px var(--danger),
-    0 2px 0 var(--button-shadow);
-  color: var(--danger);
-}
-
 .history-origin {
   display: flex;
   align-items: center;

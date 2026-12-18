@@ -366,7 +366,21 @@ kbd {
   box-shadow: 0 0 0 var(--button-shadow);
 }
 
-.mini-button.success {
+.mini-button.small {
+  width: 24px;
+  height: 24px;
+}
+
+.mini-button.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  box-shadow:
+    0 0 0 2px var(--danger),
+    0 2px 0 var(--button-shadow);
+  color: var(--danger);
+}
+
+.mini-button.success,
+.mini-button.favorite.active {
   --tone: var(--tone-green);
   border-color: color-mix(in oklab, var(--tone) 55%, black);
   background: linear-gradient(color-mix(in oklab, var(--tone) 72%, white) 0 50%, var(--tone) 50% 100%);
@@ -376,8 +390,16 @@ kbd {
   color: #fff;
 }
 
+.mini-button.favorite.active {
+  --tone: var(--tone-yellow);
+}
+
 .mini-button:disabled {
   cursor: default;
+}
+
+.mini-button:disabled:not(.success) {
+  opacity: 0.4;
 }
 
 .mini-button .pixel-icon {
@@ -388,8 +410,6 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
-  font-size: 0.85rem;
   cursor: pointer;
 }
 
@@ -427,10 +447,6 @@ kbd {
 
 .switch input:checked::after {
   transform: translateX(16px);
-}
-
-.switch:has(input:checked) {
-  color: var(--text);
 }
 
 .switch input:focus-visible {

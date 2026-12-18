@@ -12,6 +12,8 @@ import {
 import { deleteDiskSaveState, pushSaveState } from '../storage/saveSync'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
+import { CloseButton } from '../ui/CloseButton'
+import { PixelIcon } from '../ui/PixelIcon'
 
 type PendingAction = { slot: number; kind: 'overwrite' | 'delete' } | null
 
@@ -78,9 +80,7 @@ export function SaveStatesDialog({
 
   return (
     <dialog ref={dialog} className="app-dialog save-states-dialog" onClose={onClose}>
-      <button className="icon-button dialog-close" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
-        ✕
-      </button>
+      <CloseButton className="dialog-close" onClick={() => dialog.current?.close()} />
       <div className="dialog-body">
         <h2>{t.library.saveStates.title}</h2>
         <p className="muted">{t.library.saveStates.intro}</p>
@@ -149,8 +149,13 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
           <strong>
             {slot ? slot.name : t.library.saveStates.emptySlot(number)}
             {slot && (
-              <button className="icon-button rename" title={t.library.saveStates.rename} onClick={() => setDraftName(slot.name)}>
-                ✎
+              <button
+                className="mini-button small rename"
+                title={t.library.saveStates.rename}
+                aria-label={t.library.saveStates.rename}
+                onClick={() => setDraftName(slot.name)}
+              >
+                <PixelIcon name="pencil" />
               </button>
             )}
           </strong>

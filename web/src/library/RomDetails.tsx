@@ -14,6 +14,8 @@ import { RomTechnicalData } from './RomTechnicalData'
 import { bannerTitle, formatOf, megabytes, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
+import { PixelIcon } from '../ui/PixelIcon'
+import { CloseButton } from '../ui/CloseButton'
 
 interface RomDetailsProps {
   rom: RomFile
@@ -76,8 +78,13 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
           ) : (
             <h2>
               {nickname ?? title}
-              <button className="icon-button rename" title={t.library.nickname} onClick={() => setEditingName(true)}>
-                ✎
+              <button
+                className="mini-button small rename"
+                title={t.library.nickname}
+                aria-label={t.library.nickname}
+                onClick={() => setEditingName(true)}
+              >
+                <PixelIcon name="pencil" />
               </button>
               <FavoriteButton
                 favorite={isFavorite(catalog, rom.name)}
@@ -156,28 +163,28 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
               <TagBadge tag={tag} />
               <span className="rom-assigned-tag-name">{tag.name}</span>
               <button
-                className="icon-button"
+                className="mini-button small"
                 title={text.moveUp}
+                aria-label={text.moveUp}
                 disabled={index === 0}
                 onClick={() => changeCatalog((current) => moveRomTag(current, rom.name, tag.id, -1))}
               >
-                ▲
+                <PixelIcon name="up" />
               </button>
               <button
-                className="icon-button"
+                className="mini-button small"
                 title={text.moveDown}
+                aria-label={text.moveDown}
                 disabled={index === assigned.length - 1}
                 onClick={() => changeCatalog((current) => moveRomTag(current, rom.name, tag.id, 1))}
               >
-                ▼
+                <PixelIcon name="down" />
               </button>
-              <button
-                className="icon-button danger"
-                title={text.removeTag}
+              <CloseButton
+                className="small danger"
+                label={text.removeTag}
                 onClick={() => changeCatalog((current) => toggleRomTag(current, rom.name, tag.id))}
-              >
-                ✕
-              </button>
+              />
             </li>
           ))}
         </ul>

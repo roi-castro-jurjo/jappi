@@ -5,6 +5,7 @@ import { isDue } from './scheduler'
 import { SpeakButton } from './StudyButtons'
 import type { Grade, StudyCard } from './types'
 import type { Deck } from './useDeck'
+import { PixelIcon } from '../ui/PixelIcon'
 import './ReviewPanel.css'
 
 const GRADES: Grade[] = ['again', 'hard', 'good', 'easy']
@@ -113,12 +114,12 @@ function CardList({ cards, onDelete }: { cards: StudyCard[]; onDelete: (id: stri
             <span lang="ja">{card.front}</span>
             <span className="muted">{card.meaning}</span>
             <button
-              className="icon-button danger"
+              className="mini-button small danger"
               title={t.study.deleteCard}
               aria-label={t.study.deleteCard}
               onClick={() => onDelete(card.id)}
             >
-              ✕
+              <PixelIcon name="close" />
             </button>
           </li>
         ))}

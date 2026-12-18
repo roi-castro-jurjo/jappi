@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/useI18n'
 import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from './VoicevoxInstall'
+import { CloseButton } from '../ui/CloseButton'
 import './VoiceNotice.css'
 
 export function VoiceNotice() {
@@ -16,14 +17,7 @@ export function VoiceNotice() {
         {voiceNotice.beforeRestartCommand} <code>npm run dev</code>
         {voiceNotice.afterRestartCommand}
       </p>
-      <button
-        className="icon-button"
-        title={t.app.dialog.close}
-        aria-label={t.app.dialog.close}
-        onClick={() => setDismissed(true)}
-      >
-        ✕
-      </button>
+      <CloseButton onClick={() => setDismissed(true)} />
     </div>
   )
 }

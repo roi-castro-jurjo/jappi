@@ -14,6 +14,8 @@ import {
 } from './api'
 import type { DictionaryTarget } from './dictionaryContext'
 import './dictionary.css'
+import { CloseButton } from '../ui/CloseButton'
+import { PixelIcon } from '../ui/PixelIcon'
 
 const GAP = 6
 const MARGIN = 8
@@ -53,13 +55,14 @@ function JishoLink({ href }: { href: string }) {
   const { t } = useI18n()
   return (
     <a
-      className="icon-button dictionary-jisho"
+      className="mini-button small"
       href={href}
       target="_blank"
       rel="noreferrer"
       title={t.dictionary.openInJisho}
+      aria-label={t.dictionary.openInJisho}
     >
-      ↗
+      <PixelIcon name="external" />
     </a>
   )
 }
@@ -225,9 +228,7 @@ export function DictionaryPopover({ target, anchor, onClose }: DictionaryPopover
 
   return createPortal(
     <div ref={popover} className="dictionary-popover box" role="dialog" aria-label={t.dictionary.title} style={style}>
-      <button className="icon-button dictionary-close" aria-label={t.dictionary.close} onClick={onClose}>
-        ✕
-      </button>
+      <CloseButton className="dictionary-close" label={t.dictionary.close} onClick={onClose} />
       {target.kind === 'word' ? (
         <WordView label={target.label} queries={target.queries} />
       ) : (

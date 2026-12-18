@@ -13,9 +13,6 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  min-width: 24px;
-  height: 24px;
-  font-size: 0.7rem;
 }
 
 .dictionary-header {
@@ -28,16 +25,6 @@
 .dictionary-header h3 {
   margin: 0;
   font-size: 1.3rem;
-}
-
-.dictionary-jisho {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  color: var(--text);
-  font-size: 0.85rem;
-  text-decoration: none;
 }
 
 .dictionary-kanji-character {

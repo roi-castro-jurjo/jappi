@@ -26,6 +26,7 @@ import {
   type Voice,
 } from './serverSettings'
 import './SettingsDialog.css'
+import { CloseButton } from '../ui/CloseButton'
 
 const TYPICAL_INPUT_TOKENS = 3_400
 const TYPICAL_OUTPUT_TOKENS = 2_500
@@ -93,9 +94,7 @@ export function SettingsDialog({
     <dialog ref={dialog} className="settings-dialog" onClose={onClose}>
       <header>
         <h2>{t.settings.title}</h2>
-        <button className="icon-button" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
-          ✕
-        </button>
+        <CloseButton onClick={() => dialog.current?.close()} />
       </header>
       <div className="dialog-body">
         <LanguageSettings />

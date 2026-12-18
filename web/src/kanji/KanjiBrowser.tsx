@@ -129,7 +129,7 @@ export function KanjiBrowser({ rows, untrackedRows, onSelect }: KanjiBrowserProp
           ))}
         </select>
       </div>
-      <label className="known-toggle">
+      <label className="switch include-untracked">
         <input type="checkbox" checked={includeUntracked} onChange={(e) => setIncludeUntracked(e.target.checked)} />
         {t.kanji.browser.includeUntracked}
       </label>
