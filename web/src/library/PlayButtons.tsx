@@ -4,13 +4,27 @@ import type { RomSaveSummary } from '../storage/saveStates'
 
 interface PlayButtonsProps {
   save: RomSaveSummary | null
+  inGameSavedAt: number | null
   playing: boolean
   onPlay: (slot?: number) => void
 }
 
-export function PlayButtons({ save, playing, onPlay }: PlayButtonsProps) {
+export function PlayButtons({ save, inGameSavedAt, playing, onPlay }: PlayButtonsProps) {
   const { t } = useI18n()
   const latest = !playing && save ? save.latest : null
+  const inGameIsNewer = latest !== null && inGameSavedAt !== null && inGameSavedAt > (latest.savedAt ?? 0)
+
+  if (latest && inGameIsNewer) {
+    return (
+      <button
+        className="button primary"
+        title={t.library.continueInGameTitle(formatSavedAt(inGameSavedAt), latest.name)}
+        onClick={() => onPlay()}
+      >
+        {t.library.continue}
+      </button>
+    )
+  }
 
   return (
     <>

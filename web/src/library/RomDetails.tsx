@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatSavedAt } from '../history/format'
 import { useI18n } from '../i18n/useI18n'
+import { inGameSaveName } from '../storage/inGameSaves'
 import type { RomFile } from '../storage/romLibrary'
 import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
 import { NicknameForm } from './NicknameForm'
@@ -23,8 +24,9 @@ interface RomDetailsProps {
 export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags }: RomDetailsProps) {
   const { t } = useI18n()
   const text = t.library.details
-  const { catalog, changeCatalog, nicknames, playedAt, saves } = library
+  const { catalog, changeCatalog, nicknames, playedAt, saves, inGameSaves } = library
   const save = saves.get(rom.name) ?? null
+  const inGameSavedAt = inGameSaves.get(inGameSaveName(rom.name)) ?? null
   const entry = romEntry(catalog, rom.name)
   const [description, setDescription] = useState(entry.description)
   const [editingName, setEditingName] = useState(false)
@@ -50,7 +52,7 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
           ← {text.back}
         </button>
         <div className="library-view-actions">
-          <PlayButtons save={save} playing={playing} onPlay={onPlay} />
+          <PlayButtons save={save} inGameSavedAt={inGameSavedAt} playing={playing} onPlay={onPlay} />
         </div>
       </div>
 
@@ -107,6 +109,8 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         </dd>
         <dt>{text.lastPlayed}</dt>
         <dd>{lastPlayed ? formatSavedAt(lastPlayed) : t.library.neverPlayed}</dd>
+        <dt>{text.inGameSave}</dt>
+        <dd>{inGameSavedAt ? formatSavedAt(inGameSavedAt) : text.noInGameSave}</dd>
         <dt>{text.saveStates}</dt>
         <dd>{save?.count ?? 0}</dd>
       </dl>

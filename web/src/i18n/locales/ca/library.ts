@@ -26,6 +26,8 @@ export const library: Messages['library'] = {
   play: 'Juga',
   continue: '▶ Continua',
   continueTitle: (slot, when) => `Carrega «${slot}»${when ? `, desat ${when}` : ''}`,
+  continueInGameTitle: (when, slot) =>
+    `La partida desada al joc (${when}) és més recent que el teu darrer estat («${slot}»), així que s’engegarà el joc sense carregar cap estat.`,
   playTitle: 'Engega el joc sense carregar cap estat. Les partides desades dins del joc es conserven.',
   noStates: 'Sense estats',
   states: (count) => `Estats (${count})`,
@@ -72,6 +74,8 @@ export const library: Messages['library'] = {
     file: 'Fitxer',
     format: 'Format',
     lastPlayed: 'Última partida',
+    inGameSave: 'Partida desada al joc',
+    noInGameSave: 'sense desar',
     saveStates: 'Estats desats',
     description: 'Descripció',
     descriptionPlaceholder: 'Notes sobre el joc: de què va, en quin punt ets, què vols practicar…',

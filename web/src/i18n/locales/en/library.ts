@@ -26,6 +26,8 @@ export const library: Messages['library'] = {
   play: 'Play',
   continue: '▶ Continue',
   continueTitle: (slot, when) => `Load “${slot}”${when ? `, saved ${when}` : ''}`,
+  continueInGameTitle: (when, slot) =>
+    `Your in-game save (${when}) is newer than your latest state (“${slot}”), so the game will start without loading a state.`,
   playTitle: 'Start the game without loading a state. Your in-game saves are kept.',
   noStates: 'No states',
   states: (count) => `States (${count})`,
@@ -72,6 +74,8 @@ export const library: Messages['library'] = {
     file: 'File',
     format: 'Format',
     lastPlayed: 'Last played',
+    inGameSave: 'In-game save',
+    noInGameSave: 'none yet',
     saveStates: 'Save states',
     description: 'Description',
     descriptionPlaceholder: 'Notes about the game: what it is about, how far you are, what you want to practice…',

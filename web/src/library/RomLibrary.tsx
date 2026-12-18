@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { formatSavedAt } from '../history/format'
 import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
+import { inGameSaveName } from '../storage/inGameSaves'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type RomSaveSummary, type SaveSlot } from '../storage/saveStates'
 import { LibraryBackup } from './LibraryBackup'
@@ -64,7 +65,7 @@ export interface RomLibraryProps {
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { t } = useI18n()
-  const { folder, error, playedAt, nicknames, catalog, saves } = library
+  const { folder, error, playedAt, nicknames, catalog, saves, inGameSaves } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
   const [tagFilter, setTagFilter] = useState(ALL_TAGS)
@@ -193,6 +194,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
             save={saves.get(rom.name) ?? null}
+            inGameSavedAt={inGameSaves.get(inGameSaveName(rom.name)) ?? null}
             onPlay={(slot) => onPlay(rom.name, slot)}
             onRename={(nickname) => library.rename(rom.name, nickname)}
             onShowDetails={() => setView({ kind: 'rom', name: rom.name })}
@@ -212,12 +214,24 @@ interface RomRowProps {
   playing: boolean
   lastPlayed: number | null
   save: RomSaveSummary | null
+  inGameSavedAt: number | null
   onPlay: (slot?: number) => void
   onRename: (nickname: string) => void
   onShowDetails: () => void
 }
 
-function RomRow({ rom, nickname, tags, playing, lastPlayed, save, onPlay, onRename, onShowDetails }: RomRowProps) {
+function RomRow({
+  rom,
+  nickname,
+  tags,
+  playing,
+  lastPlayed,
+  save,
+  inGameSavedAt,
+  onPlay,
+  onRename,
+  onShowDetails,
+}: RomRowProps) {
   const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
   const [editingName, setEditingName] = useState(false)
@@ -290,7 +304,7 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, save, onPlay, onRena
           </div>
         )}
         <div className="rom-row-actions">
-          <PlayButtons save={save} playing={playing} onPlay={onPlay} />
+          <PlayButtons save={save} inGameSavedAt={inGameSavedAt} playing={playing} onPlay={onPlay} />
           <button className="button" disabled={slotCount === 0} onClick={() => void toggleSlots()}>
             {slotCount === 0 ? t.library.noStates : `${t.library.states(slotCount)} ${expanded ? '▴' : '▾'}`}
           </button>

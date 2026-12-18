@@ -24,6 +24,8 @@ export const library = {
   play: 'Jugar',
   continue: '▶ Continuar',
   continueTitle: (slot: string, when: string | null) => `Cargar «${slot}»${when ? `, guardado ${when}` : ''}`,
+  continueInGameTitle: (when: string, slot: string) =>
+    `Tu partida guardada en el juego (${when}) es más reciente que tu último estado («${slot}»), así que se arrancará el juego sin cargar ningún estado.`,
   playTitle: 'Arranca el juego sin cargar ningún estado. Tus partidas guardadas dentro del juego se conservan.',
   noStates: 'Sin estados',
   states: (count: number) => `Estados (${count})`,
@@ -70,6 +72,8 @@ export const library = {
     file: 'Archivo',
     format: 'Formato',
     lastPlayed: 'Última partida',
+    inGameSave: 'Partida guardada en el juego',
+    noInGameSave: 'sin guardar',
     saveStates: 'Estados guardados',
     description: 'Descripción',
     descriptionPlaceholder: 'Notas sobre el juego: de qué va, en qué punto vas, qué quieres practicar…',

@@ -26,6 +26,8 @@ export const library: Messages['library'] = {
   play: 'Jokatu',
   continue: '▶ Jarraitu',
   continueTitle: (slot, when) => `Kargatu «${slot}»${when ? `, ${when}(e)an gordea` : ''}`,
+  continueInGameTitle: (when, slot) =>
+    `Joko barruan gordetako partida (${when}) zure azken egoera («${slot}») baino berriagoa da; beraz, jokoa egoerarik kargatu gabe abiaraziko da.`,
   playTitle: 'Abiarazi jokoa egoerarik kargatu gabe. Joko barruan gordetako partidak mantentzen dira.',
   noStates: 'Egoerarik ez',
   states: (count) => `Egoerak (${count})`,
@@ -72,6 +74,8 @@ export const library: Messages['library'] = {
     file: 'Fitxategia',
     format: 'Formatua',
     lastPlayed: 'Azken partida',
+    inGameSave: 'Joko barruan gordetako partida',
+    noInGameSave: 'gorde gabe',
     saveStates: 'Gordetako egoerak',
     description: 'Deskribapena',
     descriptionPlaceholder: 'Jokoari buruzko oharrak: zertaz doan, non zauden, zer landu nahi duzun…',

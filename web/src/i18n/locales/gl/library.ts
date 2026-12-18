@@ -26,6 +26,8 @@ export const library: Messages['library'] = {
   play: 'Xogar',
   continue: '▶ Continuar',
   continueTitle: (slot, when) => `Cargar «${slot}»${when ? `, gardado ${when}` : ''}`,
+  continueInGameTitle: (when, slot) =>
+    `A túa partida gardada no xogo (${when}) é máis recente ca o teu último estado («${slot}»), así que se arrancará o xogo sen cargar ningún estado.`,
   playTitle: 'Arranca o xogo sen cargar ningún estado. As túas partidas gardadas dentro do xogo consérvanse.',
   noStates: 'Sen estados',
   states: (count) => `Estados (${count})`,
@@ -72,6 +74,8 @@ export const library: Messages['library'] = {
     file: 'Ficheiro',
     format: 'Formato',
     lastPlayed: 'Última partida',
+    inGameSave: 'Partida gardada no xogo',
+    noInGameSave: 'sen gardar',
     saveStates: 'Estados gardados',
     description: 'Descrición',
     descriptionPlaceholder: 'Notas sobre o xogo: de que vai, en que punto vas, que queres practicar…',
