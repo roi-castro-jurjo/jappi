@@ -411,11 +411,21 @@ kbd {
   opacity: 0.4;
 }
 
+.pixel-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--pixel-icon-width);
+  height: var(--pixel-icon-height);
+  background: currentColor;
+  mask: var(--pixel-icon) 0 0 / var(--pixel-icon-width) var(--pixel-icon-height) no-repeat;
+}
+
 .mini-button .pixel-icon {
   position: absolute;
   inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
+  width: auto;
+  height: auto;
+  mask-position: round(down, 50%, var(--device-pixel)) round(down, 50%, var(--device-pixel));
 }
 
 .switch {
