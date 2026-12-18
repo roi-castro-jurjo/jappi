@@ -3,6 +3,7 @@ import { formatSavedAt } from '../history/format'
 import { useI18n } from '../i18n/useI18n'
 import type { RomFile } from '../storage/romLibrary'
 import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
+import { NicknameForm } from './NicknameForm'
 import { formatOf, megabytes, romTitle } from './romNames'
 import { TagBadge } from './TagBadge'
 import type { GameLibrary } from './useGameLibrary'
@@ -22,6 +23,7 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
   const { catalog, changeCatalog, nicknames, playedAt, slotCounts } = library
   const entry = romEntry(catalog, rom.name)
   const [description, setDescription] = useState(entry.description)
+  const [editingName, setEditingName] = useState(false)
   const nickname = nicknames[rom.name]
   const title = romTitle(rom.name)
   const lastPlayed = playedAt[rom.name]
@@ -46,7 +48,24 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
       </div>
 
       <div className="rom-details-title">
-        <h2>{nickname ?? title}</h2>
+        {editingName ? (
+          <NicknameForm
+            initial={nickname ?? title}
+            placeholder={title}
+            onSave={(value) => {
+              library.rename(rom.name, value)
+              setEditingName(false)
+            }}
+            onCancel={() => setEditingName(false)}
+          />
+        ) : (
+          <h2>
+            {nickname ?? title}
+            <button className="icon-button rename" title={t.library.nickname} onClick={() => setEditingName(true)}>
+              ✎
+            </button>
+          </h2>
+        )}
         {nickname && <span className="rom-original-name">{title}</span>}
       </div>
 

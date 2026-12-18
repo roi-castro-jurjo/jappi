@@ -413,6 +413,15 @@
   overflow-wrap: anywhere;
 }
 
+.rom-details-title h2 .rename {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.rom-details-title .rom-nickname-form {
+  font-size: 1.2rem;
+}
+
 .rom-details-facts {
   display: grid;
   grid-template-columns: max-content 1fr;

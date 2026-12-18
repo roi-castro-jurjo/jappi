@@ -4,6 +4,7 @@ import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
 import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
+import { NicknameForm } from './NicknameForm'
 import { RomDetails } from './RomDetails'
 import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
 import { formatOf, megabytes, romDisplayName, romTitle } from './romNames'
@@ -213,14 +214,9 @@ interface RomRowProps {
 function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, onRename, onShowDetails }: RomRowProps) {
   const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
-  const [draftName, setDraftName] = useState<string | null>(null)
+  const [editingName, setEditingName] = useState(false)
   const expanded = slots !== null
   const title = romTitle(rom.name)
-
-  function commitName() {
-    if (draftName !== null) onRename(draftName)
-    setDraftName(null)
-  }
 
   async function toggleSlots() {
     if (expanded) return setSlots(null)
@@ -232,47 +228,23 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
     <li className={playing ? 'rom-row current' : 'rom-row'}>
       <div className="rom-row-main">
         <div className="rom-row-info">
-          {draftName !== null ? (
-            <form
-              className="rom-nickname-form"
-              onSubmit={(e) => {
-                e.preventDefault()
-                commitName()
+          {editingName ? (
+            <NicknameForm
+              initial={nickname ?? title}
+              placeholder={title}
+              onSave={(value) => {
+                onRename(value)
+                setEditingName(false)
               }}
-            >
-              <input
-                autoFocus
-                value={draftName}
-                maxLength={80}
-                placeholder={title}
-                aria-label={t.library.nickname}
-                onChange={(e) => setDraftName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    e.preventDefault()
-                    setDraftName(null)
-                  }
-                }}
-              />
-              <button type="submit" className="icon-button confirm" title={t.library.saveNickname}>
-                ✓
-              </button>
-              <button
-                type="button"
-                className="icon-button danger"
-                title={t.library.cancelNickname}
-                onClick={() => setDraftName(null)}
-              >
-                ✕
-              </button>
-            </form>
+              onCancel={() => setEditingName(false)}
+            />
           ) : (
             <strong>
               {nickname ?? title}
               <button
                 className="icon-button rename"
                 title={t.library.nickname}
-                onClick={() => setDraftName(nickname ?? title)}
+                onClick={() => setEditingName(true)}
               >
                 ✎
               </button>
