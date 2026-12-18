@@ -35,6 +35,7 @@ import { SaveStatesDialog } from './library/SaveStatesDialog'
 import { romDisplayName } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
 import { usePlaytimeTracker } from './library/usePlaytimeTracker'
+import { useInGameSaveBackup } from './library/useInGameSaveBackup'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
@@ -66,6 +67,7 @@ import { SettingsDialog } from './settings/SettingsDialog'
 import { recordSpending } from './spending/spendingStore'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
+import { syncInGameSave } from './storage/saveSync'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
@@ -163,6 +165,7 @@ export default function App() {
   const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
   usePlaytimeTracker(currentRom, emulator !== null && !paused, library.addPlaytime)
+  useInGameSaveBackup(emulator ? currentRom : null, core)
   const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()
@@ -228,6 +231,7 @@ export default function App() {
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
+      await syncInGameSave(name, core).catch(() => undefined)
       const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
       setFastForwardMode(loadFastForwardMode())
       if (!speedControls) disableSpeedControls(started)

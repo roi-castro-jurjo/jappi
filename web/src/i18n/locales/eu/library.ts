@@ -150,6 +150,7 @@ export const library: Messages['library'] = {
   },
   backup: {
     savedIn: 'Etiketak, deskribapenak eta ezizenak hemen gordeta:',
+    savesIn: 'Joko barruko partidak eta egoerak hemen kopiatuta:',
     notSynced: 'Etiketak, deskribapenak eta ezizenak nabigatzaile honetan bakarrik gordetzen dira zerbitzariak erantzun arte.',
     export: '⤓ Esportatu',
     import: '⤒ Inportatu',

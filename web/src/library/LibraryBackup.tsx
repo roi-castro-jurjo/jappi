@@ -34,6 +34,11 @@ export function LibraryBackup({ library }: { library: GameLibrary }) {
           text.notSynced
         )}
       </p>
+      {library.savesDirectory && (
+        <p className="muted">
+          {text.savesIn} <code title={library.savesDirectory}>{library.savesDirectory}</code>
+        </p>
+      )}
       <div className="library-backup-actions">
         <button className="button" onClick={library.exportData}>
           {text.export}

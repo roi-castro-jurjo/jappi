@@ -9,6 +9,7 @@ import {
   storeSaveSlot,
   type SaveSlot,
 } from '../storage/saveStates'
+import { deleteDiskSaveState, pushSaveState } from '../storage/saveSync'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
@@ -43,6 +44,7 @@ export function SaveStatesDialog({
 
   async function persist(slot: SaveSlot) {
     await storeSaveSlot(rom, slot)
+    void pushSaveState(rom, slot).catch(() => undefined)
     setSlots((current) => current.map((existing, index) => (index === slot.slot - 1 ? slot : existing)))
     onSlotsChanged()
   }
@@ -64,6 +66,7 @@ export function SaveStatesDialog({
     if (pending?.slot !== slot || pending.kind !== 'delete') return setPending({ slot, kind: 'delete' })
     setPending(null)
     await deleteSaveSlot(rom, slot)
+    void deleteDiskSaveState(rom, slot).catch(() => undefined)
     setSlots((current) => current.map((existing, index) => (index === slot - 1 ? null : existing)))
     onSlotsChanged()
   }

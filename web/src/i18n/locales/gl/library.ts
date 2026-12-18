@@ -150,6 +150,7 @@ export const library: Messages['library'] = {
   },
   backup: {
     savedIn: 'Etiquetas, descricións e alcumes gardados en',
+    savesIn: 'Partidas gardadas no xogo e estados copiados en',
     notSynced: 'Etiquetas, descricións e alcumes gardados só neste navegador ata que responda o servidor.',
     export: '⤓ Exportar',
     import: '⤒ Importar',

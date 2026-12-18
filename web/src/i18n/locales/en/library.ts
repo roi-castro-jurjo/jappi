@@ -150,6 +150,7 @@ export const library: Messages['library'] = {
   },
   backup: {
     savedIn: 'Tags, descriptions and nicknames saved in',
+    savesIn: 'In-game saves and save states copied to',
     notSynced: 'Tags, descriptions and nicknames are saved only in this browser until the server responds.',
     export: '⤓ Export',
     import: '⤒ Import',

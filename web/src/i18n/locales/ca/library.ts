@@ -150,6 +150,7 @@ export const library: Messages['library'] = {
   },
   backup: {
     savedIn: 'Etiquetes, descripcions i sobrenoms desats a',
+    savesIn: 'Partides desades al joc i estats copiats a',
     notSynced: 'Les etiquetes, descripcions i sobrenoms només es desen en aquest navegador fins que respongui el servidor.',
     export: '⤓ Exporta',
     import: '⤒ Importa',

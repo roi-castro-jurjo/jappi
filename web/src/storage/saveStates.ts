@@ -43,6 +43,15 @@ export async function loadSaveSlots(romName: string): Promise<(SaveSlot | null)[
   )
 }
 
+export async function loadAllSaveSlots(): Promise<Map<string, SaveSlot>> {
+  const slots = new Map<string, SaveSlot>()
+  for (const key of await listKeys('saveStates')) {
+    const stored = await getRecord<StoredSlot>('saveStates', key)
+    if (stored) slots.set(key, fromStored(Number(key.slice(key.lastIndexOf('#') + 1)), stored))
+  }
+  return slots
+}
+
 export function storeSaveSlot(romName: string, { slot, ...stored }: SaveSlot): Promise<void> {
   return putRecord('saveStates', saveStateKey(romName, slot), stored)
 }
@@ -62,11 +71,8 @@ function isNewer(candidate: SaveSlot, current: RomSaveSummary['latest']): boolea
 
 export async function summarizeSaveSlotsByRom(): Promise<Map<string, RomSaveSummary>> {
   const summaries = new Map<string, RomSaveSummary>()
-  for (const key of await listKeys('saveStates')) {
-    const stored = await getRecord<StoredSlot>('saveStates', key)
-    if (!stored) continue
+  for (const [key, slot] of await loadAllSaveSlots()) {
     const rom = romOfKey(key)
-    const slot = fromStored(Number(key.slice(key.lastIndexOf('#') + 1)), stored)
     const previous = summaries.get(rom)
     summaries.set(rom, {
       count: (previous?.count ?? 0) + 1,

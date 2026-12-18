@@ -22,6 +22,7 @@ import {
 } from '../storage/libraryData'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
 import { loadInGameSaveTimes } from '../storage/inGameSaves'
+import { syncSaveStates } from '../storage/saveSync'
 import { summarizeSaveSlotsByRom, type RomSaveSummary } from '../storage/saveStates'
 import { mergePlaytime } from './playtime'
 import { loadRomCatalog, storeRomCatalog, type RomCatalog } from './romCatalog'
@@ -37,6 +38,7 @@ export interface GameLibrary {
   nicknames: Record<string, string>
   catalog: RomCatalog
   libraryFile: string | null
+  savesDirectory: string | null
   saves: Map<string, RomSaveSummary>
   inGameSaves: Map<string, number>
   load: () => Promise<RomFolder>
@@ -87,6 +89,7 @@ export function useGameLibrary(): GameLibrary {
   const [nicknames, setNicknames] = useState(loadRomNicknames)
   const [catalog, setCatalog] = useState(loadRomCatalog)
   const [libraryFile, setLibraryFile] = useState<string | null>(null)
+  const [savesDirectory, setSavesDirectory] = useState<string | null>(null)
   const [saves, setSaves] = useState(new Map<string, RomSaveSummary>())
   const [inGameSaves, setInGameSaves] = useState(new Map<string, number>())
 
@@ -145,6 +148,8 @@ export function useGameLibrary(): GameLibrary {
       try {
         const current = await readFolder()
         await syncWithServer().catch(() => undefined)
+        await syncSaveStates().then(setSavesDirectory, () => undefined)
+        void refreshSlotCounts()
         return current
       } catch {
         setError(messages().library.waitingForServer)
@@ -204,6 +209,7 @@ export function useGameLibrary(): GameLibrary {
     nicknames,
     catalog,
     libraryFile,
+    savesDirectory,
     saves,
     inGameSaves,
     load,

@@ -148,6 +148,7 @@ export const library = {
   },
   backup: {
     savedIn: 'Etiquetas, descripciones y motes guardados en',
+    savesIn: 'Partidas guardadas en el juego y estados copiados en',
     notSynced: 'Etiquetas, descripciones y motes guardados solo en este navegador hasta que responda el servidor.',
     export: '⤓ Exportar',
     import: '⤒ Importar',
