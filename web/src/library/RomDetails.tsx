@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/useI18n'
 import type { RomFile } from '../storage/romLibrary'
 import { describeRom, moveRomTag, romEntry, toggleRomTag } from './romCatalog'
 import { NicknameForm } from './NicknameForm'
+import { PlayButtons } from './PlayButtons'
 import { RomIcon } from './RomIcon'
 import { RomStudySummary } from './RomStudySummary'
 import { bannerTitle, formatOf, megabytes, romTitle } from './romNames'
@@ -14,7 +15,7 @@ interface RomDetailsProps {
   rom: RomFile
   library: GameLibrary
   playing: boolean
-  onPlay: () => void
+  onPlay: (slot?: number) => void
   onBack: () => void
   onManageTags: () => void
 }
@@ -22,7 +23,8 @@ interface RomDetailsProps {
 export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags }: RomDetailsProps) {
   const { t } = useI18n()
   const text = t.library.details
-  const { catalog, changeCatalog, nicknames, playedAt, slotCounts } = library
+  const { catalog, changeCatalog, nicknames, playedAt, saves } = library
+  const save = saves.get(rom.name) ?? null
   const entry = romEntry(catalog, rom.name)
   const [description, setDescription] = useState(entry.description)
   const [editingName, setEditingName] = useState(false)
@@ -47,9 +49,9 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         <button className="button" onClick={onBack}>
           ← {text.back}
         </button>
-        <button className="button primary" disabled={playing} onClick={onPlay}>
-          {playing ? t.library.inGame : t.library.play}
-        </button>
+        <div className="library-view-actions">
+          <PlayButtons save={save} playing={playing} onPlay={onPlay} />
+        </div>
       </div>
 
       <div className="rom-details-heading">
@@ -106,7 +108,7 @@ export function RomDetails({ rom, library, playing, onPlay, onBack, onManageTags
         <dt>{text.lastPlayed}</dt>
         <dd>{lastPlayed ? formatSavedAt(lastPlayed) : t.library.neverPlayed}</dd>
         <dt>{text.saveStates}</dt>
-        <dd>{slotCounts.get(rom.name) ?? 0}</dd>
+        <dd>{save?.count ?? 0}</dd>
       </dl>
 
       <RomStudySummary rom={rom.name} />

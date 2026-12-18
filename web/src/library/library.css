@@ -781,3 +781,8 @@
   font-size: 0.78rem;
 }
 
+.library-view-actions {
+  display: flex;
+  gap: 8px;
+}
+

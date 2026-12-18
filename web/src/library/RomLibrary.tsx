@@ -3,9 +3,10 @@ import { formatSavedAt } from '../history/format'
 import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
-import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
+import { loadSaveSlots, type RomSaveSummary, type SaveSlot } from '../storage/saveStates'
 import { LibraryBackup } from './LibraryBackup'
 import { NicknameForm } from './NicknameForm'
+import { PlayButtons } from './PlayButtons'
 import { RomDetails } from './RomDetails'
 import { romEntry, romTags, VISIBLE_TAGS, type RomCatalog, type RomTag } from './romCatalog'
 import { RomIcon } from './RomIcon'
@@ -63,7 +64,7 @@ export interface RomLibraryProps {
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { t } = useI18n()
-  const { folder, error, playedAt, nicknames, catalog, slotCounts } = library
+  const { folder, error, playedAt, nicknames, catalog, saves } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
   const [tagFilter, setTagFilter] = useState(ALL_TAGS)
@@ -108,7 +109,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
           rom={detailedRom}
           library={library}
           playing={detailedRom.name === currentRom}
-          onPlay={() => onPlay(detailedRom.name)}
+          onPlay={(slot) => onPlay(detailedRom.name, slot)}
           onBack={() => setView({ kind: 'list' })}
           onManageTags={() => setView({ kind: 'tags', returnTo: detailedRom.name })}
         />
@@ -191,7 +192,7 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
             tags={romTags(catalog, rom.name)}
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
-            slotCount={slotCounts.get(rom.name) ?? 0}
+            save={saves.get(rom.name) ?? null}
             onPlay={(slot) => onPlay(rom.name, slot)}
             onRename={(nickname) => library.rename(rom.name, nickname)}
             onShowDetails={() => setView({ kind: 'rom', name: rom.name })}
@@ -210,17 +211,18 @@ interface RomRowProps {
   tags: RomTag[]
   playing: boolean
   lastPlayed: number | null
-  slotCount: number
+  save: RomSaveSummary | null
   onPlay: (slot?: number) => void
   onRename: (nickname: string) => void
   onShowDetails: () => void
 }
 
-function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, onRename, onShowDetails }: RomRowProps) {
+function RomRow({ rom, nickname, tags, playing, lastPlayed, save, onPlay, onRename, onShowDetails }: RomRowProps) {
   const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
   const [editingName, setEditingName] = useState(false)
   const expanded = slots !== null
+  const slotCount = save?.count ?? 0
   const title = romTitle(rom.name)
   const japaneseTitle = bannerTitle(rom)
 
@@ -288,9 +290,7 @@ function RomRow({ rom, nickname, tags, playing, lastPlayed, slotCount, onPlay, o
           </div>
         )}
         <div className="rom-row-actions">
-          <button className="button primary" disabled={playing} onClick={() => onPlay()}>
-            {playing ? t.library.inGame : t.library.play}
-          </button>
+          <PlayButtons save={save} playing={playing} onPlay={onPlay} />
           <button className="button" disabled={slotCount === 0} onClick={() => void toggleSlots()}>
             {slotCount === 0 ? t.library.noStates : `${t.library.states(slotCount)} ${expanded ? '▴' : '▾'}`}
           </button>

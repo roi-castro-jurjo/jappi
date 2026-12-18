@@ -51,11 +51,30 @@ export function deleteSaveSlot(romName: string, slot: number): Promise<void> {
   return deleteRecord('saveStates', saveStateKey(romName, slot))
 }
 
-export async function countSaveSlotsByRom(): Promise<Map<string, number>> {
-  const counts = new Map<string, number>()
+export interface RomSaveSummary {
+  count: number
+  latest: Pick<SaveSlot, 'slot' | 'name' | 'savedAt'>
+}
+
+function isNewer(candidate: SaveSlot, current: RomSaveSummary['latest']): boolean {
+  return (candidate.savedAt ?? 0) > (current.savedAt ?? 0)
+}
+
+export async function summarizeSaveSlotsByRom(): Promise<Map<string, RomSaveSummary>> {
+  const summaries = new Map<string, RomSaveSummary>()
   for (const key of await listKeys('saveStates')) {
+    const stored = await getRecord<StoredSlot>('saveStates', key)
+    if (!stored) continue
     const rom = romOfKey(key)
-    counts.set(rom, (counts.get(rom) ?? 0) + 1)
+    const slot = fromStored(Number(key.slice(key.lastIndexOf('#') + 1)), stored)
+    const previous = summaries.get(rom)
+    summaries.set(rom, {
+      count: (previous?.count ?? 0) + 1,
+      latest:
+        previous && !isNewer(slot, previous.latest)
+          ? previous.latest
+          : { slot: slot.slot, name: slot.name, savedAt: slot.savedAt },
+    })
   }
-  return counts
+  return summaries
 }

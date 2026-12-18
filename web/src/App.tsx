@@ -470,7 +470,10 @@ export default function App() {
         >
           <p>
             {pendingRestart.kind === 'rom'
-              ? t.app.restart.romBody(currentRom ?? '', pendingRestart.name)
+              ? t.app.restart.romBody(
+                  currentRom ? romDisplayName(currentRom, library.nicknames) : '',
+                  romDisplayName(pendingRestart.name, library.nicknames),
+                )
               : t.app.restart.coreBody(pendingRestart.core)}
           </p>
           <p>{t.app.restart.unsavedWarning}</p>

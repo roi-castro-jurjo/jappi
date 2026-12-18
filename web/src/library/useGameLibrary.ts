@@ -19,7 +19,7 @@ import {
   type LibraryData,
 } from '../storage/libraryData'
 import { listRomFolder, type RomFolder } from '../storage/romLibrary'
-import { countSaveSlotsByRom } from '../storage/saveStates'
+import { summarizeSaveSlotsByRom, type RomSaveSummary } from '../storage/saveStates'
 import { loadRomCatalog, storeRomCatalog, type RomCatalog } from './romCatalog'
 import { romTitle } from './romNames'
 
@@ -32,7 +32,7 @@ export interface GameLibrary {
   nicknames: Record<string, string>
   catalog: RomCatalog
   libraryFile: string | null
-  slotCounts: Map<string, number>
+  saves: Map<string, RomSaveSummary>
   load: () => Promise<RomFolder>
   refresh: () => Promise<void>
   markPlayed: (name: string) => void
@@ -77,10 +77,10 @@ export function useGameLibrary(): GameLibrary {
   const [nicknames, setNicknames] = useState(loadRomNicknames)
   const [catalog, setCatalog] = useState(loadRomCatalog)
   const [libraryFile, setLibraryFile] = useState<string | null>(null)
-  const [slotCounts, setSlotCounts] = useState(new Map<string, number>())
+  const [saves, setSaves] = useState(new Map<string, RomSaveSummary>())
 
   async function refreshSlotCounts() {
-    setSlotCounts(await countSaveSlotsByRom())
+    setSaves(await summarizeSaveSlotsByRom())
   }
 
   async function readFolder(): Promise<RomFolder> {
@@ -176,7 +176,7 @@ export function useGameLibrary(): GameLibrary {
     nicknames,
     catalog,
     libraryFile,
-    slotCounts,
+    saves,
     load,
     refresh,
     markPlayed,
