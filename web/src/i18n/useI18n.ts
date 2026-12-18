@@ -6,7 +6,7 @@ import { getLanguage, messagesFor, setLanguage, subscribeToLanguage } from './st
 export interface I18n {
   t: Messages
   language: Language
-  setLanguage: (language: Language) => void
+  setLanguage: (language: Language) => Promise<void>
 }
 
 export function useI18n(): I18n {

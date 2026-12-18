@@ -10,6 +10,7 @@ import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { EmulatorSettings } from './EmulatorSettings'
+import { StudySettings } from './StudySettings'
 import { loadWanikaniToken, storeWanikaniToken, type FpsDisplay } from './localSettings'
 import { modelName } from './modelName'
 import { SpendingDialog } from '../spending/SpendingDialog'
@@ -46,10 +47,12 @@ interface SettingsDialogProps {
   emulator: DsEmulator | null
   focusApiKey?: boolean
   speedControls: boolean
+  smartFurigana: boolean
   fpsDisplay: FpsDisplay
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  onSmartFuriganaChange: (enabled: boolean) => void
   onFpsDisplayChange: (display: FpsDisplay) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
@@ -60,10 +63,12 @@ export function SettingsDialog({
   emulator,
   focusApiKey = false,
   speedControls,
+  smartFurigana,
   fpsDisplay,
   voiceAvailable,
   onCoreChange,
   onSpeedControlsChange,
+  onSmartFuriganaChange,
   onFpsDisplayChange,
   onResetProgress,
   onClose,
@@ -101,6 +106,7 @@ export function SettingsDialog({
             <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
           </>
         )}
+        <StudySettings smartFurigana={smartFurigana} onSmartFuriganaChange={onSmartFuriganaChange} />
         <WanikaniSettings />
         <EmulatorSettings
           core={core}
@@ -138,7 +144,7 @@ function LanguageSettings() {
               className="language-option"
               lang={code}
               aria-pressed={code === language}
-              onClick={() => setLanguage(code)}
+              onClick={() => void setLanguage(code)}
             >
               <LanguageFlag language={code} />
               {name}

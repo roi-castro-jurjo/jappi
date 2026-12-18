@@ -119,6 +119,12 @@ export const settings: Messages['settings'] = {
     missingDownloadBefore: 'VOICEVOX ez dago instalatuta. Ahoskera entzuteko, deskargatu hemendik: ',
     missingAfter: '.',
   },
+  study: {
+    title: 'Ikasketa',
+    smartFurigana: 'Furigana adimenduna',
+    smartFuriganaHint:
+      'Oraindik ez dakizkizun kanjien gainean bakarrik erakusten du irakurketa: «Badakit» markatutakoek edo WaniKanin edo errepaso-sortan guru mailara iritsitakoek ez dute izango. Pasatu sagua gainetik ikusteko.',
+  },
   wanikani: {
     token: 'APIaren token pertsonala',
     optional: 'Aukerakoa',

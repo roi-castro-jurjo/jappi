@@ -41,6 +41,7 @@ import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
+import { useLearnedKanji } from './kanji/useLearnedKanji'
 import { useWanikaniAutoSync } from './kanji/useWanikaniAutoSync'
 import { WanikaniSyncToast } from './kanji/WanikaniSyncToast'
 import {
@@ -51,11 +52,13 @@ import {
   loadPracticeMode,
   loadPreferredCore,
   loadFpsDisplay,
+  loadSmartFurigana,
   loadSpeedControls,
   loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
   storeFpsDisplay,
+  storeSmartFurigana,
   storeSpeedControls,
   storeTutorialSeen,
   type FpsDisplay,
@@ -149,6 +152,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
   const [speedControls, setSpeedControls] = useState(loadSpeedControls)
+  const [smartFurigana, setSmartFurigana] = useState(loadSmartFurigana)
   const [fpsDisplay, setFpsDisplay] = useState(loadFpsDisplay)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
@@ -171,6 +175,7 @@ export default function App() {
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
   const wanikaniAutoSync = useWanikaniAutoSync(kanjiProgress)
+  const learnedKanji = useLearnedKanji(kanjiProgress.progress, deck.cards, smartFurigana)
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {
@@ -178,6 +183,8 @@ export default function App() {
     canSpeak,
     saveCard: (card) => void deck.addCard(card),
     knownKanji: kanjiProgress.knownKanji,
+    learnedKanji,
+    smartFurigana,
     setKanjiKnown: (character, known) => void kanjiProgress.setKnown(character, known),
   }
   const tourSample = tutorial === 'tour' && (tourStep === 'analysis' || tourStep === 'review') ? tourStep : null
@@ -318,6 +325,11 @@ export default function App() {
   function changePracticeMode(enabled: boolean) {
     storePracticeMode(enabled)
     setPracticeMode(enabled)
+  }
+
+  function changeSmartFurigana(enabled: boolean) {
+    storeSmartFurigana(enabled)
+    setSmartFurigana(enabled)
   }
 
   function changeFpsDisplay(display: FpsDisplay) {
@@ -542,6 +554,8 @@ export default function App() {
           focusApiKey={focusApiKey}
           speedControls={speedControls}
           onSpeedControlsChange={changeSpeedControls}
+          smartFurigana={smartFurigana}
+          onSmartFuriganaChange={changeSmartFurigana}
           fpsDisplay={fpsDisplay}
           onFpsDisplayChange={changeFpsDisplay}
           voiceAvailable={canSpeak}
