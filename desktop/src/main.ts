@@ -10,6 +10,12 @@ function webDir(): string {
   return app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(app.getAppPath(), '..', 'web', 'dist')
 }
 
+function dictionaryFile(): string {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'dictionary.jsonl.gz')
+    : path.join(app.getAppPath(), '..', 'server', 'dictionary', 'dictionary.jsonl.gz')
+}
+
 function windowIcon(): string {
   return app.isPackaged ? path.join(process.resourcesPath, 'icon.png') : path.join(app.getAppPath(), 'build', 'icon.png')
 }
@@ -20,6 +26,7 @@ function prepareServerEnvironment() {
   mkdirSync(romsDir, { recursive: true })
   process.env.JAPPI_DATA_DIR = dataDir
   process.env.JAPPI_ROMS_DIR = romsDir
+  process.env.JAPPI_DICTIONARY_FILE = dictionaryFile()
   const settingsFile = path.join(dataDir, 'settings.env')
   if (existsSync(settingsFile)) process.loadEnvFile(settingsFile)
 }

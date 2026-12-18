@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { useDictionary } from '../dictionary/dictionaryContext'
+import { KanjiText } from '../dictionary/KanjiText'
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
 import { cardFromWord, wordCardId } from '../study/cards'
 import { SaveCardButton, SpeakButton, type StudyActions } from '../study/StudyButtons'
 import type { FuriganaSegment, Line, Word } from './types'
@@ -13,56 +16,105 @@ function spokenText(line: Line): string {
   return line.furigana.map((segment) => segment.reading ?? segment.text).join('')
 }
 
-function TextWithFurigana({ line, showReadings }: { line: Line; showReadings: boolean }) {
-  if (!segmentsMatchText(line.furigana, line.text)) return <>{line.text}</>
+const KANJI = /\p{Script=Han}/gu
+
+function readsOnlyKnownKanji(text: string, knownKanji: Set<string>): boolean {
+  const kanji = text.match(KANJI)
+  return !!kanji && kanji.every((character) => knownKanji.has(character))
+}
+
+function readingClass(text: string, showReadings: boolean, hiddenKanji: Set<string> | null): string | undefined {
+  if (!showReadings) return 'hidden-reading'
+  if (hiddenKanji && readsOnlyKnownKanji(text, hiddenKanji)) return 'known-reading'
+  return undefined
+}
+
+interface TextWithFuriganaProps {
+  line: Line
+  showReadings: boolean
+  hiddenKanji: Set<string> | null
+}
+
+function TextWithFurigana({ line, showReadings, hiddenKanji }: TextWithFuriganaProps) {
+  if (!segmentsMatchText(line.furigana, line.text)) return <KanjiText text={line.text} />
   return (
     <>
       {line.furigana.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
-            {segment.text}
-            <rt className={showReadings ? undefined : 'hidden-reading'}>{segment.reading}</rt>
+            <KanjiText text={segment.text} />
+            <rt className={readingClass(segment.text, showReadings, hiddenKanji)}>{segment.reading}</rt>
           </ruby>
         ) : (
-          segment.text
+          <KanjiText key={index} text={segment.text} />
         ),
       )}
     </>
   )
 }
 
+function dictionaryQueries(word: Word): string[] {
+  const queries = [word.dictionaryForm, word.kanji, word.surface, word.reading]
+  return [...new Set(queries.filter((query) => !!query))] as string[]
+}
+
+function LookUpButton({ word }: { word: Word }) {
+  const { t } = useI18n()
+  const open = useDictionary()
+  const label = t.dictionary.lookUpWord(word.dictionaryForm)
+  return (
+    <button
+      className="mini-button"
+      title={label}
+      aria-label={label}
+      onClick={(event) =>
+        open({ kind: 'word', label: word.dictionaryForm, queries: dictionaryQueries(word) }, event.currentTarget)
+      }
+    >
+      <PixelIcon name="search" />
+    </button>
+  )
+}
+
+function WordDetails({ word }: { word: Word }) {
+  const partOfSpeech = word.meaning.toLowerCase().includes(word.partOfSpeech.toLowerCase()) ? null : word.partOfSpeech
+  const dictionaryForm = word.dictionaryForm !== word.surface ? word.dictionaryForm : null
+  if (!partOfSpeech && !dictionaryForm) return null
+  return (
+    <p className="word-details">
+      {partOfSpeech}
+      {partOfSpeech && dictionaryForm && ' · '}
+      {dictionaryForm && <span lang="ja">{dictionaryForm}</span>}
+    </p>
+  )
+}
+
 function WordItem({ word, line, study }: { word: Word; line: Line; study: StudyActions }) {
-  const showDictionaryForm = word.dictionaryForm !== word.surface
   return (
     <li>
-      <SpeakButton text={word.reading} canSpeak={study.canSpeak} />
-      <SaveCardButton
-        saved={study.savedIds.has(wordCardId(word))}
-        onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
-      />
-      <span className="word-surface" lang="ja">
-        {word.surface}
-      </span>
-      {word.kanji && (
-        <span className="word-kanji" lang="ja">
-          {word.kanji}
-        </span>
-      )}
-      <span className="word-reading" lang="ja">
-        {word.reading}
-      </span>
-      <span className="word-romaji">{word.romaji}</span>
-      <span className="word-meaning">{word.meaning}</span>
-      <span className="word-pos">
-        {word.partOfSpeech}
-        {showDictionaryForm && (
-          <>
-            {' · '}
-            <span lang="ja">{word.dictionaryForm}</span>
-          </>
-        )}
-      </span>
-      {word.note && <span className="word-note">{word.note}</span>}
+      <div className="word-actions">
+        <SpeakButton text={word.reading} canSpeak={study.canSpeak} />
+        <SaveCardButton
+          saved={study.savedIds.has(wordCardId(word))}
+          onSave={() => study.saveCard(cardFromWord(word, line, Date.now()))}
+        />
+        <LookUpButton word={word} />
+      </div>
+      <div className="word-body">
+        <p>
+          <span className="word-surface" lang="ja">
+            {word.surface}
+          </span>
+          {word.reading !== word.surface && (
+            <span className="word-reading" lang="ja" title={word.romaji}>
+              {word.reading}
+            </span>
+          )}
+          <span className="word-meaning">{word.meaning}</span>
+        </p>
+        <WordDetails word={word} />
+        {word.note && <p className="word-note">{word.note}</p>}
+      </div>
     </li>
   )
 }
@@ -103,14 +155,18 @@ export function LineCard({ line, practiceMode, study }: LineCardProps) {
     <article className="line">
       <div className="line-heading">
         <p className="japanese" lang="ja">
-          <TextWithFurigana line={line} showReadings={showAnswers} />
+          <TextWithFurigana
+            line={line}
+            showReadings={showAnswers}
+            hiddenKanji={study.smartFurigana ? study.learnedKanji : null}
+          />
         </p>
         <SpeakButton text={spokenText(line)} canSpeak={study.canSpeak} />
       </div>
       {showAnswers ? (
         <LineAnswers line={line} study={study} />
       ) : (
-        <button className="reveal" onClick={() => setRevealed(true)}>
+        <button className="button small reveal" onClick={() => setRevealed(true)}>
           {t.analysis.line.reveal}
         </button>
       )}

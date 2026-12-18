@@ -1,0 +1,56 @@
+import type { Messages } from '../es'
+
+export const dictionary: Messages['dictionary'] = {
+  title: 'Hiztegia',
+  lookUpWord: (word) => `Bilatu «${word}» hiztegian`,
+  lookUpKanji: (kanji) => `Ikusi ${kanji} kanjia hiztegian`,
+  loading: 'Bilatzen…',
+  notFound: 'Ez dago hiztegian.',
+  unavailable: 'Hiztegia ez dago erabilgarri une honetan.',
+  openInJisho: 'Ireki Jisho.org-en',
+  close: 'Itxi',
+  common: 'ohikoa',
+  englishFallback: 'Hiztegian ez dago gaztelaniazko itzulpenik; ingelesez erakusten da.',
+  onyomi: 'On',
+  kunyomi: 'Kun',
+  nanori: 'Izenak',
+  strokes: (count) => `${count} trazu`,
+  grade: (grade) =>
+    grade <= 6
+      ? `Lehen hezkuntzako ${grade}. maila`
+      : grade === 8
+        ? 'Jōyō, bigarren hezkuntza'
+        : 'Jinmeiyō, izenetarako',
+  jlpt: (level) => `JLPT ${level}`,
+  frequency: (rank) => `${rank}. maiztasunean`,
+  partsOfSpeech: {
+    n: 'izena',
+    pn: 'izenordaina',
+    v1: 'ichidan aditza',
+    v5: 'godan aditza',
+    vs: 'する aditza',
+    vk: 'くる aditza',
+    vz: 'ずる aditza',
+    vt: 'iragankorra',
+    vi: 'iragangaitza',
+    'adj-i': 'い adjektiboa',
+    'adj-na': 'な adjektiboa',
+    'adj-no': 'の duen izena',
+    'adj-t': 'たる adjektiboa',
+    adv: 'adberbioa',
+    'adv-to': 'と duen adberbioa',
+    prt: 'partikula',
+    exp: 'esapidea',
+    int: 'interjekzioa',
+    conj: 'juntagailua',
+    ctr: 'zenbatzailea',
+    suf: 'atzizkia',
+    pref: 'aurrizkia',
+    'aux-v': 'aditz laguntzailea',
+    'aux-adj': 'adjektibo laguntzailea',
+    num: 'zenbakia',
+    cop: 'kopula',
+    'n-suf': 'izen-atzizkia',
+    'n-pref': 'izen-aurrizkia',
+  },
+}

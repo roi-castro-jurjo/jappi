@@ -10,6 +10,7 @@ import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
 import { EmulatorSettings } from './EmulatorSettings'
+import { StudySettings } from './StudySettings'
 import { loadWanikaniToken, storeWanikaniToken, type FpsDisplay } from './localSettings'
 import { modelName } from './modelName'
 import { SpendingDialog } from '../spending/SpendingDialog'
@@ -25,6 +26,7 @@ import {
   type Voice,
 } from './serverSettings'
 import './SettingsDialog.css'
+import { CloseButton } from '../ui/CloseButton'
 
 const TYPICAL_INPUT_TOKENS = 3_400
 const TYPICAL_OUTPUT_TOKENS = 2_500
@@ -46,10 +48,12 @@ interface SettingsDialogProps {
   emulator: DsEmulator | null
   focusApiKey?: boolean
   speedControls: boolean
+  smartFurigana: boolean
   fpsDisplay: FpsDisplay
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
   onSpeedControlsChange: (enabled: boolean) => void
+  onSmartFuriganaChange: (enabled: boolean) => void
   onFpsDisplayChange: (display: FpsDisplay) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
@@ -60,10 +64,12 @@ export function SettingsDialog({
   emulator,
   focusApiKey = false,
   speedControls,
+  smartFurigana,
   fpsDisplay,
   voiceAvailable,
   onCoreChange,
   onSpeedControlsChange,
+  onSmartFuriganaChange,
   onFpsDisplayChange,
   onResetProgress,
   onClose,
@@ -88,9 +94,7 @@ export function SettingsDialog({
     <dialog ref={dialog} className="settings-dialog" onClose={onClose}>
       <header>
         <h2>{t.settings.title}</h2>
-        <button className="icon-button" aria-label={t.app.dialog.close} onClick={() => dialog.current?.close()}>
-          ✕
-        </button>
+        <CloseButton onClick={() => dialog.current?.close()} />
       </header>
       <div className="dialog-body">
         <LanguageSettings />
@@ -101,6 +105,7 @@ export function SettingsDialog({
             <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
           </>
         )}
+        <StudySettings smartFurigana={smartFurigana} onSmartFuriganaChange={onSmartFuriganaChange} />
         <WanikaniSettings />
         <EmulatorSettings
           core={core}
@@ -138,7 +143,7 @@ function LanguageSettings() {
               className="language-option"
               lang={code}
               aria-pressed={code === language}
-              onClick={() => setLanguage(code)}
+              onClick={() => void setLanguage(code)}
             >
               <LanguageFlag language={code} />
               {name}

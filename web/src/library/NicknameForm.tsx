@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/useI18n'
+import { PixelIcon } from '../ui/PixelIcon'
+import { CloseButton } from '../ui/CloseButton'
 
 interface NicknameFormProps {
   initial: string
@@ -34,12 +36,15 @@ export function NicknameForm({ initial, placeholder, onSave, onCancel }: Nicknam
           }
         }}
       />
-      <button type="submit" className="icon-button confirm" title={t.library.saveNickname}>
-        ✓
+      <button
+        type="submit"
+        className="mini-button success"
+        title={t.library.saveNickname}
+        aria-label={t.library.saveNickname}
+      >
+        <PixelIcon name="check" />
       </button>
-      <button type="button" className="icon-button danger" title={t.library.cancelNickname} onClick={onCancel}>
-        ✕
-      </button>
+      <CloseButton className="danger" label={t.library.cancelNickname} onClick={onCancel} />
     </form>
   )
 }

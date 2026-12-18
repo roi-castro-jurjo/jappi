@@ -20,6 +20,7 @@ import { EMPTY_TAG_FILTER, matchesTagFilter, withoutMissingTags } from './tagFil
 import { TagManager } from './TagManager'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
+import { PixelIcon } from '../ui/PixelIcon'
 import './library.css'
 
 const SORT_ORDERS = ['recent', 'playtime', 'name', 'size', 'tag'] as const
@@ -270,11 +271,12 @@ function RomRow({
             <strong>
               {nickname ?? title}
               <button
-                className="icon-button rename"
+                className="mini-button small rename"
                 title={t.library.nickname}
+                aria-label={t.library.nickname}
                 onClick={() => setEditingName(true)}
               >
-                ✎
+                <PixelIcon name="pencil" />
               </button>
               <FavoriteButton favorite={favorite} onToggle={onToggleFavorite} />
               {playing && <span className="rom-badge">{t.library.playingBadge}</span>}

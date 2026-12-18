@@ -117,6 +117,12 @@ export const settings = {
     missingDownloadBefore: 'VOICEVOX no está instalado. Descárgalo de ',
     missingAfter: ' para escuchar la pronunciación.',
   },
+  study: {
+    title: 'Estudio',
+    smartFurigana: 'Furigana inteligente',
+    smartFuriganaHint:
+      'Solo muestra la lectura encima de los kanji que aún no sabes: los marcados con «Lo sé» o que hayas llevado a guru en WaniKani o en tu mazo de repaso se quedan sin ella. Pasa el ratón por encima para verla.',
+  },
   wanikani: {
     token: 'Token personal de la API',
     optional: 'Opcional',

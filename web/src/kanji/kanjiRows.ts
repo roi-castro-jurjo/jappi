@@ -53,6 +53,14 @@ export class KanjiRowFactory {
     return [...characters].map((character) => this.rowFor(character))
   }
 
+  learnedCharacters(): Set<string> {
+    return new Set(
+      this.trackedRows()
+        .filter(isLearned)
+        .map((row) => row.progress.character),
+    )
+  }
+
   untrackedJlptRows(): KanjiRow[] {
     return allJlptKanji()
       .map((character) => this.rowFor(character))

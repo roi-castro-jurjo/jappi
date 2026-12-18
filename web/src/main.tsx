@@ -4,11 +4,17 @@ import '@fontsource/dotgothic16'
 import './index.css'
 import App from './App.tsx'
 import { applyAppearance, loadAppearance } from './appearance/appearance'
+import { DictionaryProvider } from './dictionary/DictionaryProvider'
+import { getLanguage, loadLanguage } from './i18n/store'
 
 applyAppearance(loadAppearance())
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+void loadLanguage(getLanguage()).then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <DictionaryProvider>
+        <App />
+      </DictionaryProvider>
+    </StrictMode>,
+  ),
 )

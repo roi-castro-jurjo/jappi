@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { CloseButton } from './CloseButton'
 import './FloatingWindow.css'
 
 interface FloatingWindowProps {
@@ -60,9 +61,7 @@ export function FloatingWindow({ title, closeLabel, onClose, children }: Floatin
         onPointerCancel={endDrag}
       >
         <strong>{title}</strong>
-        <button className="icon-button" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
-          ✕
-        </button>
+        <CloseButton label={closeLabel} onClick={onClose} />
       </header>
       <div className="floating-window-body">{children}</div>
     </section>

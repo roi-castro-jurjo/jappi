@@ -31,6 +31,10 @@
   line-height: 2.2;
 }
 
+.japanese .dictionary-kanji {
+  line-height: 1.2;
+}
+
 .translation {
   padding-left: 10px;
   border-left: 4px solid var(--select);
@@ -48,7 +52,31 @@
   font-size: 0.9rem;
 }
 
+.words {
+  gap: 10px;
+}
+
 .words li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.word-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.word-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.word-body > p:first-child {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -57,21 +85,13 @@
 
 .word-surface {
   font-size: 1.05rem;
+  font-weight: 700;
 }
 
-.word-kanji {
-  color: var(--accent);
-}
-
-.word-romaji,
-.word-pos {
-  color: var(--muted);
-}
-
+.word-details,
 .word-note {
-  flex-basis: 100%;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .grammar li {
@@ -82,34 +102,36 @@
 }
 
 .practice-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
+  align-self: flex-start;
   color: var(--muted);
-  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.practice-toggle:has(input:checked) {
+  color: var(--text);
+}
+
+.japanese ruby {
+  ruby-align: center;
 }
 
 .japanese rt {
-  font-size: 0.55em;
   color: var(--muted);
+  font-size: 0.55em;
+  line-height: 1;
 }
 
-.japanese rt.hidden-reading {
+.japanese rt.hidden-reading,
+.japanese rt.known-reading {
   visibility: hidden;
+}
+
+.japanese ruby:hover rt.known-reading {
+  visibility: visible;
 }
 
 .reveal {
   align-self: flex-start;
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 2px dashed var(--frame-inner);
-  background: transparent;
-  font-family: var(--font-display);
-  color: var(--text);
-  cursor: pointer;
 }
 
 .word-reading {
@@ -161,11 +183,20 @@
   place-items: center;
   width: 60px;
   height: 60px;
+  padding: 0;
   border: 2px solid var(--frame);
   border-radius: 10px;
   background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
   font-size: 2.4rem;
   line-height: 1;
+  cursor: pointer;
+}
+
+.kanji-character:hover {
+  border-color: var(--select);
+  background: var(--select-soft);
 }
 
 .kanji-details {
@@ -212,39 +243,6 @@
   flex: 1;
 }
 
-.icon-button {
-  flex: none;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  font: inherit;
-  border: 2px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.icon-button:hover:not(:disabled) {
-  border-color: var(--select);
-  background: var(--select-soft);
-}
-
-.icon-button.danger {
-  color: var(--danger);
-  font-weight: 700;
-}
-
-.icon-button.danger:hover:not(:disabled) {
-  border-color: var(--danger);
-  background: color-mix(in oklab, var(--danger) 16%, var(--surface));
-}
-
-.icon-button:disabled {
-  color: var(--accent);
-  cursor: default;
-}
-
 .kanji-side {
   display: flex;
   flex-direction: column;
@@ -255,14 +253,13 @@
 .kanji-usages li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-height: 30px;
 }
 
-.kanji-usages .icon-button {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 3px;
-  font-size: 0.7rem;
+.kanji-known {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 .kanji-card.known {
@@ -278,16 +275,6 @@
   color: var(--text);
   font-family: var(--font-display);
   font-size: 0.7rem;
-}
-
-.known-toggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  cursor: pointer;
 }
 
 .kanji-section h2 .muted {

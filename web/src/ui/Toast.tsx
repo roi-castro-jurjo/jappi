@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useI18n } from '../i18n/useI18n'
+import { CloseButton } from './CloseButton'
 import './Toast.css'
 
 interface ToastProps {
@@ -11,7 +11,6 @@ interface ToastProps {
 }
 
 export function Toast({ tone, title, children, autoHideMs, onClose }: ToastProps) {
-  const { t } = useI18n()
   const toast = useRef<HTMLDivElement>(null)
   const [leaving, setLeaving] = useState(false)
 
@@ -42,9 +41,7 @@ export function Toast({ tone, title, children, autoHideMs, onClose }: ToastProps
         <strong>{title}</strong>
         {children}
       </div>
-      <button className="icon-button toast-close" aria-label={t.app.dialog.close} onClick={() => setLeaving(true)}>
-        ✕
-      </button>
+      <CloseButton className="toast-close" onClick={() => setLeaving(true)} />
     </div>
   )
 }
