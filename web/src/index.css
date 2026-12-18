@@ -128,6 +128,17 @@ textarea {
   font: inherit;
 }
 
+button,
+.button,
+select,
+summary,
+label:has(> input[type='checkbox'], > input[type='radio'], > input[type='color']),
+[role='button'],
+[role='tab'],
+[role='radio'] {
+  user-select: none;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -161,6 +172,7 @@ textarea {
 }
 
 .button.primary,
+.button.success,
 .button.danger {
   --tone: var(--accent);
   border-color: color-mix(in oklab, var(--tone) 55%, black);
@@ -174,6 +186,10 @@ textarea {
     1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
     -1px 1px 0 color-mix(in oklab, var(--tone) 45%, black),
     1px 1px 0 color-mix(in oklab, var(--tone) 45%, black);
+}
+
+.button.success {
+  --tone: var(--tone-green);
 }
 
 .button.danger {
@@ -242,6 +258,8 @@ dialog::backdrop {
 .dialog-body {
   flex: 1 1 auto;
   min-height: 0;
+  margin-bottom: -6px;
+  padding-bottom: 6px;
   overflow-y: auto;
 }
 

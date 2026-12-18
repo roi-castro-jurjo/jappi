@@ -230,6 +230,16 @@
   background: var(--select-soft);
 }
 
+.icon-button.danger {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.icon-button.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 16%, var(--surface));
+}
+
 .icon-button:disabled {
   color: var(--accent);
   cursor: default;

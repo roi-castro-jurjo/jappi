@@ -165,9 +165,11 @@
   --tone: var(--accent);
   --tone-dark: color-mix(in oklab, var(--tone) 50%, black);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  line-height: 1.15;
   min-height: 46px;
   padding: 6px 10px;
   border: 2px solid var(--tone-dark);
@@ -225,17 +227,7 @@
 }
 
 .battle-button kbd {
-  font-size: 0.75rem;
-}
-
-.battle-row .battle-button {
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.15;
-}
-
-.battle-row .battle-button kbd {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
 }
 
 .secondary-menu {

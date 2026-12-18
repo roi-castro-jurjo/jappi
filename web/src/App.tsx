@@ -32,8 +32,10 @@ import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
 import { RomLibrary } from './library/RomLibrary'
 import { SaveStatesDialog } from './library/SaveStatesDialog'
-import { romTitle } from './library/romNames'
+import { romDisplayName } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
+import { usePlaytimeTracker } from './library/usePlaytimeTracker'
+import { useInGameSaveBackup } from './library/useInGameSaveBackup'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
@@ -65,6 +67,7 @@ import { SettingsDialog } from './settings/SettingsDialog'
 import { recordSpending } from './spending/spendingStore'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
+import { syncInGameSave } from './storage/saveSync'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
@@ -161,6 +164,8 @@ export default function App() {
   const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
   const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
+  usePlaytimeTracker(currentRom, emulator !== null && !paused, library.addPlaytime)
+  useInGameSaveBackup(emulator ? currentRom : null, core)
   const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()
@@ -226,6 +231,7 @@ export default function App() {
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
+      await syncInGameSave(name, core).catch(() => undefined)
       const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
       setFastForwardMode(loadFastForwardMode())
       if (!speedControls) disableSpeedControls(started)
@@ -441,7 +447,7 @@ export default function App() {
           </span>
         </h1>
         <div className="now-playing">
-          <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
+          <strong>{currentRom ? romDisplayName(currentRom, library.nicknames) : t.app.noGameRunning}</strong>
           <span className="status">{status}</span>
         </div>
         {emulator && fpsDisplay.show && <FpsCounter fps={fps} />}
@@ -470,7 +476,10 @@ export default function App() {
         >
           <p>
             {pendingRestart.kind === 'rom'
-              ? t.app.restart.romBody(currentRom ?? '', pendingRestart.name)
+              ? t.app.restart.romBody(
+                  currentRom ? romDisplayName(currentRom, library.nicknames) : '',
+                  romDisplayName(pendingRestart.name, library.nicknames),
+                )
               : t.app.restart.coreBody(pendingRestart.core)}
           </p>
           <p>{t.app.restart.unsavedWarning}</p>
@@ -555,7 +564,8 @@ export default function App() {
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
             >
-              {t.app.menu.analyze} <kbd>T</kbd>
+              {t.app.menu.analyze}
+              <kbd>T</kbd>
             </button>
             <div className="battle-row">
               <button

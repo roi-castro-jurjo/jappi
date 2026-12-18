@@ -16,6 +16,7 @@ export const errors: Messages['errors'] = {
   'voicevox-unavailable': 'VOICEVOX is not available',
   'speech-failed': 'VOICEVOX could not generate the audio',
   'cannot-open-folder': 'Opening folders is not supported on this system',
+  'invalid-library-data': 'The file is not a valid Jappi library backup',
   'rom-not-found': 'That ROM does not exist',
   'no-api-key-configured': 'No API key is configured',
   'server-unreachable': 'The server is not responding',
