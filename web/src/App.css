@@ -2,6 +2,7 @@
   --gap: 14px;
   --topbar-height: 60px;
   --bezel: 12px;
+  --toolbar-width: 64px;
   height: 100%;
   padding: var(--gap);
   display: grid;
@@ -431,14 +432,9 @@
   transform: translateY(3px);
 }
 
-@media (max-width: 1100px) {
-  .app {
-    height: auto;
-    min-height: 100%;
-  }
-
+@media (max-width: 1100px), (orientation: portrait) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .side-column {
@@ -462,11 +458,31 @@
     flex-wrap: wrap;
   }
 
+  .ds-console {
+    width: min(
+      100cqw - 2 * (var(--toolbar-width) + var(--gap)),
+      (100cqh - 2 * var(--bezel)) * var(--ds-ratio) + 2 * var(--bezel)
+    );
+  }
+}
+
+@media (max-width: 1100px) and (orientation: landscape) {
+  .app {
+    height: auto;
+    min-height: 100%;
+  }
+
   .stage {
     height: 85vh;
   }
 
   .analysis-panel {
     max-height: 85vh;
+  }
+}
+
+@media (orientation: portrait) {
+  .workspace {
+    grid-template-rows: auto minmax(0, 3fr) minmax(240px, 2fr);
   }
 }
