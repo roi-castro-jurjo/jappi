@@ -14,6 +14,16 @@ export const appearance: Messages['appearance'] = {
     twilight: 'Twilight',
     custom: 'Custom',
   },
+  frame: 'Window frame',
+  frames: {
+    pixel: 'Pixel',
+    double: 'Double',
+    rounded: 'Rounded',
+    bevel: 'Bevel',
+    studs: 'Studs',
+    shadow: 'Shadow',
+    soft: 'Soft',
+  },
   background: 'Background',
   patterns: {
     dots: 'Dots',

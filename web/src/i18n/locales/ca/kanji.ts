@@ -58,8 +58,15 @@ export const kanji: Messages['kanji'] = {
     sync: 'Sincronitza amb WaniKani',
     connectBefore: 'Porta aquí el teu progrés de WaniKani afegint el teu token a',
     settings: 'Configuració',
-    synced: (count) => `${count} kanji sincronitzats.`,
+    synced: ({ total, added, updated }) =>
+      added + updated > 0 ? `${total} kanji sincronitzats: ${added} de nous i ${updated} d’actualitzats.` : `${total} kanji sincronitzats. Tot estava al dia.`,
     lastSync: (date) => `Última sincronització: ${date}`,
+    autoSync: {
+      done: 'Sincronització automàtica d’estadístiques amb WaniKani completada',
+      failed: 'Sincronització d’estadístiques amb WaniKani fallida',
+      failedDetail: 'No s’han pogut actualitzar les estadístiques i poden estar desactualitzades.',
+      showMore: 'Mostra’n més',
+    },
   },
   browser: {
     title: 'Els teus kanji',

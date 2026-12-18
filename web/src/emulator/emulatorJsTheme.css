@@ -1,0 +1,202 @@
+.emulator .ejs_menu_bar {
+  display: none !important;
+}
+
+.emulator .ejs_settings_parent.jappi-settings-menu {
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  animation: none;
+}
+
+.emulator .ejs_popup_container {
+  padding: 12px 14px;
+  background: color-mix(in oklab, var(--surface) 96%, transparent);
+  font-family: var(--font-display);
+  text-align: left;
+}
+
+.emulator .ejs_popup_container *,
+.emulator .ejs_popup_container *::before,
+.emulator .ejs_popup_container *::after {
+  color: var(--text);
+}
+
+.emulator .ejs_popup_container h4 {
+  padding: 0 0 8px;
+  border-bottom: 2px dashed var(--border);
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.emulator .ejs_popup_body {
+  height: calc(100% - 96px);
+  padding-top: 10px;
+}
+
+.emulator .ejs_popup_container > .ejs_button {
+  margin: 0 8px 0 0;
+  padding: 5px 14px;
+  border: 2px solid var(--frame);
+  border-bottom-width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  color: var(--text) !important;
+  font-size: 0.85rem;
+}
+
+.emulator .ejs_popup_container > .ejs_button:hover {
+  border-color: var(--select);
+}
+
+.emulator .ejs_control_body {
+  color: var(--text) !important;
+}
+
+.emulator .ejs_control_player_bar {
+  display: none;
+}
+
+.emulator .ejs_control_bar {
+  padding: 4px 0;
+  border-radius: 8px;
+}
+
+.emulator .ejs_control_bar:hover {
+  background: var(--select-soft);
+}
+
+.emulator .ejs_control_body input[type='text'] {
+  border: 2px solid var(--frame);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text) !important;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.emulator .ejs_control_set_button {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text) !important;
+}
+
+.emulator .ejs_gamepad_dropdown {
+  border: 2px solid var(--frame);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.emulator .ejs_popup_box {
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
+  background: var(--surface) !important;
+  box-shadow: var(--box-shadow);
+  background-clip: padding-box !important;
+}
+
+.emulator .ejs_settings_parent.jappi-settings-menu {
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
+  background: var(--surface);
+  background-clip: padding-box;
+  box-shadow: var(--box-shadow);
+  color: var(--text);
+  font-family: var(--font-display);
+  backdrop-filter: none;
+  padding: 38px 6px 6px;
+  overflow: hidden;
+}
+
+.emulator .jappi-settings-menu .jappi-settings-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.emulator .jappi-settings-menu .jappi-settings-close:hover {
+  border-color: var(--select);
+  color: var(--text);
+}
+
+.emulator .jappi-settings-menu::before,
+.emulator .jappi-settings-menu::after {
+  display: none;
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar,
+.emulator .jappi-settings-menu .ejs_back_button,
+.emulator .jappi-settings-menu .ejs_menu_text_a {
+  margin-bottom: 2px;
+  padding-block: 6px;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar::after {
+  border-left-color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar_selected {
+  color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar:hover,
+.emulator .jappi-settings-menu .ejs_back_button:hover,
+.emulator .jappi-settings-menu .ejs_option_row:hover {
+  background: var(--select-soft);
+  color: var(--select-text);
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+
+.emulator .jappi-settings-menu .ejs_settings_main_bar:hover .ejs_settings_main_bar_selected {
+  color: var(--select-text);
+}
+
+.emulator .jappi-settings-menu .ejs_back_button {
+  font-weight: 400;
+}
+
+.emulator .jappi-settings-menu .ejs_back_button::before {
+  background: var(--border);
+  box-shadow: none;
+}
+
+.emulator .jappi-settings-menu .ejs_back_button::after {
+  border-right-color: var(--muted);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row::before {
+  border: 2px solid var(--frame);
+  background: var(--surface);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row::after {
+  left: 13px;
+  background: var(--accent-text);
+}
+
+.emulator .jappi-settings-menu .ejs_option_row_selected::before {
+  border-color: var(--accent-shadow);
+  background: var(--accent);
+}
+
+.emulator .jappi-settings-menu .ejs_setting_menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+}

@@ -7,6 +7,7 @@ import { OUTPUT_LANGUAGES, type OutputLanguage } from './analysis/prompt.ts'
 import { saveCapture } from './captures.ts'
 import { getConfig } from './config.ts'
 import { romRoutes } from './romRoutes.ts'
+import { saveRoutes } from './saveRoutes.ts'
 import { settingsRoutes } from './settingsRoutes.ts'
 import { ensureVoicevox, synthesizeSpeech } from './speech/voicevox.ts'
 import { serveStaticApp } from './staticFiles.ts'
@@ -37,6 +38,7 @@ export function createApp(webDir?: string): Hono {
 
   app.route('/api/settings', settingsRoutes)
   app.route('/api/roms', romRoutes)
+  app.route('/api/saves', saveRoutes)
 
   app.post('/api/analyze', async (c) => {
     const { anthropicApiKey: apiKey, model, effort } = getConfig()

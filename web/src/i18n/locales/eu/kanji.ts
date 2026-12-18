@@ -58,8 +58,15 @@ export const kanji: Messages['kanji'] = {
     sync: 'Sinkronizatu WaniKanirekin',
     connectBefore: 'Ekarri hona zure WaniKaniko aurrerapena, tokena gehituz hemen:',
     settings: 'Ezarpenak',
-    synced: (count) => `${count} kanji sinkronizatuta.`,
+    synced: ({ total, added, updated }) =>
+      added + updated > 0 ? `${total} kanji sinkronizatuta: ${added} berri eta ${updated} eguneratuta.` : `${total} kanji sinkronizatuta. Dena eguneratuta zegoen.`,
     lastSync: (date) => `Azken sinkronizazioa: ${date}`,
+    autoSync: {
+      done: 'Estatistiken sinkronizazio automatikoa WaniKanirekin osatuta',
+      failed: 'Estatistiken sinkronizazioak WaniKanirekin huts egin du',
+      failedDetail: 'Ezin izan dira estatistikak eguneratu eta zaharkituta egon daitezke.',
+      showMore: 'Ikusi gehiago',
+    },
   },
   browser: {
     title: 'Zure kanjiak',

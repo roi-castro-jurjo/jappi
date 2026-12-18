@@ -3,45 +3,71 @@ import { AnalysisPanel, type AnalysisState } from './analysis/AnalysisPanel'
 import { AppearanceDialog } from './appearance/AppearanceDialog'
 import { useAppearance } from './appearance/useAppearance'
 import { requestScreenAnalysis } from './analysis/api'
+import { ControlsDialog } from './controls/ControlsDialog'
+import { hotkeyCode, hotkeyName } from './controls/jappiHotkeys'
 import { readPixels, showsSameScreen } from './analysis/frameComparison'
 import type { AnalyzeResponse } from './analysis/types'
 import {
   DS_SCREEN_HEIGHT,
   DS_SCREEN_WIDTH,
   captureFrameAsPng,
+  closeEmulatorSettings,
+  disableSpeedControls,
+  setFastForwardMode,
   measureFramesPerSecond,
   startDsEmulator,
   type DsCore,
   type DsEmulator,
 } from './emulator/ds'
-import { isPlainKeyPress } from './emulator/keyboard'
+import { EmulatorToolbar } from './emulator/EmulatorToolbar'
+import { SpeedToolbar } from './emulator/SpeedToolbar'
+import { FastForwardBadge } from './emulator/FastForwardBadge'
+import { FpsCounter } from './emulator/FpsCounter'
+import { FullscreenHints } from './emulator/FullscreenHints'
+import { ANALYZE_KEY, isPlainKeyCodePress, isPlainKeyPress } from './emulator/keyboard'
+import { useFastForward } from './emulator/useFastForward'
+import { useFullscreen } from './emulator/useFullscreen'
 import { HistoryPanel } from './history/HistoryPanel'
 import { ConfirmDialog } from './library/ConfirmDialog'
 import { LibraryDialog } from './library/LibraryDialog'
 import { RomLibrary } from './library/RomLibrary'
 import { SaveStatesDialog } from './library/SaveStatesDialog'
-import { romTitle } from './library/romNames'
+import { romDisplayName } from './library/romNames'
 import { useGameLibrary } from './library/useGameLibrary'
+import { usePlaytimeTracker } from './library/usePlaytimeTracker'
+import { useInGameSaveBackup } from './library/useInGameSaveBackup'
 import type { HistoryEntry } from './history/types'
 import { useHistory } from './history/useHistory'
 import { seenScreen } from './kanji/screens'
 import { StatsPanel } from './kanji/StatsPanel'
 import { useKanjiProgress } from './kanji/useKanjiProgress'
+import { useWanikaniAutoSync } from './kanji/useWanikaniAutoSync'
+import { WanikaniSyncToast } from './kanji/WanikaniSyncToast'
 import {
   forgetWanikaniSyncedAt,
+  loadEmulatorSound,
+  loadFastForwardMode,
   loadLastRom,
   loadPracticeMode,
   loadPreferredCore,
+  loadFpsDisplay,
+  loadSpeedControls,
   loadTutorialSeen,
   storePracticeMode,
   storePreferredCore,
+  storeFpsDisplay,
+  storeSpeedControls,
   storeTutorialSeen,
+  type FpsDisplay,
 } from './settings/localSettings'
+import { ApiKeyNotice } from './settings/ApiKeyNotice'
 import { fetchServerSettings } from './settings/serverSettings'
 import type { ProgressReset } from './settings/DangerZone'
 import { SettingsDialog } from './settings/SettingsDialog'
+import { recordSpending } from './spending/spendingStore'
 import { loadRom } from './storage/romLibrary'
 import { loadSaveSlots } from './storage/saveStates'
+import { syncInGameSave } from './storage/saveSync'
 import { ReviewPanel } from './study/ReviewPanel'
 import type { StudyActions } from './study/StudyButtons'
 import { useVoiceAvailability } from './study/useVoiceAvailability'
@@ -53,12 +79,13 @@ import { sampleAnalysis, sampleDeck, sampleStudyActions } from './tutorial/sampl
 import { TUTORIAL_STEPS, type TutorialStep } from './tutorial/steps'
 import { TutorialTour } from './tutorial/TutorialTour'
 import { TutorialWelcome } from './tutorial/TutorialWelcome'
+import { FloatingWindow } from './ui/FloatingWindow'
 import { ModalDialog } from './ui/ModalDialog'
+import logo from './assets/logo.png'
 import './App.css'
 
 const PLAYER_ID = 'ds-player'
 const ANALYSIS_UPSCALE = 3
-const ANALYZE_KEY = 't'
 const ROM_PARAM = 'rom'
 const SLOT_PARAM = 'slot'
 const SERVER_RETRY_MS = 2_000
@@ -114,13 +141,20 @@ export default function App() {
   const [currentRom, setCurrentRom] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [floatingAnalysis, setFloatingAnalysis] = useState(false)
+  const fullscreen = useFullscreen<HTMLDivElement>()
+  const fastForward = useFastForward()
   const [fps, setFps] = useState<number | null>(null)
   const [status, setStatus] = useState('')
   const [analysis, setAnalysis] = useState<AnalysisState>({ kind: 'idle' })
   const [practiceMode, setPracticeMode] = useState(loadPracticeMode)
+  const [speedControls, setSpeedControls] = useState(loadSpeedControls)
+  const [fpsDisplay, setFpsDisplay] = useState(loadFpsDisplay)
   const lastAnalyzedScreen = useRef<AnalyzedScreen | null>(null)
   const [sidePanelTab, setSidePanelTab] = useState<SidePanelTab>('analysis')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [focusApiKey, setFocusApiKey] = useState(false)
+  const [apiKeyNotice, setApiKeyNotice] = useState(false)
   const [statsOpen, setStatsOpen] = useState(false)
   const [controlsOpen, setControlsOpen] = useState(false)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
@@ -130,10 +164,13 @@ export default function App() {
   const [tutorial, setTutorial] = useState<TutorialPhase>(() => (loadTutorialSeen() ? null : 'welcome'))
   const [tourStep, setTourStep] = useState<TutorialStep>(TUTORIAL_STEPS[0])
   const library = useGameLibrary()
+  usePlaytimeTracker(currentRom, emulator !== null && !paused, library.addPlaytime)
+  useInGameSaveBackup(emulator ? currentRom : null, core)
   const appearance = useAppearance()
   const deck = useDeck()
   const analysisHistory = useHistory()
   const kanjiProgress = useKanjiProgress()
+  const wanikaniAutoSync = useWanikaniAutoSync(kanjiProgress)
   const voice = useVoiceAvailability()
   const canSpeak = voice === 'available'
   const study: StudyActions = {
@@ -167,16 +204,14 @@ export default function App() {
 
   useEffect(() => {
     let retry: ReturnType<typeof setTimeout> | undefined
-    function openSettingsWithoutApiKey() {
+    function checkApiKey() {
       fetchServerSettings()
-        .then((settings) => {
-          if (!settings.apiKey) setSettingsOpen(true)
-        })
+        .then((settings) => setApiKeyNotice(!settings.apiKey))
         .catch(() => {
-          retry = setTimeout(openSettingsWithoutApiKey, SERVER_RETRY_MS)
+          retry = setTimeout(checkApiKey, SERVER_RETRY_MS)
         })
     }
-    openSettingsWithoutApiKey()
+    checkApiKey()
     return () => clearTimeout(retry)
   }, [])
 
@@ -196,7 +231,10 @@ export default function App() {
     try {
       const rom = await loadRom(name)
       if (!rom) return setStatus(t.app.status.romNotFound(name))
-      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core)
+      await syncInGameSave(name, core).catch(() => undefined)
+      const started = await startDsEmulator(`#${PLAYER_ID}`, rom, core, loadEmulatorSound())
+      setFastForwardMode(loadFastForwardMode())
+      if (!speedControls) disableSpeedControls(started)
       setEmulator(started)
       setCurrentRom(name)
       library.markPlayed(name)
@@ -263,11 +301,34 @@ export default function App() {
   function resume() {
     emulator?.play()
     setPaused(false)
+    setFloatingAnalysis(false)
+  }
+
+  function togglePause() {
+    if (paused) resume()
+    else pause()
+  }
+
+  function toggleFullscreen() {
+    if (!emulator) return
+    closeEmulatorSettings(emulator)
+    fullscreen.toggle()
   }
 
   function changePracticeMode(enabled: boolean) {
     storePracticeMode(enabled)
     setPracticeMode(enabled)
+  }
+
+  function changeFpsDisplay(display: FpsDisplay) {
+    storeFpsDisplay(display)
+    setFpsDisplay(display)
+  }
+
+  function changeSpeedControls(enabled: boolean) {
+    storeSpeedControls(enabled)
+    setSpeedControls(enabled)
+    if (!enabled && emulator) disableSpeedControls(emulator)
   }
 
   function showAnalyzedScreen({ id, response }: AnalyzedScreen) {
@@ -291,6 +352,7 @@ export default function App() {
     if (!emulator || analysis.kind === 'loading') return
     setSidePanelTab('analysis')
     setAnalysis({ kind: 'loading' })
+    setFloatingAnalysis(true)
     try {
       const frame = await captureFrameAsPng(emulator)
       pause()
@@ -301,6 +363,7 @@ export default function App() {
       }
       const response = await requestScreenAnalysis(frame, ANALYSIS_UPSCALE)
       const id = await saveToHistory(frame, response)
+      void recordSpending(id, response, currentRom)
       lastAnalyzedScreen.current = { id, pixels, response }
       void kanjiProgress.recordScreens([seenScreen(id, response)])
       showAnalyzedScreen(lastAnalyzedScreen.current)
@@ -341,8 +404,29 @@ export default function App() {
     setTutorial(null)
   }
 
+  const showFullscreenFps = fullscreen.active && fpsDisplay.show && !fpsDisplay.hideInFullscreen
+  const pauseKey = hotkeyName(emulator, 'pause')
+  const saveStatesKey = hotkeyName(emulator, 'saveStates')
+
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isPlainKeyPress(event, ANALYZE_KEY) || isDialogOpen() || tutorial) return
+    if (saveStates && emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'saveStates'))) {
+      closeSaveStates()
+      return
+    }
+    if (isDialogOpen() || tutorial) return
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'fullscreen'))) {
+      toggleFullscreen()
+      return
+    }
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'pause'))) {
+      togglePause()
+      return
+    }
+    if (emulator && isPlainKeyCodePress(event, hotkeyCode(emulator, 'saveStates'))) {
+      void openSaveStates()
+      return
+    }
+    if (!isPlainKeyPress(event, ANALYZE_KEY)) return
     if (paused) resume()
     else void analyzeScreen()
   })
@@ -357,18 +441,16 @@ export default function App() {
       {voice === 'unavailable' && <VoiceNotice />}
       <header className="topbar box">
         <h1 className="brand">
-          Jappi <span lang="ja">ジャッピ</span>
+          <img className="brand-logo" src={logo} alt="Jappi" />
+          <span className="brand-kana" lang="ja">
+            ジャッピ
+          </span>
         </h1>
         <div className="now-playing">
-          <strong>{currentRom ? romTitle(currentRom) : t.app.noGameRunning}</strong>
+          <strong>{currentRom ? romDisplayName(currentRom, library.nicknames) : t.app.noGameRunning}</strong>
           <span className="status">{status}</span>
         </div>
-        {emulator && (
-          <span className={fps !== null && fps < 58 ? 'lcd slow' : 'lcd'} title={t.app.framesPerSecond}>
-            {fps ?? '--'}
-            <small>FPS</small>
-          </span>
-        )}
+        {emulator && fpsDisplay.show && <FpsCounter fps={fps} />}
         <button
           className="button mode-toggle"
           title={appearance.appearance.mode === 'dark' ? t.app.switchToLight : t.app.switchToDark}
@@ -394,7 +476,10 @@ export default function App() {
         >
           <p>
             {pendingRestart.kind === 'rom'
-              ? t.app.restart.romBody(currentRom ?? '', pendingRestart.name)
+              ? t.app.restart.romBody(
+                  currentRom ? romDisplayName(currentRom, library.nicknames) : '',
+                  romDisplayName(pendingRestart.name, library.nicknames),
+                )
               : t.app.restart.coreBody(pendingRestart.core)}
           </p>
           <p>{t.app.restart.unsavedWarning}</p>
@@ -427,32 +512,45 @@ export default function App() {
         </ModalDialog>
       )}
       {controlsOpen && (
-        <ModalDialog title={t.app.controls.title} className="controls-dialog" onClose={() => setControlsOpen(false)}>
-          <dl className="controls-list">
-            <dt>
-              <kbd>T</kbd>
-            </dt>
-            <dd>{t.app.controls.analyzeKey}</dd>
-            <dt>{t.app.controls.mouse}</dt>
-            <dd>{t.app.controls.mouseDetail}</dd>
-            <dt>{t.app.controls.gamepad}</dt>
-            <dd>{t.app.controls.gamepadDetail}</dd>
-          </dl>
-          <button className="button" onClick={startTutorial}>
-            {t.tutorial.replay}
-          </button>
-        </ModalDialog>
+        <ControlsDialog
+          emulator={emulator}
+          speedControls={speedControls}
+          onStartTutorial={startTutorial}
+          onClose={() => setControlsOpen(false)}
+        />
       )}
       {tutorial === 'welcome' && <TutorialWelcome onStart={startTutorial} onSkip={closeTutorial} />}
       {tutorial === 'tour' && <TutorialTour step={tourStep} onStepChange={setTourStep} onExit={closeTutorial} />}
       {appearanceOpen && <AppearanceDialog controls={appearance} onClose={() => setAppearanceOpen(false)} />}
+      {wanikaniAutoSync.result && (
+        <WanikaniSyncToast result={wanikaniAutoSync.result} onClose={wanikaniAutoSync.dismiss} />
+      )}
+      {apiKeyNotice && tutorial === null && !settingsOpen && (
+        <ApiKeyNotice
+          onOpenSettings={() => {
+            setApiKeyNotice(false)
+            setFocusApiKey(true)
+            setSettingsOpen(true)
+          }}
+          onDismiss={() => setApiKeyNotice(false)}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           core={core}
+          emulator={emulator}
+          focusApiKey={focusApiKey}
+          speedControls={speedControls}
+          onSpeedControlsChange={changeSpeedControls}
+          fpsDisplay={fpsDisplay}
+          onFpsDisplayChange={changeFpsDisplay}
           voiceAvailable={canSpeak}
           onCoreChange={changeCore}
           onResetProgress={resetProgress}
-          onClose={() => setSettingsOpen(false)}
+          onClose={() => {
+            setSettingsOpen(false)
+            setFocusApiKey(false)
+          }}
         />
       )}
 
@@ -466,16 +564,21 @@ export default function App() {
               onClick={() => void analyzeScreen()}
               disabled={!emulator || analysis.kind === 'loading'}
             >
-              {t.app.menu.analyze} <kbd>T</kbd>
+              {t.app.menu.analyze}
+              <kbd>T</kbd>
             </button>
             <div className="battle-row">
               <button
                 className="battle-button"
                 style={tone('--tone-blue')}
-                onClick={paused ? resume : pause}
+                onClick={togglePause}
                 disabled={!emulator}
               >
-                {paused ? t.app.menu.resume : t.app.menu.pause}
+                <span className="stable-label">
+                  <span aria-hidden={paused}>{t.app.menu.pause}</span>
+                  <span aria-hidden={!paused}>{t.app.menu.resume}</span>
+                </span>
+                {pauseKey && <kbd>{pauseKey}</kbd>}
               </button>
               <button
                 className="battle-button"
@@ -485,6 +588,7 @@ export default function App() {
                 disabled={!emulator}
               >
                 {t.app.menu.saveStates}
+                {saveStatesKey && <kbd>{saveStatesKey}</kbd>}
               </button>
             </div>
           </nav>
@@ -521,18 +625,52 @@ export default function App() {
         </div>
 
         <section className="stage">
-          <div className="ds-console">
-            <div className="emulator">
-              <div id={PLAYER_ID} />
-              {!emulator &&
-                (starting ? (
-                  <div className="overlay">{t.app.starting}</div>
-                ) : (
-                  <div className="overlay library-overlay">
-                    <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+          <div className="console-frame">
+            <EmulatorToolbar
+              emulator={emulator}
+              fullscreenKey={emulator && hotkeyName(emulator, 'fullscreen')}
+              onToggleFullscreen={toggleFullscreen}
+            />
+            {speedControls && <SpeedToolbar emulator={emulator} />}
+            <div className="ds-console">
+              <div className="emulator" ref={fullscreen.ref}>
+                <div id={PLAYER_ID} />
+                {!emulator &&
+                  (starting ? (
+                    <div className="overlay">{t.app.starting}</div>
+                  ) : (
+                    <div className="overlay library-overlay">
+                      <RomLibrary library={library} currentRom={currentRom} onPlay={selectRom} />
+                    </div>
+                  ))}
+                {emulator && (fastForward || showFullscreenFps) && (
+                  <div className="screen-status">
+                    {fastForward && <FastForwardBadge fadeOut={!fullscreen.active} />}
+                    {showFullscreenFps && <FpsCounter fps={fps} />}
                   </div>
-                ))}
-              {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+                )}
+                {emulator && paused && <div className="paused-badge box">{t.app.paused}</div>}
+                {emulator && fullscreen.active && (
+                  <FullscreenHints
+                    paused={paused}
+                    pauseKey={pauseKey}
+                    saveStatesKey={saveStatesKey}
+                    exitKey={hotkeyName(emulator, 'fullscreen')}
+                  />
+                )}
+                {fullscreen.active && floatingAnalysis && analysis.kind !== 'idle' && (
+                  <FloatingWindow title={t.app.tabs.analysis} closeLabel={t.app.fullscreen.closeAnalysis} onClose={resume}>
+                    <div lang={language}>
+                      <AnalysisPanel
+                        state={analysis}
+                        practiceMode={practiceMode}
+                        onPracticeModeChange={changePracticeMode}
+                        study={study}
+                      />
+                    </div>
+                  </FloatingWindow>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -565,7 +703,7 @@ export default function App() {
           <footer className="panel-footer">
             <button
               data-tutorial="history"
-              className={shownTab === 'history' ? 'active' : undefined}
+              className={shownTab === 'history' ? 'button active' : 'button'}
               onClick={() => setSidePanelTab(sidePanelTab === 'history' ? 'analysis' : 'history')}
             >
               <span aria-hidden="true">↺</span> {t.app.tabs.history(analysisHistory.entries.length)}

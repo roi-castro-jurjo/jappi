@@ -39,10 +39,10 @@
   --tone-green: #45a64a;
   --tone-yellow: #e2ad1f;
 
-  --box-shadow:
-    inset 0 0 0 3px var(--surface),
-    inset 0 0 0 6px var(--frame-inner),
-    0 3px 0 color-mix(in oklab, var(--frame) 40%, transparent);
+  --box-shadow: none;
+  --box-radius: 0;
+  --frame-width: 8px;
+  --frame-border-image: none;
   --outline-text:
     -1px -1px 0 var(--accent-shadow),
     1px -1px 0 var(--accent-shadow),
@@ -112,10 +112,12 @@ h3,
 }
 
 .box {
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
+  background-clip: padding-box;
 }
 
 button,
@@ -124,6 +126,17 @@ select,
 input,
 textarea {
   font: inherit;
+}
+
+button,
+.button,
+select,
+summary,
+label:has(> input[type='checkbox'], > input[type='radio'], > input[type='color']),
+[role='button'],
+[role='tab'],
+[role='radio'] {
+  user-select: none;
 }
 
 .button {
@@ -159,6 +172,7 @@ textarea {
 }
 
 .button.primary,
+.button.success,
 .button.danger {
   --tone: var(--accent);
   border-color: color-mix(in oklab, var(--tone) 55%, black);
@@ -172,6 +186,10 @@ textarea {
     1px -1px 0 color-mix(in oklab, var(--tone) 45%, black),
     -1px 1px 0 color-mix(in oklab, var(--tone) 45%, black),
     1px 1px 0 color-mix(in oklab, var(--tone) 45%, black);
+}
+
+.button.success {
+  --tone: var(--tone-green);
 }
 
 .button.danger {
@@ -220,11 +238,13 @@ dialog::backdrop {
   width: min(560px, 94vw);
   max-height: 90vh;
   padding: 22px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   color: var(--text);
+  background-clip: padding-box;
 }
 
 .app-dialog[open],
@@ -238,6 +258,8 @@ dialog::backdrop {
 .dialog-body {
   flex: 1 1 auto;
   min-height: 0;
+  margin-bottom: -6px;
+  padding-bottom: 6px;
   overflow-y: auto;
 }
 

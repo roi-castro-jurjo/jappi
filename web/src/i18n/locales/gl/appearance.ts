@@ -14,6 +14,16 @@ export const appearance: Messages['appearance'] = {
     twilight: 'Solpor',
     custom: 'Personalizada',
   },
+  frame: 'Marco das ventás',
+  frames: {
+    pixel: 'Píxel',
+    double: 'Dobre',
+    rounded: 'Redondeado',
+    bevel: 'Relevo',
+    studs: 'Remaches',
+    shadow: 'Sombra',
+    soft: 'Suave',
+  },
   background: 'Fondo',
   patterns: {
     dots: 'Puntos',

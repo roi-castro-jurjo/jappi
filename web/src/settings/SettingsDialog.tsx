@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DS_CORES, type DsCore } from '../emulator/ds'
+import { openEmulatorSettings, setSettingsCloseLabel, type DsCore, type DsEmulator } from '../emulator/ds'
 import { errorText } from '../i18n/errors'
 import { LanguageFlag } from '../i18n/LanguageFlag'
 import { LANGUAGES } from '../i18n/languages'
@@ -9,7 +9,10 @@ import { forgetSpokenAudio, speakJapanese } from '../study/speech'
 import { runsOnWindows } from '../platform'
 import { VoicevoxInstall } from '../study/VoicevoxInstall'
 import { DangerZone, type ProgressReset } from './DangerZone'
-import { loadWanikaniToken, storeWanikaniToken } from './localSettings'
+import { EmulatorSettings } from './EmulatorSettings'
+import { loadWanikaniToken, storeWanikaniToken, type FpsDisplay } from './localSettings'
+import { modelName } from './modelName'
+import { SpendingDialog } from '../spending/SpendingDialog'
 import {
   checkApiKey,
   fetchServerSettings,
@@ -38,22 +41,33 @@ function costPerAnalysis({ price }: ModelOption, claude: ClaudeMessages): string
   return claude.costPerScreen(cost < 0.01 ? cost.toFixed(4) : cost.toFixed(3))
 }
 
-function modelName(id: string): string {
-  return id
-    .replace('claude-', 'Claude ')
-    .replace(/-(\d+)-(\d+)$/, ' $1.$2')
-    .replace(/ (\w)/, (match) => match.toUpperCase())
-}
-
 interface SettingsDialogProps {
   core: DsCore
+  emulator: DsEmulator | null
+  focusApiKey?: boolean
+  speedControls: boolean
+  fpsDisplay: FpsDisplay
   voiceAvailable: boolean
   onCoreChange: (core: DsCore) => void
+  onSpeedControlsChange: (enabled: boolean) => void
+  onFpsDisplayChange: (display: FpsDisplay) => void
   onResetProgress: (reset: ProgressReset) => Promise<void>
   onClose: () => void
 }
 
-export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProgress, onClose }: SettingsDialogProps) {
+export function SettingsDialog({
+  core,
+  emulator,
+  focusApiKey = false,
+  speedControls,
+  fpsDisplay,
+  voiceAvailable,
+  onCoreChange,
+  onSpeedControlsChange,
+  onFpsDisplayChange,
+  onResetProgress,
+  onClose,
+}: SettingsDialogProps) {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
   const [settings, setSettings] = useState<ServerSettings | null>(null)
@@ -83,25 +97,25 @@ export function SettingsDialog({ core, voiceAvailable, onCoreChange, onResetProg
         {loadFailed && <p className="error">{t.settings.loadError}</p>}
         {settings && (
           <>
-            <ClaudeSettings settings={settings} onSave={save} />
+            <ClaudeSettings settings={settings} autoFocus={focusApiKey} onSave={save} />
             <VoiceSettings settings={settings} available={voiceAvailable} onSave={save} />
           </>
         )}
         <WanikaniSettings />
-        <section className="settings-section">
-          <h3>{t.settings.emulator.title}</h3>
-          <label className="settings-field">
-            <span>{t.settings.emulator.core}</span>
-            <select value={core} onChange={(e) => onCoreChange(e.target.value as DsCore)}>
-              {DS_CORES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-            <small className="muted">{t.settings.emulator.coreHint}</small>
-          </label>
-        </section>
+        <EmulatorSettings
+          core={core}
+          emulator={emulator}
+          speedControls={speedControls}
+          fpsDisplay={fpsDisplay}
+          onCoreChange={onCoreChange}
+          onSpeedControlsChange={onSpeedControlsChange}
+          onFpsDisplayChange={onFpsDisplayChange}
+          onOpenAdvanced={(running) => {
+            dialog.current?.close()
+            setSettingsCloseLabel(running, t.app.dialog.close)
+            openEmulatorSettings(running)
+          }}
+        />
         <DangerZone onReset={onResetProgress} />
       </div>
     </dialog>
@@ -142,12 +156,13 @@ interface SectionProps {
   onSave: (changes: ServerSettingsChanges) => Promise<void>
 }
 
-function ClaudeSettings({ settings, onSave }: SectionProps) {
+function ClaudeSettings({ settings, autoFocus, onSave }: SectionProps & { autoFocus: boolean }) {
   const { t } = useI18n()
   const { claude } = t.settings
   const [apiKey, setApiKey] = useState('')
   const [check, setCheck] = useState<ApiKeyCheck | null>(null)
   const [checking, setChecking] = useState(false)
+  const [spendingOpen, setSpendingOpen] = useState(false)
 
   async function verify(candidate: string) {
     setChecking(true)
@@ -175,6 +190,7 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
           <input
             type="password"
             autoComplete="off"
+            autoFocus={autoFocus}
             placeholder={settings.apiKey ?? 'sk-ant-…'}
             value={apiKey}
             onChange={(e) => {
@@ -185,7 +201,7 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
           <button className="button" disabled={checking} onClick={() => void verify(apiKey)}>
             {checking ? claude.testing : claude.test}
           </button>
-          <button className="button primary" disabled={!apiKey.trim()} onClick={() => void saveApiKey()}>
+          <button className="button success" disabled={!apiKey.trim()} onClick={() => void saveApiKey()}>
             {t.settings.save}
           </button>
         </div>
@@ -201,6 +217,12 @@ function ClaudeSettings({ settings, onSave }: SectionProps) {
           </p>
         )}
       </label>
+      <div className="settings-field">
+        <button className="button spending-open" onClick={() => setSpendingOpen(true)}>
+          {t.settings.spending.open}
+        </button>
+      </div>
+      {spendingOpen && <SpendingDialog onClose={() => setSpendingOpen(false)} />}
 
       <fieldset className="settings-field">
         <legend>{claude.model}</legend>
@@ -307,7 +329,7 @@ function WanikaniSettings() {
               setSaved(false)
             }}
           />
-          <button className="button primary" onClick={save}>
+          <button className="button success" onClick={save}>
             {t.settings.save}
           </button>
         </div>

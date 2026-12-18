@@ -2,31 +2,60 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { formatSavedAt } from '../history/format'
 import { errorText } from '../i18n/errors'
 import { useI18n } from '../i18n/useI18n'
+import { inGameSaveName } from '../storage/inGameSaves'
 import { openRomFolder, type RomFile } from '../storage/romLibrary'
-import { loadSaveSlots, type SaveSlot } from '../storage/saveStates'
-import { ROM_EXTENSION, romTitle } from './romNames'
+import { loadSaveSlots, type RomSaveSummary, type SaveSlot } from '../storage/saveStates'
+import { FavoriteButton } from './FavoriteButton'
+import { LibraryBackup } from './LibraryBackup'
+import { NicknameForm } from './NicknameForm'
+import { PlayButtons } from './PlayButtons'
+import { RomDetails } from './RomDetails'
+import { isFavorite, romEntry, romTags, toggleFavorite, VISIBLE_TAGS, type RomTag } from './romCatalog'
+import { RomIcon } from './RomIcon'
+import { bannerTitle, formatOf, megabytes, romDisplayName, romTitle } from './romNames'
+import { formatPlaytime } from './playtime'
+import { TagBadge } from './TagBadge'
+import { TagFilterBar } from './TagFilterBar'
+import { EMPTY_TAG_FILTER, matchesTagFilter, withoutMissingTags } from './tagFilter'
+import { TagManager } from './TagManager'
 import type { GameLibrary } from './useGameLibrary'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
-const BYTES_PER_MEGABYTE = 1024 * 1024
-
-const SORT_ORDERS = ['recent', 'name', 'size'] as const
+const SORT_ORDERS = ['recent', 'playtime', 'name', 'size', 'tag'] as const
 
 type SortOrder = (typeof SORT_ORDERS)[number]
 
-function formatOf(rom: RomFile): string {
-  return rom.name.match(ROM_EXTENSION)?.[1].toUpperCase() ?? ''
-}
+type LibraryView = { kind: 'list' } | { kind: 'rom'; name: string } | { kind: 'tags'; returnTo: string | null }
 
-function sortRoms(roms: RomFile[], order: SortOrder, playedAt: Record<string, number>): RomFile[] {
-  const byName = (a: RomFile, b: RomFile) => a.name.localeCompare(b.name)
+function sortRoms(roms: RomFile[], order: SortOrder, library: GameLibrary): RomFile[] {
+  const { playedAt, playtime, nicknames, catalog } = library
+  const byName = (a: RomFile, b: RomFile) =>
+    romDisplayName(a.name, nicknames).localeCompare(romDisplayName(b.name, nicknames))
+  const firstTag = (rom: RomFile) => romTags(catalog, rom.name)[0]?.code ?? '\uffff'
   const comparators: Record<SortOrder, (a: RomFile, b: RomFile) => number> = {
     recent: (a, b) => (playedAt[b.name] ?? 0) - (playedAt[a.name] ?? 0) || byName(a, b),
+    playtime: (a, b) => (playtime[b.name] ?? 0) - (playtime[a.name] ?? 0) || byName(a, b),
     name: byName,
     size: (a, b) => b.size - a.size || byName(a, b),
+    tag: (a, b) => firstTag(a).localeCompare(firstTag(b)) || byName(a, b),
   }
-  return [...roms].sort(comparators[order])
+  const favoritesFirst = (a: RomFile, b: RomFile) =>
+    Number(isFavorite(catalog, b.name)) - Number(isFavorite(catalog, a.name))
+  return [...roms].sort((a, b) => favoritesFirst(a, b) || comparators[order](a, b))
+}
+
+function matchesSearch(rom: RomFile, search: string, library: GameLibrary): boolean {
+  if (!search) return true
+  const { catalog, nicknames } = library
+  const haystack = [
+    rom.name,
+    nicknames[rom.name] ?? '',
+    ...Object.values(rom.banner?.titles ?? {}),
+    romEntry(catalog, rom.name).description,
+    ...romTags(catalog, rom.name).flatMap((tag) => [tag.code, tag.name]),
+  ]
+  return haystack.some((text) => text.toLowerCase().includes(search))
 }
 
 export interface RomLibraryProps {
@@ -37,9 +66,11 @@ export interface RomLibraryProps {
 
 export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
   const { t } = useI18n()
-  const { folder, error, playedAt, slotCounts } = library
+  const { folder, error, playedAt, playtime, nicknames, catalog, saves, inGameSaves } = library
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<SortOrder>('recent')
+  const [tagFilter, setTagFilter] = useState(EMPTY_TAG_FILTER)
+  const [view, setView] = useState<LibraryView>({ kind: 'list' })
   const [folderError, setFolderError] = useState<string | null>(null)
 
   const refreshLibrary = useEffectEvent(() => void library.refresh())
@@ -51,13 +82,45 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
     return () => window.removeEventListener('focus', onFocus)
   }, [])
 
-  const roms = sortRoms(folder?.roms ?? [], order, playedAt).filter((rom) =>
-    rom.name.toLowerCase().includes(query.trim().toLowerCase()),
+  const search = query.trim().toLowerCase()
+  const activeTagFilter = withoutMissingTags(
+    tagFilter,
+    catalog.tags.map((tag) => tag.id),
+  )
+  const roms = sortRoms(folder?.roms ?? [], order, library).filter(
+    (rom) =>
+      matchesSearch(rom, search, library) && matchesTagFilter(activeTagFilter, romEntry(catalog, rom.name).tagIds),
   )
 
   function openFolder() {
     setFolderError(null)
     openRomFolder().catch((e: unknown) => setFolderError(errorText(e)))
+  }
+
+  const detailedRom = view.kind === 'rom' ? folder?.roms.find((rom) => rom.name === view.name) : undefined
+
+  if (view.kind === 'tags') {
+    const back: LibraryView = view.returnTo ? { kind: 'rom', name: view.returnTo } : { kind: 'list' }
+    return (
+      <div className="rom-library">
+        <TagManager library={library} onBack={() => setView(back)} />
+      </div>
+    )
+  }
+
+  if (detailedRom) {
+    return (
+      <div className="rom-library">
+        <RomDetails
+          rom={detailedRom}
+          library={library}
+          playing={detailedRom.name === currentRom}
+          onPlay={(slot) => onPlay(detailedRom.name, slot)}
+          onBack={() => setView({ kind: 'list' })}
+          onManageTags={() => setView({ kind: 'tags', returnTo: detailedRom.name })}
+        />
+      </div>
+    )
   }
 
   return (
@@ -104,11 +167,17 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
               </option>
             ))}
           </select>
+          <button className="button" onClick={() => setView({ kind: 'tags', returnTo: null })}>
+            {t.library.tags.open}
+          </button>
+          {catalog.tags.length > 0 && (
+            <TagFilterBar tags={catalog.tags} filter={activeTagFilter} onChange={setTagFilter} />
+          )}
         </div>
       )}
 
       {folder && folder.roms.length > 0 && roms.length === 0 && (
-        <p className="muted">{t.library.noMatches(query)}</p>
+        <p className="muted">{search ? t.library.noMatches(query) : t.library.noTagMatches}</p>
       )}
 
       <ul className="rom-list">
@@ -116,29 +185,65 @@ export function RomLibrary({ library, currentRom, onPlay }: RomLibraryProps) {
           <RomRow
             key={rom.name}
             rom={rom}
+            nickname={nicknames[rom.name] ?? null}
+            tags={romTags(catalog, rom.name)}
+            favorite={isFavorite(catalog, rom.name)}
+            onToggleFavorite={() => library.changeCatalog((current) => toggleFavorite(current, rom.name))}
             playing={rom.name === currentRom}
             lastPlayed={playedAt[rom.name] ?? null}
-            slotCount={slotCounts.get(rom.name) ?? 0}
+            playtime={playtime[rom.name] ?? 0}
+            save={saves.get(rom.name) ?? null}
+            inGameSavedAt={inGameSaves.get(inGameSaveName(rom.name)) ?? null}
             onPlay={(slot) => onPlay(rom.name, slot)}
+            onRename={(nickname) => library.rename(rom.name, nickname)}
+            onShowDetails={() => setView({ kind: 'rom', name: rom.name })}
           />
         ))}
       </ul>
+
+      {folder && <LibraryBackup library={library} />}
     </div>
   )
 }
 
 interface RomRowProps {
   rom: RomFile
+  nickname: string | null
+  tags: RomTag[]
   playing: boolean
   lastPlayed: number | null
-  slotCount: number
+  playtime: number
+  favorite: boolean
+  onToggleFavorite: () => void
+  save: RomSaveSummary | null
+  inGameSavedAt: number | null
   onPlay: (slot?: number) => void
+  onRename: (nickname: string) => void
+  onShowDetails: () => void
 }
 
-function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
+function RomRow({
+  rom,
+  nickname,
+  tags,
+  playing,
+  lastPlayed,
+  playtime,
+  favorite,
+  onToggleFavorite,
+  save,
+  inGameSavedAt,
+  onPlay,
+  onRename,
+  onShowDetails,
+}: RomRowProps) {
   const { t } = useI18n()
   const [slots, setSlots] = useState<SaveSlot[] | null>(null)
+  const [editingName, setEditingName] = useState(false)
   const expanded = slots !== null
+  const slotCount = save?.count ?? 0
+  const title = romTitle(rom.name)
+  const japaneseTitle = bannerTitle(rom)
 
   async function toggleSlots() {
     if (expanded) return setSlots(null)
@@ -147,27 +252,71 @@ function RomRow({ rom, playing, lastPlayed, slotCount, onPlay }: RomRowProps) {
   }
 
   return (
-    <li className={playing ? 'rom-row current' : 'rom-row'}>
+    <li className={['rom-row', playing && 'current', favorite && 'favorite'].filter(Boolean).join(' ')}>
       <div className="rom-row-main">
+        <RomIcon rom={rom} size="small" />
         <div className="rom-row-info">
-          <strong>
-            {romTitle(rom.name)}
-            {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
-          </strong>
-          <code className="rom-path" title={rom.path}>
-            {rom.path}
-          </code>
+          {editingName ? (
+            <NicknameForm
+              initial={nickname ?? title}
+              placeholder={title}
+              onSave={(value) => {
+                onRename(value)
+                setEditingName(false)
+              }}
+              onCancel={() => setEditingName(false)}
+            />
+          ) : (
+            <strong>
+              {nickname ?? title}
+              <button
+                className="icon-button rename"
+                title={t.library.nickname}
+                onClick={() => setEditingName(true)}
+              >
+                ✎
+              </button>
+              <FavoriteButton favorite={favorite} onToggle={onToggleFavorite} />
+              {playing && <span className="rom-badge">{t.library.playingBadge}</span>}
+            </strong>
+          )}
+          {nickname && <span className="rom-original-name">{title}</span>}
+          {japaneseTitle && (
+            <span className="rom-banner-title" lang="ja">
+              {japaneseTitle.title}
+            </span>
+          )}
           <span className="muted">
-            {formatOf(rom)} · {(rom.size / BYTES_PER_MEGABYTE).toFixed(0)} MB ·{' '}
+            {formatOf(rom.name)} · {megabytes(rom.size)} MB ·{' '}
             {lastPlayed ? t.library.lastPlayed(formatSavedAt(lastPlayed)) : t.library.neverPlayed}
+            {playtime > 0 && <> · {formatPlaytime(playtime)}</>}
           </span>
         </div>
+        {tags.length > 0 && (
+          <div className="rom-row-tags">
+            {tags.slice(0, VISIBLE_TAGS).map((tag) => (
+              <TagBadge key={tag.id} tag={tag} />
+            ))}
+            {tags.length > VISIBLE_TAGS && (
+              <span
+                className="tag-more"
+                title={tags
+                  .slice(VISIBLE_TAGS)
+                  .map((tag) => tag.name)
+                  .join(', ')}
+              >
+                +{tags.length - VISIBLE_TAGS}
+              </span>
+            )}
+          </div>
+        )}
         <div className="rom-row-actions">
-          <button className="button primary" disabled={playing} onClick={() => onPlay()}>
-            {playing ? t.library.inGame : t.library.play}
-          </button>
+          <PlayButtons save={save} inGameSavedAt={inGameSavedAt} playing={playing} onPlay={onPlay} />
           <button className="button" disabled={slotCount === 0} onClick={() => void toggleSlots()}>
             {slotCount === 0 ? t.library.noStates : `${t.library.states(slotCount)} ${expanded ? '▴' : '▾'}`}
+          </button>
+          <button className="button" onClick={onShowDetails}>
+            {t.library.details.open}
           </button>
         </div>
       </div>

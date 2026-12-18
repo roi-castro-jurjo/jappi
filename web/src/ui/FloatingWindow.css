@@ -1,0 +1,40 @@
+.floating-window {
+  position: absolute;
+  top: 100px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 40%);
+  max-height: calc(100% - 116px);
+  overflow: hidden;
+  color: var(--text);
+}
+
+.floating-window-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 2px solid var(--frame);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.floating-window-header:active {
+  cursor: grabbing;
+}
+
+.floating-window-header strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.floating-window-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+}

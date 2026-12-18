@@ -4,7 +4,7 @@
   "description": "Learn to read Japanese while you play Nintendo DS games",
   "author": "Roi Castro",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "dist/main.mjs",
   "scripts": {
@@ -20,7 +20,7 @@
     "appId": "io.github.roicastrojurjo.jappi",
     "productName": "Jappi",
     "directories": {
-      "output": "release",
+      "output": "../release",
       "buildResources": "build"
     },
     "files": [
@@ -31,6 +31,10 @@
       {
         "from": "../web/dist",
         "to": "web"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
       }
     ],
     "win": {
@@ -38,7 +42,13 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "installerLanguages": [
+        "en_US",
+        "es_ES"
+      ],
+      "include": "build/installer.nsh"
     },
     "mac": {
       "target": "dmg",

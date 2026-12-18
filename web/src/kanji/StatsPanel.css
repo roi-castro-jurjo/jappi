@@ -92,10 +92,12 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px 16px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
+  background-clip: padding-box;
 }
 
 .stats-section h2 {
@@ -231,11 +233,13 @@
   width: min(560px, 92vw);
   max-height: 90vh;
   padding: 22px;
-  border: 2px solid var(--frame);
-  border-radius: var(--radius);
+  border: var(--frame-width) solid var(--frame);
+  border-image: var(--frame-border-image);
+  border-radius: var(--box-radius);
   background: var(--surface);
   box-shadow: var(--box-shadow);
   color: var(--text);
+  background-clip: padding-box;
 }
 
 .kanji-detail::backdrop {
@@ -404,7 +408,14 @@
   border: 2px solid color-mix(in oklab, var(--stage-color) 55%, black);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--stage-color) 60%, white) 0 35%, var(--stage-color) 35% 100%);
+  background: linear-gradient(
+    color-mix(in oklab, var(--stage-color) 60%, white) 0 40%,
+    color-mix(in oklab, var(--stage-color) 70%, white) 40% 46%,
+    color-mix(in oklab, var(--stage-color) 80%, white) 46% 52%,
+    color-mix(in oklab, var(--stage-color) 90%, white) 52% 58%,
+    var(--stage-color) 58% 100%
+  );
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45);
 }
 
 .column-label {

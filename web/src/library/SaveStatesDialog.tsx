@@ -9,6 +9,7 @@ import {
   storeSaveSlot,
   type SaveSlot,
 } from '../storage/saveStates'
+import { deleteDiskSaveState, pushSaveState } from '../storage/saveSync'
 import { useObjectUrl } from './useObjectUrl'
 import './library.css'
 
@@ -43,6 +44,7 @@ export function SaveStatesDialog({
 
   async function persist(slot: SaveSlot) {
     await storeSaveSlot(rom, slot)
+    void pushSaveState(rom, slot).catch(() => undefined)
     setSlots((current) => current.map((existing, index) => (index === slot.slot - 1 ? slot : existing)))
     onSlotsChanged()
   }
@@ -64,6 +66,7 @@ export function SaveStatesDialog({
     if (pending?.slot !== slot || pending.kind !== 'delete') return setPending({ slot, kind: 'delete' })
     setPending(null)
     await deleteSaveSlot(rom, slot)
+    void deleteDiskSaveState(rom, slot).catch(() => undefined)
     setSlots((current) => current.map((existing, index) => (index === slot - 1 ? null : existing)))
     onSlotsChanged()
   }
@@ -155,7 +158,7 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
         <span className="muted">{slot ? (slot.savedAt ? formatSavedAt(slot.savedAt) : t.library.savedEarlier) : '—'}</span>
       </div>
       <div className="save-slot-actions">
-        <button className={pending === 'overwrite' ? 'button danger' : 'button primary'} onClick={onSave}>
+        <button className={pending === 'overwrite' ? 'button danger' : 'button success'} onClick={onSave}>
           {pending === 'overwrite' ? t.library.saveStates.confirmOverwrite : t.library.saveStates.saveHere}
         </button>
         {slot && (
@@ -163,7 +166,7 @@ function SlotRow({ number, slot, pending, onSave, onLoad, onDelete, onRename }: 
             <button className="button" onClick={onLoad}>
               {t.library.load}
             </button>
-            <button className={pending === 'delete' ? 'button danger' : 'button'} onClick={onDelete}>
+            <button className="button danger" onClick={onDelete}>
               {pending === 'delete' ? t.library.saveStates.confirmDelete : t.library.saveStates.delete}
             </button>
           </>
